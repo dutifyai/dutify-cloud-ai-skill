@@ -13,10 +13,10 @@ Returns `DashboardAggregationDTO` — totals, per-status / per-priority / per-as
 
 ## Form admin (authenticated)
 
-Tag: **Forms** (non-lite, but called via the same authenticated workflow as the rest of PM):
+Tag: **Form Views** (non-lite, but called via the same authenticated workflow as the rest of PM):
 
 ```http
-PATCH https://dutify.ai/mp/api/v1/forms/{viewIdentifier}/form-config       # configure the form
+PUT   https://dutify.ai/mp/api/v1/forms/{viewIdentifier}/form-config       # configure the form
 GET   https://dutify.ai/mp/api/v1/forms/{viewIdentifier}/submissions       # list submissions
 GET   https://dutify.ai/mp/api/v1/forms/{viewIdentifier}/submissions/stats # aggregate stats (JSON)
 POST  https://dutify.ai/mp/api/v1/forms/{viewIdentifier}/submissions/export # CSV streaming download
