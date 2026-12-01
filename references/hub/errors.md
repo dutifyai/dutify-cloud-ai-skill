@@ -1,22 +1,18 @@
 # errors.md — Hub error responses
 
-Hub error envelopes are simpler than PM's nested `{errorCode, message, details:{field, providedName, validOptions}}` shape. Most Hub endpoints return one of:
+Hub errors use one envelope (the API catalog documents it, and the backend pins it with `HubApiErrorShapeHttpTest`):
 
 ```json
-{"error": "Insufficient scope. Required: recordings:read"}
+{"message": "Recording not found: 42", "errorCode": "NOT_FOUND"}
 ```
 
-or
+Branch on **`errorCode`** (UPPER_SNAKE), not on the message text. Show `message` to the user. There is no `error` or `code` field. It is simpler than PM's nested `{errorCode, message, details:{field, providedName, validOptions}}`.
 
-```json
-{"message": "Recording not found: 42"}
-```
+Codes you will meet with an API key:
 
-Some newer endpoints (the `/v1/lens/proposals/*` family, the `setDefaultWorkspace` constraint check) return a structured form:
-
-```json
-{"error": "API keys can only set the default workspace to the workspace they are bound to. ...", "code": "WORKSPACE_OUT_OF_SCOPE"}
-```
+- `403 FORBIDDEN` — the key lacks the scope or the workspace. On Lens, that means no `lens:chat` scope.
+- `403 WORKSPACE_OUT_OF_SCOPE` — e.g. setting the default workspace to one the key is not bound to.
+- `402 AI_COWORKER_USAGE_EXHAUSTED` — Lens (`POST /api/lens/chat`) when the workspace has no AI Coworker usage left. Not retryable until the monthly allowance resets or an owner adds more. See [lens-chat.md](lens-chat.md).
 
 Bean-validation failures (e.g. missing required fields) return RestEasy's default violation list — typically a JSON object with `parameterViolations` or a plain text body. Treat as `400 BAD_REQUEST`.
 
@@ -26,6 +22,7 @@ Bean-validation failures (e.g. missing required fields) return RestEasy's defaul
 |---|---|---|
 | 400 | Bad request — malformed body, validation failure, missing query param | Read the message; fix the input |
 | 401 | API key missing or wrong format (supports `dh_live_` workspace keys and `du_live_` personal keys), or key revoked | Check expiry/revocation; reissue from workspace or account settings as appropriate |
+| 402 | `AI_COWORKER_USAGE_EXHAUSTED`: Lens has no AI Coworker usage left | Read `GET /api/v1/lens/credits/by-workspace/{workspaceId}`; wait for the monthly reset or ask an owner to add usage |
 | 403 | Scope or workspace boundary violation | See [auth.md](auth.md) — message tells you which |
 | 404 | Endpoint not exposed to API keys, or referenced resource doesn't exist | If "Endpoint is not exposed to API keys" — the path isn't in the API-key allowlist; this can't be fixed without provisioning a different scope/auth |
 | 409 | Conflict (rare on Hub — mostly for DB unique-constraint conflicts) | Body usually has actionable detail |
@@ -33,9 +30,9 @@ Bean-validation failures (e.g. missing required fields) return RestEasy's defaul
 | 500 | Server error | Surface to user; not safely retryable |
 | 504 | Backend timeout (most likely on `/lens/chat` for synthesis-heavy queries) | Retry once; if it persists, break the query into smaller pieces |
 
-## Error code vocabulary (when present)
+## Error code vocabulary
 
-Not every Hub error has a `code` field. The ones that do:
+Specific `errorCode` values beyond the HTTP-level ones above:
 
 | Code | Where it appears | What to do |
 |---|---|---|
@@ -51,9 +48,9 @@ Some Hub endpoints (mostly older `/recording/...` ones) return a plain text body
 
 - Parse the response body as JSON.
 - If parsing fails, fall back to the raw text.
-- Read `error` first, then `message`, then `detail`. Use whichever is present; they're never both populated on the same response.
-- If `code` is present, log it — agents will need it to self-correct (e.g. on `WORKSPACE_OUT_OF_SCOPE`, retry with the correct workspace).
-- Don't retry on 400 / 401 / 403 / 404. Retry once on 429 / 504. Retry with backoff on 5xx (other than 504).
+- Read `errorCode` to decide what to do and `message` to tell the user.
+- Log `errorCode`; agents need it to self-correct (e.g. on `WORKSPACE_OUT_OF_SCOPE`, retry with the correct workspace).
+- Don't retry on 400 / 401 / 402 / 403 / 404. Retry once on 429 / 504. Retry with backoff on 5xx (other than 504).
 
 ## Network-layer errors
 

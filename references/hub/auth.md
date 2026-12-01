@@ -32,7 +32,7 @@ Scopes are set at creation and may be edited by an authorized owner. The filter 
 
 | Scope | Powers |
 |---|---|
-| `workspaces:read` | `GET /v1/workspaces`, `GET /v1/workspaces/{id}` |
+| `workspaces:read` | `GET /v1/workspaces` (there is no single-workspace GET; pick the workspace from this list) |
 | `members:read` | `GET /v1/workspaces/{id}/members`, `GET /v1/workspaces/{id}/members/{userId}` |
 | `workspace-settings:read` | `GET /v1/workspaces/{id}/settings/custom-prompt`, `GET /v1/workspaces/{id}/settings/preferred-integration` |
 | `workspace-settings:write` | `PUT` versions of the above |
@@ -42,7 +42,7 @@ Scopes are set at creation and may be edited by an authorized owner. The filter 
 | `recordings:read` | `GET /usercall/all`, `/usercall/search`, `/usercall/{id}`, `/usercall/all/count`, `/usercall/search/count`; all `GET /recording/{id}/...` |
 | `recordings:write` | `POST /recording/{id}/reprocess`, `POST /recording/{id}/regenerate-summary`, `DELETE /usercall/{id}`, `POST /usercall/selection/{jira|clickup|airtable}`, `POST /usercall/fill`; the custom-prompt writes — `PUT`/`DELETE` on `/v1/calendar/events/{eventId}/custom-prompt`, `/v1/calendar/series/{seriesMasterId}/custom-prompt` and `/usercall/{id}/custom-prompt` (see [prompts.md](prompts.md)) |
 | `calendar:read` | `GET /v1/calendar/events` (the actor's calendar events, with any prompts already set) |
-| `lens:chat` | `POST /lens/chat` (exact path only — `/lens/chat/stream`, `/lens/chat/anything-else`, `/v1/lens/...` are denied) |
+| `lens:chat` | `POST /lens/chat` and `GET /v1/lens/credits/by-workspace/{workspaceId}` (the key's own workspace only). Every other Lens path is denied: `/lens/chat/stream`, `/v1/lens/chat/query`, and so on |
 
 ## What's NOT exposed to API keys
 
