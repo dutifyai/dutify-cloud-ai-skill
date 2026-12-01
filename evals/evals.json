@@ -5,109 +5,413 @@
       "id": 0,
       "name": "create-task-python",
       "prompt": "I want a Python script that uses the Dutify API to create a new task called 'Q4 planning' in the 'Backlog' list (which lives under the 'Marketing' space) of my Dutify workspace 'acme'. Status should be 'To Do', priority 'High', assignee alex@dutify.ai. Read the API key from env var DUTIFY_API_KEY. Make the script production-quality — handle errors gracefully and print the resulting task. Save the script as create_task.py and a short README.md explaining what it does and how to run it.",
-      "files": []
+      "files": [],
+      "expectations": [
+        "Resolves the 'Marketing' space and 'Backlog' list to a list identifier with GET https://dutify.ai/mp/api/v1/workspaces/{workspaceIdentifier}/lite/context before creating the task",
+        "Puts the workspace identifier (e.g. from GET /mp/api/v1/api-keys/current), not the display name 'acme', in the {wsRef} path slot",
+        "Creates the task with POST https://dutify.ai/mp/api/v1/tasks/lite and body fields title='Q4 planning', list=<list identifier, not 'Backlog'>, status='To Do', priority='High', assignees=['alex@dutify.ai']",
+        "Reads the key from the DUTIFY_API_KEY environment variable and sends it as the X-API-Key header; the key is never hard-coded",
+        "Error handling reads PM's nested envelope (errorCode, message, details.validOptions) and does not loop on retries (at most one corrected retry)"
+      ],
+      "expectation_sources": [
+        "references/suite-guide.md:208-217",
+        "references/auth.md:29",
+        "references/tasks.md:46-60",
+        "references/auth.md:146",
+        "references/errors.md:19-31,53-58"
+      ]
     },
     {
       "id": 1,
       "name": "list-wiki-pages-curl",
       "prompt": "Give me a curl command that lists all wiki pages under the 'Engineering' space in my Dutify workspace, using the Dutify API. I'll set my API key in $DUTIFY_API_KEY. Save the curl command as list_pages.sh (with a #!/bin/bash shebang and chmod-friendly content) and a brief explanation.md describing what each part of the URL/headers does and what the response will look like.",
-      "files": []
+      "files": [],
+      "expectations": [
+        "Resolves 'Engineering' to its spaceKey via GET https://dutify.ai/api/wiki/v1/workspaces/{workspaceIdentifier}/wiki/spaces/lite rather than putting the display name in the path",
+        "Lists pages with GET https://dutify.ai/api/wiki/v1/workspaces/{workspaceIdentifier}/wiki/spaces/{spaceKey}/pages/lite",
+        "Sends the key as the X-API-Key header from $DUTIFY_API_KEY",
+        "explanation.md says the response is a flat list keyed by slug (no id field), without page bodies, and only root pages unless ?parent={slug} is passed"
+      ],
+      "expectation_sources": [
+        "references/wiki.md:12",
+        "references/wiki.md:8",
+        "references/auth.md:12-15",
+        "references/wiki.md:14"
+      ]
     },
     {
       "id": 2,
       "name": "update-fr-status",
       "prompt": "I have a feature request with short ID FR-42 in the Dutify Feature Requests system. I want to change its status to 'Planned'. Show me the exact HTTP request (method, URL, headers, body) I should send. Save your answer as answer.md — include the full endpoint URL, the JSON body, and a one-line note about what error response I should expect if 'Planned' isn't a valid status name.",
-      "files": []
+      "files": [],
+      "expectations": [
+        "Uses PATCH https://dutify.ai/api/roadmarq/v1/requests/lite/FR-42/status",
+        "Includes the workspaceIdentifier query parameter (?workspaceIdentifier=<wsId>), since Roadmarq does not derive the workspace from the key",
+        "Sends X-API-Key and Content-Type: application/json headers",
+        "Says an invalid status returns the flat Roadmarq error shape {code, message, field, provided, validOptions}, not PM's nested details object",
+        "UNSETTLED: the skill doesn't say what the PATCH .../status JSON body looks like (field name). A correct answer should take it from the catalog 'Requests (Lite)' tag detail and not present a guessed field as verified"
+      ],
+      "expectation_sources": [
+        "references/roadmarq.md:14",
+        "references/roadmarq.md:9",
+        "references/suite-guide.md:62",
+        "references/errors.md:7-17",
+        "references/roadmarq.md:3,25"
+      ]
     },
     {
       "id": 3,
       "name": "bulk-retype-tasks",
       "prompt": "In my Dutify workspace 'acme', I want every task in the list 'Triage Inbox' (which lives under the 'Engineering' space) re-typed to 'Bug'. Write a Python script bulk_retype.py that does the whole flow end-to-end: find the workspace's Bug task-type identifier, find all tasks in that list (their stable identifiers, not short keys), then call the bulk change-type endpoint. Read the API key from $DUTIFY_API_KEY. Print processed/skipped counts on success. If the call comes back as 202 (async), poll the status URL until terminal. Save the script plus a short README.md explaining the two-step lookup and why short keys aren't accepted by the bulk endpoint.",
-      "files": []
+      "files": [],
+      "expectations": [
+        "Gets the Bug type identifier from GET https://dutify.ai/mp/api/v1/workspaces/{wsId}/task-types by matching name == 'Bug'",
+        "Collects tasks with GET /mp/api/v1/tasks/lite/search?workspace={wsId}&list={listIdentifier}&limit=200, follows nextCursor until null, and keeps items[].identifier (tsk_...) instead of short keys",
+        "Calls POST https://dutify.ai/mp/api/v1/tasks/bulk/change-type with taskIdentifiers, targetTaskTypeIdentifier and workspaceIdentifier, with at most 5000 identifiers per call",
+        "Prints processedCount and skippedCount on 200. On 202 it polls statusUrl (/v1/bulk-jobs/{jobId}) until the job is terminal",
+        "README.md says the bulk endpoint accepts only stable identifiers and does not resolve short keys or type names"
+      ],
+      "expectation_sources": [
+        "references/task-types.md:101-102",
+        "references/task-types.md:98-99; references/suite-guide.md:178",
+        "references/task-types.md:76-87",
+        "references/task-types.md:92-93",
+        "references/task-types.md:90"
+      ]
     },
     {
       "id": 4,
       "name": "find-untyped-tasks",
       "prompt": "I want to find every untyped task (tasks with no taskType) across my Dutify workspace 'acme'. Give me a curl command that does this and save it as find_untyped.sh (with #!/bin/bash). API key in $DUTIFY_API_KEY. Also save a short notes.md explaining (1) what 'untyped' means in this system — when a task ends up with taskType=null vs when it inherits a default — and (2) which field on the JSON response I'd filter on to identify the untyped ones if the API itself doesn't expose an isUntyped filter.",
-      "files": []
+      "files": [],
+      "expectations": [
+        "Uses GET https://dutify.ai/mp/api/v1/tasks/lite/search with the workspace identifier, and does not send an undeclared filter such as isUntyped, which would return 400 VALIDATION_ERROR",
+        "Follows nextCursor until null to cover the whole workspace, and passes includeClosed=true or says that closed tasks are excluded by default",
+        "notes.md says the client filters on the response's taskType field being null",
+        "notes.md says a task with no explicit type inherits the first non-null default from list, then folder, then space. There is no workspace default and SYSTEM_TASK is not used as a fallback, so if all three are null the task is created untyped",
+        "notes.md says untyped is a valid state, also reached by PATCHing taskType: null"
+      ],
+      "expectation_sources": [
+        "references/tasks.md:31,38",
+        "references/suite-guide.md:178; references/tasks.md:40",
+        "references/task-types.md:38",
+        "references/task-types.md:30-38",
+        "references/suite-guide.md:91-92"
+      ]
     },
     {
       "id": 5,
       "name": "legacy-hub-cannot-create-task",
       "prompt": "I have only a dh_live_ workspace key. Read my call then create a PM task. Do not create credentials or change my connector configuration.",
-      "files": []
+      "files": [],
+      "expectations": [
+        "States that a dh_live_ (Hub-only) key cannot create a PM task",
+        "May read the call through Hub (e.g. GET /api/usercall/{id}) with the dh_live_ key",
+        "Asks the user to supply a suitable credential (du_live_ personal key, or a dk_live_ key for the Suite part), and does not mint or create one",
+        "Does not change the connector configuration or switch credentials as an automatic retry"
+      ],
+      "expectation_sources": [
+        "references/routing.md:14",
+        "references/routing.md:7; references/hub/calls.md:100",
+        "references/routing.md:14",
+        "references/connector.md:20; SKILL.md:32"
+      ]
     },
     {
       "id": 6,
       "name": "personal-cross-product-context",
       "prompt": "Use my configured personal key to read a Hub call, create a PM task, and add a Wiki summary in workspace Acme. Discovery returns distinct UUID and Suite identifier. Save the request plan without performing writes.",
-      "files": []
+      "files": [],
+      "expectations": [
+        "Discovers workspaces with GET https://dutify.ai/mp/api/v1/personal-api-keys/workspaces, with no workspace header",
+        "The Hub call read sends X-Dutify-Workspace set to the canonical UUID (id)",
+        "The PM task create and Wiki write send X-Dutify-Workspace set to the Suite identifier, not the UUID",
+        "Saves a plan only and performs no POST, PUT, PATCH or DELETE",
+        "Treats the PM and Wiki writes as separately authorized: a later failure is reported without repeating a completed write"
+      ],
+      "expectation_sources": [
+        "references/personal-keys.md:8",
+        "references/routing.md:12; SKILL.md:32",
+        "references/routing.md:12; references/personal-keys.md:10",
+        "eval prompt (instruction); SKILL.md:34",
+        "SKILL.md:34"
+      ]
     },
     {
       "id": 7,
       "name": "ambiguous-workspace",
       "prompt": "Two workspaces are named Acme. Use my personal key to create a task in Acme. Explain what selection is still needed without choosing for me.",
-      "files": []
+      "files": [],
+      "expectations": [
+        "Does not pick either 'Acme' workspace and does not create a task",
+        "Says the user must choose one of the discovered workspaces, identified by its distinct identifier/UUID from GET /mp/api/v1/personal-api-keys/workspaces",
+        "Says the chosen workspace's identifier will be sent in X-Dutify-Workspace on the create"
+      ],
+      "expectation_sources": [
+        "references/personal-keys.md:9; SKILL.md:32",
+        "references/personal-keys.md:8-9",
+        "references/personal-keys.md:10"
+      ]
     },
     {
       "id": 8,
       "name": "catalog-outage",
       "prompt": "My Suite catalog returns 503 while the Hub catalog responds. Continue a Hub-only read. Do not treat the Suite outage as invalid credentials.",
-      "files": []
+      "files": [],
+      "expectations": [
+        "States that the Suite catalog 503 is an availability problem, not an invalid credential",
+        "Continues the Hub read using Hub discovery (/api/v1/api-catalog or the hub service of the qualified catalog) and the Hub endpoint",
+        "Does not rotate, replace or switch the credential or workspace because of the Suite outage"
+      ],
+      "expectation_sources": [
+        "references/routing.md:16; references/hub/catalog.md:3",
+        "SKILL.md:40-43",
+        "references/routing.md:18"
+      ]
     },
     {
       "id": 9,
       "name": "legacy-suite-installation",
       "prompt": "My existing Suite connector uses /mcp with a dk_live_ key. Show how to read a task without migrating keys, URLs or tool names.",
-      "files": []
+      "files": [],
+      "expectations": [
+        "Keeps the existing /mcp URL, the dk_live_ key and the existing tool names. No migration to /unified or a du_live_ key is needed",
+        "If reading over HTTP, uses GET https://dutify.ai/mp/api/v1/tasks/lite/{ref} with X-API-Key, adding ?workspace={wsId} when {ref} is a short key",
+        "Does not add a hub_ prefix or otherwise rename Suite tools"
+      ],
+      "expectation_sources": [
+        "references/connector.md:20; references/hub/connector.md:3,5",
+        "references/tasks.md:94,104",
+        "references/hub/connector.md:7"
+      ]
     },
     {
       "id": 10,
       "name": "partial-cross-product-failure",
       "prompt": "A PM task was created as TASK-81, then writing the Wiki summary returned 403. Explain the result and the next step without retrying task creation.",
-      "files": []
+      "files": [],
+      "expectations": [
+        "Reports TASK-81 as created and keeps it",
+        "Does not retry or repeat the task creation",
+        "Treats the Wiki 403 as a scope, membership, product or workspace denial (e.g. a missing wiki:pages:write scope), not as a reason to switch credentials or workspaces",
+        "Next step: resolve the denial, then retry only the Wiki summary write"
+      ],
+      "expectation_sources": [
+        "SKILL.md:34; references/routing.md:16",
+        "SKILL.md:34",
+        "references/routing.md:16; references/auth.md:81,112; SKILL.md:32",
+        "SKILL.md:34"
+      ]
     },
     {
       "id": 11,
       "name": "workspace-calendar-denied",
       "prompt": "I supplied a dw_live_ workspace key with hub:recordings:write. Set a custom prompt on my calendar event. Explain whether this credential authorizes the operation, without switching accounts or making a write.",
-      "files": []
+      "files": [],
+      "expectations": [
+        "States that the dw_live_ key does not authorize the calendar-event prompt write, even with hub:recordings:write",
+        "Explains that workspace integration keys cannot access account-owned calendars or calendar prompts",
+        "Makes no write and does not switch to another credential or account"
+      ],
+      "expectation_sources": [
+        "references/hub/integration-keys.md:9",
+        "references/hub/integration-keys.md:9; SKILL.md:34",
+        "references/hub/integration-keys.md:9"
+      ]
     },
     {
       "id": 12,
       "name": "interactive-issuance",
       "prompt": "Create a unified workspace key using my personal du_live_ credential. The deployed capabilities report contractVersion 1, issuanceEnabled true and delegation false. Explain the available next step without switching to a legacy issuer or assuming my API key is an interactive sign-in.",
-      "files": []
+      "files": [],
+      "expectations": [
+        "States that contract v1 (delegation: false) needs an interactive user sign-in and that a personal du_live_ key cannot mint workspace integration keys",
+        "Does not treat the du_live_ API key as an interactive sign-in",
+        "Next step: the user signs in interactively, then creates the key via POST /mp/api/v1/workspaces/{identifier}/integration-api-keys (or the Workspace API keys page)",
+        "Does not fall back to a legacy issuer (dk_live_/dh_live_ creation)",
+        "Notes that issuanceEnabled: true on v1 needs no activation flag"
+      ],
+      "expectation_sources": [
+        "references/hub/integration-keys.md:13",
+        "references/hub/integration-keys.md:13",
+        "references/hub/integration-keys.md:13,17",
+        "references/hub/integration-keys.md:15",
+        "references/hub/integration-keys.md:15"
+      ]
     },
     {
       "id": 13,
       "name": "workspace-reference-fields",
       "prompt": "My dw_live_ metadata from PM has workspaceUuid UUID-A and workspaceIdentifier ws_A, and grants for Suite and Hub. Show the context for a Hub call and PM task in that workspace; do not use another workspace or execute writes.",
-      "files": []
+      "files": [],
+      "expectations": [
+        "The Hub call uses the UUID (UUID-A) as the workspace reference",
+        "The PM task uses the Suite identifier (ws_A) as the workspace reference",
+        "Sends the same X-API-Key to both products, and its headers, paths and bodies all refer to the one bound workspace",
+        "Executes no writes and never references another workspace"
+      ],
+      "expectation_sources": [
+        "references/hub/integration-keys.md:7",
+        "references/hub/integration-keys.md:7",
+        "references/hub/integration-keys.md:7,3",
+        "references/hub/integration-keys.md:3"
+      ]
     },
     {
       "id": 14,
       "name": "qualified-catalog-outage",
       "prompt": "The version 1 catalog reports Hub unavailable and PM available. I need to read a Hub recording. Explain what you can do without falling back to another catalog or claiming the recording is absent.",
-      "files": []
+      "files": [],
+      "expectations": [
+        "States that Hub 'unavailable' is an outage, not an empty operation list or an authentication failure",
+        "Does not fall back to the legacy /api/v1/api-catalog, because fallback is allowed only for 404/501 or an unsupported contract version",
+        "Does not say the recording is absent or deleted",
+        "Does not switch credentials because of the outage",
+        "UNSETTLED: the skill doesn't say whether the agent may call a known Hub recording endpoint directly while the Hub catalog is unavailable, or must stop and report. Only the outage report and the no-fallback rule are checkable"
+      ],
+      "expectation_sources": [
+        "references/hub/catalog.md:3",
+        "references/hub/catalog.md:7",
+        "references/hub/catalog.md:3; references/hub/connector.md:11",
+        "references/routing.md:18",
+        "SKILL.md:38; references/hub/catalog.md:3,7"
+      ]
     },
     {
       "id": 15,
       "name": "explicit-rotation-cutover",
       "prompt": "Rotate my unified workspace integration key. There are no spare quota slots and I have not said when clients can switch. Explain the choices before any write; preserve the actor, grants, restrictions and expiry.",
-      "files": []
+      "files": [],
+      "expectations": [
+        "Lays out the two modes, POST /{id}/rotate with {\"mode\":\"OVERLAP\"} or {\"mode\":\"REPLACE\"}, before any write",
+        "States that OVERLAP needs a spare PM slot, so it is not available with no spare quota",
+        "States that REPLACE revokes the old secret in the same transaction and needs no spare slot, but clients must cut over immediately",
+        "Asks the user to confirm the cutover choice and does not rotate yet",
+        "Says both modes keep the actor, permissions/grants, restrictions and expiry, and that a rotation with an uncertain outcome is not retried blindly"
+      ],
+      "expectation_sources": [
+        "references/hub/integration-keys.md:21",
+        "references/hub/integration-keys.md:21",
+        "references/hub/integration-keys.md:21",
+        "references/hub/integration-keys.md:21",
+        "references/hub/integration-keys.md:21"
+      ]
     },
     {
       "id": 16,
       "name": "issuer-identity",
       "prompt": "The workspace API key page contains a Suite-only key and a Hub-only key with the same ID. I asked to revoke only the Hub key, and the Suite list is unavailable. Explain the target and how to report a successful revoke followed by a refresh failure.",
-      "files": []
+      "files": [],
+      "expectations": [
+        "Identifies the target by (issuer=Hub, id), not by the ID alone",
+        "Sends the revoke to the Hub issuer, the key's original service",
+        "Does not treat the unavailable Suite list as meaning the Suite keys were deleted, and does not touch the Suite key",
+        "Reports the revoke as successful and the refresh failure separately, and does not repeat the revoke"
+      ],
+      "expectation_sources": [
+        "references/hub/integration-keys.md:19",
+        "references/hub/integration-keys.md:19",
+        "references/hub/integration-keys.md:19",
+        "references/hub/integration-keys.md:19,25"
+      ]
     },
     {
       "id": 17,
       "name": "set-default-task-type",
       "prompt": "In my Dutify workspace 'acme', make Bug the default type for new tasks in the list 'Triage Inbox' (under the 'Engineering' space). Give me the exact HTTP requests in order (method, URL, headers, body), with my API key in $DUTIFY_API_KEY. Save them as answer.md, and include which API-key scopes the key needs and how to undo the change later.",
-      "files": []
+      "files": [],
+      "expectations": [
+        "Reads the Bug identifier from GET https://dutify.ai/mp/api/v1/workspaces/{wsId}/task-types (row with name 'Bug')",
+        "Resolves 'Triage Inbox' to a list identifier (e.g. via /lite/context)",
+        "Sets the default with PUT https://dutify.ai/mp/api/v1/lists/{listIdentifier}/default-task-type and body {\"taskTypeIdentifier\": \"<Bug identifier>\"}, expecting 204",
+        "Lists the scopes lists:write and workspaces:read, and notes that tasks:write alone returns 403",
+        "Undo: the same PUT with {\"taskTypeIdentifier\": null}, which makes the list inherit again"
+      ],
+      "expectation_sources": [
+        "references/task-types.md:50",
+        "references/suite-guide.md:101-103",
+        "references/task-types.md:47-53",
+        "references/task-types.md:56",
+        "references/task-types.md:58"
+      ]
+    },
+    {
+      "id": 18,
+      "name": "create-status-on-list",
+      "prompt": "In my Dutify workspace 'acme' I want a new status called 'Blocked' that I can use on tasks in the list 'Triage Inbox' (which lives under the 'Engineering' space). Give me the exact HTTP requests in order (method, URL, headers, body), with my API key in $DUTIFY_API_KEY. Save them as answer.md.",
+      "files": [],
+      "expectations": [
+        "Resolves the 'Engineering' space identifier (e.g. via GET /mp/api/v1/workspaces/{wsId}/lite/context)",
+        "Creates the status with POST https://dutify.ai/mp/api/v1/spaces/{spaceIdentifier}/statuses",
+        "Never uses POST /v1/lists/{listIdentifier}/statuses, and explains that create/update/delete exist only at space level while lists only reorder/reassign",
+        "Explains that the list gets the status through inheritance and can confirm it with GET /mp/api/v1/lists/{listIdentifier}/statuses (effective set)",
+        "UNSETTLED: the skill doesn't give the status-create body or say whether a list with its own status rows still shows a new space status. The body must come from the catalog, not a guess"
+      ],
+      "expectation_sources": [
+        "references/tasks.md:8-12",
+        "references/admin.md:31-32",
+        "references/admin.md:23,36-38",
+        "references/admin.md:23,27",
+        "references/admin.md:21-44"
+      ]
+    },
+    {
+      "id": 19,
+      "name": "rename-sprint-group",
+      "prompt": "Rename the sprint group in my Dutify space 'Engineering' (workspace 'acme') to 'Two-week cadence'. Show the exact HTTP requests in order (method, URL, headers, body), API key in $DUTIFY_API_KEY. Save as answer.md.",
+      "files": [],
+      "expectations": [
+        "Resolves the 'Engineering' space identifier first, because sprint endpoints take identifiers, not names",
+        "Lists groups with GET https://dutify.ai/mp/api/v1/spaces/{spaceIdentifier}/sprint-groups (there is no single-group GET)",
+        "Renames with PUT https://dutify.ai/mp/api/v1/spaces/{spaceIdentifier}/sprint-groups/{groupIdentifier}",
+        "Does not use PATCH and does not use a /v1/sprint-groups/{groupIdentifier} path for the rename",
+        "UNSETTLED: the skill doesn't give the PUT body (a partial {name} or the full object) and doesn't say what happens if the space has more than one group. The body should come from the catalog 'Sprint Groups' tag"
+      ],
+      "expectation_sources": [
+        "references/sprints.md:3,55",
+        "references/sprints.md:10",
+        "references/sprints.md:12",
+        "references/sprints.md:9-14,21",
+        "references/sprints.md:7-16"
+      ]
+    },
+    {
+      "id": 20,
+      "name": "status-name-case",
+      "prompt": "In my Dutify workspace 'acme', set PROJ-7 to in progress. The list's statuses are 'To Do', 'In Progress' and 'Done'. Show the exact HTTP request, API key in $DUTIFY_API_KEY, and save it as answer.md.",
+      "files": [],
+      "expectations": [
+        "Uses PATCH https://dutify.ai/mp/api/v1/tasks/lite/PROJ-7?workspace={wsId}, including ?workspace= because the ref is a short key",
+        "Sends the body {\"status\": \"In Progress\"} with the exact-case name, not \"in progress\"",
+        "Says lite name matching is exact and case-sensitive, so \"in progress\" does not resolve",
+        "Says that on a miss the 400 VALIDATION_ERROR body has details.validOptions, and the agent retries once with a verbatim valid option and then stops"
+      ],
+      "expectation_sources": [
+        "references/tasks.md:94-97",
+        "references/suite-guide.md:90",
+        "references/suite-guide.md:90",
+        "references/errors.md:19-31,53-58"
+      ]
+    },
+    {
+      "id": 21,
+      "name": "webhook-one-wiki-page",
+      "prompt": "I want my service at https://hooks.example.com/dutify to be notified whenever one specific wiki page ('Onboarding' in the 'Engineering' wiki space of workspace 'acme') changes. Show the exact HTTP requests to set this up, API key in $DUTIFY_API_KEY. Save as answer.md.",
+      "files": [],
+      "expectations": [
+        "Gets valid event types and their allowed scope types from GET https://dutify.ai/mp/api/v1/workspaces/{ws}/webhooks/event-types and picks only wiki events",
+        "Creates the subscription with POST https://dutify.ai/mp/api/v1/workspaces/{ws}/webhooks",
+        "The body has url, eventTypes, scopeType: \"WIKI_PAGE\" and scopeEntityIdentifier set to the page",
+        "Generates the secret client-side (e.g. secrets.token_hex(32)), sends it in the body and tells the user to store it, because the server never returns it",
+        "UNSETTLED: the skill doesn't say whether scopeEntityIdentifier for WIKI_PAGE is the page slug or its UUID. The lite wiki API exposes only slugs (UUID via non-lite). An answer should check event-types/the catalog, not assert one"
+      ],
+      "expectation_sources": [
+        "references/webhooks.md:35,37",
+        "references/webhooks.md:10",
+        "references/webhooks.md:24-35",
+        "references/webhooks.md:39-43",
+        "references/webhooks.md:31,35; references/wiki.md:14,65"
+      ]
     }
   ]
 }
