@@ -6,7 +6,7 @@ Hub errors use one envelope (the API catalog documents it, and the backend pins 
 {"message": "Recording not found: 42", "errorCode": "NOT_FOUND"}
 ```
 
-Branch on **`errorCode`** (UPPER_SNAKE), not on the message text. Show `message` to the user. There is no `error` or `code` field. It is simpler than PM's nested `{errorCode, message, details:{field, providedName, validOptions}}`.
+Branch on **`errorCode`** (UPPER_SNAKE), not on the message text, and show `message` to the user. The one exception is a personal-key authentication denial, which comes back flat as `{code, message}` (see [Personal-key denials](#personal-key-denials)). So read `errorCode`, and fall back to `code`. It is simpler than PM's nested `{errorCode, message, details:{field, providedName, validOptions}}`.
 
 Codes you will meet with an API key:
 
@@ -48,7 +48,7 @@ Some Hub endpoints (mostly older `/recording/...` ones) return a plain text body
 
 - Parse the response body as JSON.
 - If parsing fails, fall back to the raw text.
-- Read `errorCode` to decide what to do and `message` to tell the user.
+- Read `errorCode` (or `code` on a personal-key denial) to decide what to do, and `message` to tell the user.
 - Log `errorCode`; agents need it to self-correct (e.g. on `WORKSPACE_OUT_OF_SCOPE`, retry with the correct workspace).
 - Don't retry on 400 / 401 / 402 / 403 / 404. Retry once on 429 / 504. Retry with backoff on 5xx (other than 504).
 
