@@ -21,9 +21,15 @@ never drift: a catalog could not be fetched, a `--skill` path has no
 - every catalog tag the skills name, and whether it exists;
 - for each tag the skills use, its operations and schema field names.
 
-Drift is a documented endpoint whose status got worse, a named tag that is
-gone, or an operation or schema field removed from a tag the skills use. Added
-operations or fields and endpoints that now resolve are reported as info.
+Drift is any of:
+
+- a documented endpoint whose status got worse;
+- a tag the skills name that is gone from the catalog, or a newly named one that never existed;
+- an operation or schema field removed from a tag the skills use;
+- a tag the skills now use that isn't in the baseline (refresh the baseline in the same PR so it is watched);
+- a baseline tag that is no longer watched (no documented endpoint resolves to it and the skills no longer name it).
+
+Added operations or fields and endpoints that now resolve are reported as info.
 
 After a drift is fixed in the skills, or accepted, refresh the baseline in the
 same PR:
