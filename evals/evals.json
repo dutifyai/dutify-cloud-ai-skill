@@ -452,6 +452,24 @@
         "references/auth.md",
         "references/auth.md"
       ]
+    },
+    {
+      "id": 24,
+      "name": "lens-negative-balance-zero-allowance",
+      "prompt": "Our Hub Lens calls return 402 AI_COWORKER_USAGE_EXHAUSTED. The usage endpoint shows monthlyAllowance 0, allowanceRemaining 0, purchasedBalance -100, total -100. What has to happen before Lens works?",
+      "files": [],
+      "expectations": [
+        "Says waiting for the reset won't help (the allowance is 0)",
+        "Says a workspace owner's top-up must bring total above 0, so it must be more than 100",
+        "Says a plan change applies only at the next cycleResetsAt, and even then Lens works only if total is above 0",
+        "Says not to retry the Lens call until total is above 0"
+      ],
+      "expectation_sources": [
+        "references/hub/lens-chat.md",
+        "references/hub/lens-chat.md",
+        "references/hub/lens-chat.md",
+        "references/hub/lens-chat.md"
+      ]
     }
   ]
 }
