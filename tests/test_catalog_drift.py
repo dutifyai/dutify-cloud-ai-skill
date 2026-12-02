@@ -185,6 +185,29 @@ class DriftTests(unittest.TestCase):
         self.assertIn("MISSING -> OK (info)", out)
 
 
+class ScanScopeTests(unittest.TestCase):
+    def test_skill_md_and_readme_are_scanned(self):
+        f = Fixture(self, "", catalog())
+        (f.skill / "SKILL.md").write_text("---\nname: t\n---\nPOST https://dutify.ai/mp/api/v1/tasks/lite\n")
+        (f.skill / "README.md").write_text("GET /api/usercall/{id}\n")
+        mentions, _ = drift.scan([f.skill])
+        self.assertEqual(sorted((m, p) for _, m, p in mentions),
+                         [("GET", "/api/usercall/{id}"), ("POST", "/mp/api/v1/tasks/lite")])
+
+    def test_every_skill_passed_is_scanned(self):
+        f = Fixture(self, "POST https://dutify.ai/mp/api/v1/tasks/lite\n", catalog())
+        hub = f.root / "hub-skill"
+        (hub / "references").mkdir(parents=True)
+        (hub / "SKILL.md").write_text("---\nname: h\n---\n")
+        (hub / "references" / "calls.md").write_text("GET /api/usercall/{id}\n")
+        self.assertEqual(f.run("--write-baseline", skills=[f.skill, hub])[0], 0)
+        self.assertIn("GET /api/usercall/{}", json.loads(f.baseline.read_text())["mentions"])
+        # Dropping the second skill loses its endpoint and the Calls tag: drift, not a clean run.
+        code, out = f.run()
+        self.assertEqual(code, 1, out)
+        self.assertIn("tag 'Calls' is no longer watched", out)
+
+
 class InputTests(unittest.TestCase):
     def test_missing_skill_checkout_is_an_error_not_clean(self):
         f = Fixture(self, DOC, catalog())
