@@ -428,11 +428,11 @@
         "Names the tool hub_list_calls"
       ],
       "expectation_sources": [
-        "references/hub/connector.md",
-        "references/hub/connector.md",
-        "references/hub/connector.md",
-        "references/hub/connector.md",
-        "references/hub/connector.md"
+        "references/hub/connector.md:3",
+        "references/hub/connector.md:3",
+        "references/hub/connector.md:3",
+        "references/connector.md:18",
+        "references/hub/connector.md:7"
       ]
     },
     {
@@ -447,10 +447,10 @@
         "Says ?workspace= on lite task calls takes an identifier only (a name is denied)"
       ],
       "expectation_sources": [
-        "references/auth.md",
-        "references/auth.md",
-        "references/auth.md",
-        "references/auth.md"
+        "references/auth.md:64",
+        "references/auth.md:64",
+        "references/auth.md:64",
+        "references/auth.md:64"
       ]
     },
     {
@@ -465,10 +465,10 @@
         "Says not to retry the Lens call until total is above 0"
       ],
       "expectation_sources": [
-        "references/hub/lens-chat.md",
-        "references/hub/lens-chat.md",
-        "references/hub/lens-chat.md",
-        "references/hub/lens-chat.md"
+        "references/hub/lens-chat.md:7",
+        "references/hub/lens-chat.md:7",
+        "references/hub/lens-chat.md:7",
+        "references/hub/lens-chat.md:7; references/hub/errors.md:15"
       ]
     }
   ]
