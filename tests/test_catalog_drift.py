@@ -185,6 +185,14 @@ class DriftTests(unittest.TestCase):
         self.assertIn("MISSING -> OK (info)", out)
 
 
+class TagPatternTests(unittest.TestCase):
+    def test_every_tag_mention_form_is_recognised(self):
+        f = Fixture(self, "Tag: **Tasks (Lite)**\nSee the **Calls** tag.\nThe `Import` tag covers CSV.\n"
+                          "GET https://dutify.ai/api/v1/api-catalog/AI%20Coworker\n", catalog())
+        _, tags = drift.scan([f.skill])
+        self.assertEqual(sorted(tags), ["AI Coworker", "Calls", "Import", "Tasks (Lite)"])
+
+
 class ScanScopeTests(unittest.TestCase):
     def test_skill_md_and_readme_are_scanned(self):
         f = Fixture(self, "", catalog())
@@ -221,6 +229,27 @@ class InputTests(unittest.TestCase):
         code, out = f.run()
         self.assertEqual(code, 2, out)
         self.assertFalse(f.baseline.exists())
+
+    def test_empty_catalog_is_an_error_not_drift(self):
+        f = Fixture(self, DOC, catalog())
+        f.run("--write-baseline")
+        pages = catalog()
+        pages[SUITE + "/detailed"] = {"services": []}
+        f.serve(pages)
+        code, out = f.run()
+        self.assertEqual(code, 2, out)
+        self.assertIn("catalog invalid: suite catalog lists no operations", out)
+
+    def test_partial_tag_detail_is_an_error_not_drift(self):
+        f = Fixture(self, DOC, catalog())
+        f.run("--write-baseline")
+        for broken in ({"schemas": {}}, {"operations": [], "schemas": {}}):
+            pages = catalog()
+            pages[SUITE + "/Tasks%20%28Lite%29"] = broken
+            f.serve(pages)
+            code, out = f.run()
+            self.assertEqual(code, 2, out)
+            self.assertIn("catalog invalid: tag 'Tasks (Lite)'", out)
 
     def test_unreachable_catalog_is_an_error_not_drift(self):
         f = Fixture(self, DOC, catalog())

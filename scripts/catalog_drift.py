@@ -53,15 +53,24 @@ def segmatch(catalog, skill):
     return len(a) == len(b) and all(x == y or (x == "{}" and y not in ("v1", "v2", "lite")) for x, y in zip(a, b))
 
 
+class CatalogError(Exception):
+    """A catalog response too incomplete to compare; reported as exit 2, never as drift."""
+
+
 def load_catalogs():
-    ops, tags = {}, {}
+    ops, tags, counts = {}, {}, {}
     for service, base in CATALOGS.items():
+        before = len(ops)
         for svc in fetch(base + "/detailed")["services"]:
             for resource in svc["resources"]:
                 tags[resource["tag"]] = service
+                counts[resource["tag"]] = len(resource["operations"])
                 for op in resource["operations"]:
                     ops.setdefault((op["method"], norm(op["path"])), resource["tag"])
-    return ops, tags
+        # An empty 200 would otherwise read as every documented endpoint going missing.
+        if len(ops) == before:
+            raise CatalogError(f"{service} catalog lists no operations")
+    return ops, tags, counts
 
 
 def scan(skills):
@@ -100,8 +109,13 @@ def status(method, path, ops):
     return "MISSING", ""
 
 
-def tag_detail(service, tag):
+def tag_detail(service, tag, expected_ops):
     detail = fetch(CATALOGS[service] + "/" + urllib.parse.quote(tag))
+    # A partial detail would otherwise read as every watched operation and field removed.
+    if not isinstance(detail.get("operations"), list) or not isinstance(detail.get("schemas"), dict):
+        raise CatalogError(f"tag '{tag}' detail lacks operations or schemas")
+    if expected_ops and not detail["operations"]:
+        raise CatalogError(f"tag '{tag}' detail lists no operations but the index lists {expected_ops}")
     operations = sorted(f"{op['method']} {op['path']}" for op in detail.get("operations", []))
     fields = sorted(
         f"{name}.{field}"
@@ -112,7 +126,7 @@ def tag_detail(service, tag):
 
 
 def snapshot(skills):
-    ops, catalog_tags = load_catalogs()
+    ops, catalog_tags, op_counts = load_catalogs()
     mentions, tag_names = scan(skills)
     results, used = {}, set()
     for where, method, path in mentions:
@@ -128,7 +142,7 @@ def snapshot(skills):
     return {
         "mentions": dict(sorted(results.items())),
         "tags_named": named,
-        "tags": {tag: tag_detail(catalog_tags[tag], tag) for tag in sorted(used)},
+        "tags": {tag: tag_detail(catalog_tags[tag], tag, op_counts[tag]) for tag in sorted(used)},
     }
 
 
@@ -178,6 +192,9 @@ def main():
         current = snapshot([path.resolve() for path in args.skill])
     except FileNotFoundError as error:
         print(error)
+        return 2
+    except CatalogError as error:
+        print(f"catalog invalid: {error}")
         return 2
     except Exception as error:  # network or catalog shape; never reported as drift
         print(f"catalog fetch failed: {error}")
