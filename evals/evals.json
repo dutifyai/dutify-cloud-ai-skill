@@ -470,6 +470,22 @@
         "references/hub/lens-chat.md:7",
         "references/hub/lens-chat.md:7; references/hub/errors.md:15"
       ]
+    },
+    {
+      "id": 25,
+      "name": "connector-ambiguous-workspace-name",
+      "prompt": "Through the Dutify MCP connector with my personal key I passed workspace \"Acme\" and got 409 AMBIGUOUS_WORKSPACE. Why, and what should I do? When I call the HTTP API directly with a name, would I get the same error?",
+      "files": [],
+      "expectations": [
+        "Explains that the connector matched \"Acme\" exactly against the user's own workspaces and more than one has that name",
+        "Says to pick the intended workspace (from the identifiers in the error or from list_workspaces) and pass its Suite identifier instead of the name",
+        "Says the HTTP API does not report this ambiguity, so direct calls should pass identifiers rather than names"
+      ],
+      "expectation_sources": [
+        "references/hub/connector.md:9",
+        "references/hub/connector.md:9",
+        "references/hub/connector.md:9"
+      ]
     }
   ]
 }
