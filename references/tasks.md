@@ -201,7 +201,7 @@ Scope: `time:read` / `time:write`.
 
 ## Cross-workspace task moves: not allowed
 
-`POST /v1/tasks/bulk/move` and `PATCH /v1/tasks/{identifier}/move` both reject moves where the **target list is in a different workspace** with `400 OPERATION_NOT_ALLOWED` ("Cannot move task to a list in a different workspace"). API keys are workspace-bound anyway, so this only matters under JWT auth.
+`POST /v1/tasks/bulk/move` and `PUT /v1/tasks/{identifier}/move` both reject moves where the **target list is in a different workspace** with `400 OPERATION_NOT_ALLOWED` ("Cannot move task to a list in a different workspace"). API keys are workspace-bound anyway, so this only matters under JWT auth.
 
 ## Non-lite `TaskCreationRequest` shape (when `/tasks/with-attachments` insists)
 

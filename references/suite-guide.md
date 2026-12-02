@@ -242,7 +242,7 @@ A "set up a new sprint with three tasks" flow needs to mix lite + non-lite becau
 
 1. `GET /v1/workspaces/{ws}/lite/context` → confirm the space and list exist; pull their identifiers.
 2. `GET /v1/spaces/{spaceIdentifier}/sprint-groups` → pick the sprint group identifier (or list one and create if missing — both non-lite).
-3. `POST /v1/sprints` with `{sprintGroupIdentifier, name, startDate, endDate, …}` (non-lite — see the catalog `Sprints` tag for the exact body) → response carries the new sprint's identifier.
+3. `POST /v1/sprint-groups/{groupIdentifier}/sprints` with `{name, startDate, endDate, …}` (non-lite — see the catalog `Sprints` tag for the exact body) → response carries the new sprint's identifier.
 4. `POST /v1/tasks/lite × 3` to create the tasks. Note: `LiteTaskCreationRequest` has no sprint field; you put the task in a list via `list: <listIdentifier>` and assign it to the sprint in step 5.
 5. For each new task, `PATCH /v1/tasks/lite/{shortKey}?workspace={wsId}` with `{ "sprintIdentifier": "<sprintIdentifier>" }` (the lite PATCH does take `sprintIdentifier`). Pass `null` instead to remove a task from a sprint.
 6. To verify, hit `GET /v1/sprints/{sprintIdentifier}/tasks` (non-lite — the lite search endpoint has no sprint filter).
