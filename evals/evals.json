@@ -478,7 +478,7 @@
       "files": [],
       "expectations": [
         "Explains that the connector matched \"Acme\" exactly against the user's own workspaces and more than one has that name",
-        "Says to pick the intended workspace (from the identifiers in the error or from list_workspaces) and pass its Suite identifier instead of the name",
+        "Says to get the intended workspace's Suite identifier from list_workspaces (the 409 does not list the matches) and pass it instead of the name",
         "Says the HTTP API does not report this ambiguity, so direct calls should pass identifiers rather than names"
       ],
       "expectation_sources": [
