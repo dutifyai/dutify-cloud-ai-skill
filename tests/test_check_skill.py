@@ -148,6 +148,12 @@ class LinkFormTests(unittest.TestCase):
         self.assertResolves("   ```\n[g](references/nope.md)\n   ```")
         self.assertBroken("    ```\n[g](references/missing.md)\n    ```", "references/missing.md")
 
+    def test_an_unclosed_fence_runs_to_the_end(self):
+        self.assertResolves("```\n[g](references/nope.md)")
+
+    def test_links_before_an_unclosed_fence_are_still_checked(self):
+        self.assertBroken("[g](references/missing.md)\n```\ntext", "references/missing.md")
+
     def test_reference_files_are_checked(self):
         errors = Skill(self, refs={"other.md": "[x](missing.md)"}).errors()
         self.assertIn("references/other.md: broken link missing.md", errors)
