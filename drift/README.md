@@ -12,8 +12,9 @@ python3 scripts/catalog_drift.py --skill . --skill ../dutify-hub-ai-skill \
   --baseline drift/baseline.json --report /tmp/drift.json
 ```
 
-The exit code is 0 when nothing changed and 1 on drift. Exit 2 means a catalog
-could not be fetched, which is not drift. The baseline records:
+The exit code is 0 when nothing changed and 1 on drift. Exit 2 is an error,
+never drift: a catalog could not be fetched, a `--skill` path has no
+`SKILL.md`, or the baseline is missing without `--write-baseline`. The baseline records:
 
 - for every documented `METHOD /path`, whether the catalog has it (`OK`,
   `WRONG_METHOD(...)` or `MISSING`);
@@ -31,6 +32,10 @@ same PR:
 python3 scripts/catalog_drift.py --skill . --skill ../dutify-hub-ai-skill \
   --baseline drift/baseline.json --write-baseline
 ```
+
+Chained forms such as `` `PUT`/`DELETE /path` `` and `` `POST` and `DELETE /path` `` are
+watched for every method. Tests (offline, stubbed catalog):
+`python3 -m unittest discover -s tests`.
 
 Some baseline entries are known not to resolve: alternation paths like
 `/v1/{lists|folders}/…`, relative paths, and the separate calendar host. They

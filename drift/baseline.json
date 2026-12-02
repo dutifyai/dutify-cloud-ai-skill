@@ -342,7 +342,9 @@
   "GET /api/v1/workspaces/{}/settings/custom-prompt": {
    "status": "OK",
    "where": [
+    "dutify-cloud-ai-skill/references/hub/prompts.md:12",
     "dutify-cloud-ai-skill/references/hub/settings.md:21",
+    "dutify-hub-ai-skill/references/prompts.md:12",
     "dutify-hub-ai-skill/references/settings.md:21"
    ]
   },
@@ -1077,6 +1079,12 @@
     "dutify-hub-ai-skill/references/lens-chat.md:7"
    ]
   },
+  "POST /lite": {
+   "status": "MISSING",
+   "where": [
+    "dutify-cloud-ai-skill/references/suite-guide.md:103"
+   ]
+  },
   "POST /mp/api/v1/custom-fields/lite": {
    "status": "OK",
    "where": [
@@ -1218,6 +1226,7 @@
   "POST /v1/custom-fields/lite": {
    "status": "OK",
    "where": [
+    "dutify-cloud-ai-skill/references/custom-fields.md:116",
     "dutify-cloud-ai-skill/references/suite-guide.md:155"
    ]
   },
@@ -1308,6 +1317,12 @@
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/custom-fields.md:179"
+   ]
+  },
+  "POST /v1/tasks/{}/custom-field/{}/votes": {
+   "status": "OK",
+   "where": [
+    "dutify-cloud-ai-skill/references/custom-fields.md:180"
    ]
   },
   "POST /v1/views/lite": {
@@ -1416,15 +1431,26 @@
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/hub/calls.md:122",
+    "dutify-cloud-ai-skill/references/hub/prompts.md:15",
     "dutify-cloud-ai-skill/references/hub/prompts.md:119",
     "dutify-hub-ai-skill/references/calls.md:122",
+    "dutify-hub-ai-skill/references/prompts.md:15",
     "dutify-hub-ai-skill/references/prompts.md:119"
+   ]
+  },
+  "PUT /api/v1/calendar/events/{}/custom-prompt": {
+   "status": "OK",
+   "where": [
+    "dutify-cloud-ai-skill/references/hub/prompts.md:14",
+    "dutify-hub-ai-skill/references/prompts.md:14"
    ]
   },
   "PUT /api/v1/calendar/series/{}/custom-prompt": {
    "status": "OK",
    "where": [
+    "dutify-cloud-ai-skill/references/hub/prompts.md:13",
     "dutify-cloud-ai-skill/references/hub/prompts.md:137",
+    "dutify-hub-ai-skill/references/prompts.md:13",
     "dutify-hub-ai-skill/references/prompts.md:137"
    ]
   },

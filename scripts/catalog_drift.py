@@ -13,7 +13,8 @@ mentions whose status changed, tags that appeared or disappeared, and
 operations or schema fields added or removed in the tags the skills use.
 
 Public catalogs only; no credentials. Exit 0 when nothing changed, 1 on
-drift, 2 when a catalog cannot be fetched (never reported as drift).
+drift, 2 when a catalog cannot be fetched (never reported as drift), a --skill
+path has no SKILL.md, or the baseline is missing without --write-baseline.
 """
 import argparse
 import json
@@ -26,6 +27,8 @@ from pathlib import Path
 CATALOGS = {"suite": "https://dutify.ai/mp/api/v1/api-catalog", "hub": "https://dutify.ai/api/v1/api-catalog"}
 PREFIXES = ["", "/mp/api", "/api/wiki", "/api/roadmarq", "/api"]
 MENTION = re.compile(r"\b(GET|POST|PUT|PATCH|DELETE)\s+`?(?:https://dutify\.ai)?(/[A-Za-z0-9_{}./:\-<>]+)")
+# Methods chained before a mention share its path: `POST` and `DELETE /x`, `PUT`/`DELETE /x`.
+CHAINED = re.compile(r"((?:`?(?:GET|POST|PUT|PATCH|DELETE)`?\s*(?:/|,|and|or)\s*)+)`?$")
 TAG_MENTIONS = [
     re.compile(r"[Tt]ag:?\s+\*\*([^*]+)\*\*"),
     re.compile(r"\*\*([^*]+)\*\*\s+tag\b"),
@@ -64,6 +67,9 @@ def load_catalogs():
 def scan(skills):
     mentions, tag_names = [], set()
     for root in skills:
+        # A missing or misspelled checkout would otherwise drop out of monitoring silently.
+        if not (root / "SKILL.md").is_file():
+            raise FileNotFoundError(f"--skill {root} has no SKILL.md")
         for doc in sorted(root.rglob("*.md")):
             if ".git" in doc.parts or "evals" in doc.parts:
                 continue
@@ -71,6 +77,9 @@ def scan(skills):
                 where = f"{root.name}/{doc.relative_to(root)}:{number}"
                 for match in MENTION.finditer(line):
                     mentions.append((where, match.group(1), match.group(2)))
+                    chained = CHAINED.search(line[:match.start()])
+                    for method in re.findall(r"GET|POST|PUT|PATCH|DELETE", chained.group(1) if chained else ""):
+                        mentions.append((where, method, match.group(2)))
                 for pattern in TAG_MENTIONS:
                     for match in pattern.finditer(line):
                         tag_names.add(urllib.parse.unquote(match.group(1)).strip())
@@ -138,6 +147,8 @@ def diff(old, new):
             changes.append(f"tag '{name}' named by the skill is gone from the catalog")
         elif old["tags_named"].get(name) is None and new["tags_named"].get(name) is False:
             changes.append(f"tag '{name}' newly named by the skill does not exist in the catalog")
+    for tag in sorted(set(old["tags"]) - set(new["tags"])):
+        changes.append(f"tag '{tag}' is no longer watched: no documented endpoint resolves to it and the skills no longer name it")
     for tag in sorted(set(old["tags"]) & set(new["tags"])):
         for part in ("operations", "fields"):
             removed = sorted(set(old["tags"][tag][part]) - set(new["tags"][tag][part]))
@@ -156,12 +167,18 @@ def main():
     parser.add_argument("--write-baseline", action="store_true")
     parser.add_argument("--report", type=Path)
     args = parser.parse_args()
+    if not args.write_baseline and not args.baseline.is_file():
+        print(f"baseline {args.baseline} not found; pass --write-baseline to create it")
+        return 2
     try:
         current = snapshot([path.resolve() for path in args.skill])
+    except FileNotFoundError as error:
+        print(error)
+        return 2
     except Exception as error:  # network or catalog shape; never reported as drift
         print(f"catalog fetch failed: {error}")
         return 2
-    if args.write_baseline or not args.baseline.exists():
+    if args.write_baseline:
         args.baseline.parent.mkdir(parents=True, exist_ok=True)
         args.baseline.write_text(json.dumps(current, indent=1, sort_keys=True) + "\n")
         print(f"baseline written: {len(current['mentions'])} endpoints, {len(current['tags'])} tags")
