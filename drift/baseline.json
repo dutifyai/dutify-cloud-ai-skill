@@ -1,5 +1,29 @@
 {
  "mentions": {
+  "DELETE /api/roadmarq/v1/bugs/lite/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "DELETE /api/roadmarq/v1/requests/lite/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "DELETE /api/usercall/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "DELETE /api/usercall/*/custom-prompt": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
   "DELETE /api/usercall/{}": {
    "status": "OK",
    "where": [
@@ -16,11 +40,23 @@
     "dutify-hub-ai-skill/references/prompts.md:15"
    ]
   },
+  "DELETE /api/v1/calendar/events/*/custom-prompt": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
   "DELETE /api/v1/calendar/events/{}/custom-prompt": {
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/hub/prompts.md:14",
     "dutify-hub-ai-skill/references/prompts.md:14"
+   ]
+  },
+  "DELETE /api/v1/calendar/series/*/custom-prompt": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
    ]
   },
   "DELETE /api/v1/calendar/series/{}/custom-prompt": {
@@ -30,10 +66,58 @@
     "dutify-hub-ai-skill/references/prompts.md:13"
    ]
   },
+  "DELETE /api/wiki/v1/pages/*/attachments/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "DELETE /api/wiki/v1/workspaces/*/wiki/spaces/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "DELETE /api/wiki/v1/workspaces/*/wiki/spaces/*/pages/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "DELETE /api/wiki/v1/workspaces/*/wiki/spaces/*/pages/*/share": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
   "DELETE /api/wiki/v1/workspaces/{}/wiki/spaces/{}/pages/{}/share": {
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/wiki.md:111"
+   ]
+  },
+  "DELETE /mp/api/teams/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "DELETE /mp/api/teams/*/members/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "DELETE /mp/api/v1/automations/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "DELETE /mp/api/v1/custom-fields/lite/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
    ]
   },
   "DELETE /mp/api/v1/custom-fields/lite/{}": {
@@ -42,16 +126,100 @@
     "dutify-cloud-ai-skill/references/custom-fields.md:10"
    ]
   },
+  "DELETE /mp/api/v1/folders/lite/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "DELETE /mp/api/v1/lists/*/filters/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "DELETE /mp/api/v1/lists/lite/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
   "DELETE /mp/api/v1/lists/{}/filters/{}": {
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/filters.md:10"
    ]
   },
+  "DELETE /mp/api/v1/sprints/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "DELETE /mp/api/v1/tags/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "DELETE /mp/api/v1/tasks/*/comments/*/reactions/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "DELETE /mp/api/v1/tasks/*/time-entries/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "DELETE /mp/api/v1/tasks/lite/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "DELETE /mp/api/v1/tasks/lite/*/comments/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "DELETE /mp/api/v1/tasks/lite/*/relationships/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "DELETE /mp/api/v1/views/lite/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
   "DELETE /mp/api/v1/views/lite/{}": {
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/views.md:12"
+   ]
+  },
+  "DELETE /mp/api/v1/workspaces/*/invitations/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "DELETE /mp/api/v1/workspaces/*/users": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "DELETE /mp/api/v1/workspaces/*/webhooks/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
    ]
   },
   "DELETE /teams/{}": {
@@ -171,6 +339,30 @@
     "dutify-hub-ai-skill/references/prompts.md:164"
    ]
   },
+  "GET /api/recording/*/audio-url": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /api/recording/*/media-url": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /api/recording/*/preview-url": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /api/recording/*/progress": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
   "GET /api/recording/{}/audio-url": {
    "status": "OK",
    "where": [
@@ -199,10 +391,40 @@
     "dutify-hub-ai-skill/references/recordings.md:14"
    ]
   },
+  "GET /api/roadmarq/v1/boards/*/bugs/lite": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /api/roadmarq/v1/boards/*/requests/lite": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /api/roadmarq/v1/boards/lite": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /api/roadmarq/v1/bugs/lite/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
   "GET /api/roadmarq/v1/bugs/lite/BG-99": {
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/roadmarq.md:13"
+   ]
+  },
+  "GET /api/roadmarq/v1/requests/lite/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
    ]
   },
   "GET /api/roadmarq/v1/requests/lite/FR-42": {
@@ -215,7 +437,14 @@
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/hub/settings.md:127",
-    "dutify-hub-ai-skill/references/settings.md:127"
+    "dutify-hub-ai-skill/references/settings.md:127",
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /api/usercall/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
    ]
   },
   "GET /api/usercall/all": {
@@ -224,14 +453,16 @@
     "dutify-cloud-ai-skill/references/hub/calls.md:68",
     "dutify-cloud-ai-skill/references/hub/prompts.md:101",
     "dutify-hub-ai-skill/references/calls.md:68",
-    "dutify-hub-ai-skill/references/prompts.md:101"
+    "dutify-hub-ai-skill/references/prompts.md:101",
+    "(dutify-mcp)"
    ]
   },
   "GET /api/usercall/all/count": {
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/hub/calls.md:76",
-    "dutify-hub-ai-skill/references/calls.md:76"
+    "dutify-hub-ai-skill/references/calls.md:76",
+    "(dutify-mcp)"
    ]
   },
   "GET /api/usercall/search": {
@@ -239,14 +470,16 @@
    "where": [
     "dutify-cloud-ai-skill/references/hub/calls.md:84",
     "dutify-hub-ai-skill/SKILL.md:160",
-    "dutify-hub-ai-skill/references/calls.md:84"
+    "dutify-hub-ai-skill/references/calls.md:84",
+    "(dutify-mcp)"
    ]
   },
   "GET /api/usercall/search/count": {
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/hub/calls.md:92",
-    "dutify-hub-ai-skill/references/calls.md:92"
+    "dutify-hub-ai-skill/references/calls.md:92",
+    "(dutify-mcp)"
    ]
   },
   "GET /api/usercall/{}": {
@@ -276,14 +509,16 @@
     "dutify-cloud-ai-skill/references/hub/personal-keys.md:7",
     "dutify-cloud-ai-skill/references/routing.md:7",
     "dutify-hub-ai-skill/references/integration-keys.md:5",
-    "dutify-hub-ai-skill/references/personal-keys.md:7"
+    "dutify-hub-ai-skill/references/personal-keys.md:7",
+    "(dutify-mcp)"
    ]
   },
   "GET /api/v1/calendar/events": {
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/hub/prompts.md:91",
-    "dutify-hub-ai-skill/references/prompts.md:91"
+    "dutify-hub-ai-skill/references/prompts.md:91",
+    "(dutify-mcp)"
    ]
   },
   "GET /api/v1/lens/credits/by-workspace/{}": {
@@ -302,7 +537,8 @@
     "dutify-cloud-ai-skill/references/hub/workspace.md:21",
     "dutify-hub-ai-skill/SKILL.md:103",
     "dutify-hub-ai-skill/references/personal-keys.md:8",
-    "dutify-hub-ai-skill/references/workspace.md:21"
+    "dutify-hub-ai-skill/references/workspace.md:21",
+    "(dutify-mcp)"
    ]
   },
   "GET /api/v1/workspaces": {
@@ -314,7 +550,32 @@
     "dutify-hub-ai-skill/SKILL.md:159",
     "dutify-hub-ai-skill/references/auth.md:27",
     "dutify-hub-ai-skill/references/auth.md:27",
-    "dutify-hub-ai-skill/references/workspace.md:6"
+    "dutify-hub-ai-skill/references/workspace.md:6",
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /api/v1/workspaces/*/integrations": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /api/v1/workspaces/*/members": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /api/v1/workspaces/*/settings/custom-prompt": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /api/v1/workspaces/*/settings/preferred-integration": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
    ]
   },
   "GET /api/v1/workspaces/{}/integrations": {
@@ -353,6 +614,72 @@
    "where": [
     "dutify-cloud-ai-skill/references/hub/settings.md:102",
     "dutify-hub-ai-skill/references/settings.md:102"
+   ]
+  },
+  "GET /api/wiki/v1/pages/*/attachments": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /api/wiki/v1/workspaces/*/wiki/search/lite": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /api/wiki/v1/workspaces/*/wiki/spaces": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /api/wiki/v1/workspaces/*/wiki/spaces/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /api/wiki/v1/workspaces/*/wiki/spaces/*/full": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /api/wiki/v1/workspaces/*/wiki/spaces/*/pages/*/share": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /api/wiki/v1/workspaces/*/wiki/spaces/*/pages/lite": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /api/wiki/v1/workspaces/*/wiki/spaces/*/pages/lite/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /api/wiki/v1/workspaces/*/wiki/spaces/*/public-settings": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /api/wiki/v1/workspaces/*/wiki/spaces/*/public-settings/check-slug": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /api/wiki/v1/workspaces/*/wiki/spaces/lite": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
    ]
   },
   "GET /api/wiki/v1/workspaces/{}/wiki/search/lite": {
@@ -415,10 +742,41 @@
     "dutify-cloud-ai-skill/references/suite-guide.md:103"
    ]
   },
+  "GET /mp/api/teams/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/access-levels": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/activity-log/*/*/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/activity-types": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
   "GET /mp/api/v1/api-catalog": {
    "status": "OK",
    "where": [
-    "dutify-cloud-ai-skill/references/suite-guide.md:60"
+    "dutify-cloud-ai-skill/references/suite-guide.md:60",
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/api-catalog/*/examples": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
    ]
   },
   "GET /mp/api/v1/api-catalog/{}": {
@@ -436,7 +794,56 @@
     "dutify-cloud-ai-skill/references/routing.md:5",
     "dutify-cloud-ai-skill/references/routing.md:6",
     "dutify-cloud-ai-skill/references/routing.md:8",
-    "dutify-hub-ai-skill/references/integration-keys.md:5"
+    "dutify-hub-ai-skill/references/integration-keys.md:5",
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/automation/public/action-type": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/automation/public/condition-type": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/automation/public/field-operator": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/automations/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/automations/*/audit": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/automations/folder/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/automations/list/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/automations/space/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
    ]
   },
   "GET /mp/api/v1/custom-field-icon-options": {
@@ -444,13 +851,21 @@
    "where": [
     "dutify-cloud-ai-skill/references/custom-fields.md:41",
     "dutify-cloud-ai-skill/references/suite-guide.md:120",
-    "dutify-cloud-ai-skill/references/wiki.md:43"
+    "dutify-cloud-ai-skill/references/wiki.md:43",
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/custom-field-types": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
    ]
   },
   "GET /mp/api/v1/dashboard/lite": {
    "status": "OK",
    "where": [
-    "dutify-cloud-ai-skill/references/dashboards-forms.md:8"
+    "dutify-cloud-ai-skill/references/dashboards-forms.md:8",
+    "(dutify-mcp)"
    ]
   },
   "GET /mp/api/v1/forms/{}/submissions": {
@@ -469,13 +884,44 @@
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/hub/catalog.md:3",
-    "dutify-hub-ai-skill/references/catalog.md:3"
+    "dutify-hub-ai-skill/references/catalog.md:3",
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/integration-catalog/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/integration-catalog/*/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/lists/*/filters": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
    ]
   },
   "GET /mp/api/v1/lists/{}/filters": {
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/filters.md:8"
+   ]
+  },
+  "GET /mp/api/v1/notifications/workspace/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/notifications/workspace/*/unread-count": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
    ]
   },
   "GET /mp/api/v1/notifications/workspace/{}": {
@@ -489,7 +935,8 @@
    "where": [
     "dutify-cloud-ai-skill/references/personal-keys.md:8",
     "dutify-cloud-ai-skill/references/routing.md:5",
-    "dutify-cloud-ai-skill/references/suite-guide.md:82"
+    "dutify-cloud-ai-skill/references/suite-guide.md:82",
+    "(dutify-mcp)"
    ]
   },
   "GET /mp/api/v1/public/forms/{}": {
@@ -498,23 +945,217 @@
     "dutify-cloud-ai-skill/references/dashboards-forms.md:41"
    ]
   },
+  "GET /mp/api/v1/resource-view-types": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/spaces/*/sprint-groups": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/sprints/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/sprints/*/burndown": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/sprints/*/tasks": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/status-types": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/tags/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/tasks/*/comments/*/reactions": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/tasks/*/sharing": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/tasks/*/time-entries": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/tasks/lite/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/tasks/lite/*/comments": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/tasks/lite/*/relationships": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/tasks/lite/*/subtasks": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
   "GET /mp/api/v1/tasks/lite/search": {
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/task-types.md:98",
-    "dutify-cloud-ai-skill/references/tasks.md:34"
+    "dutify-cloud-ai-skill/references/tasks.md:34",
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/users/current": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/users/current/workspaces": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/users/settings/notifications/all": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
    ]
   },
   "GET /mp/api/v1/views/lite": {
    "status": "OK",
    "where": [
-    "dutify-cloud-ai-skill/references/views.md:8"
+    "dutify-cloud-ai-skill/references/views.md:8",
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/views/lite/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
    ]
   },
   "GET /mp/api/v1/views/lite/{}": {
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/views.md:9"
+   ]
+  },
+  "GET /mp/api/v1/workspace-access-level-permissions": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/workspaces/*/import": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/workspaces/*/import/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/workspaces/*/invitations": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/workspaces/*/lite/context": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/workspaces/*/task-types": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/workspaces/*/teams": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/workspaces/*/users": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/workspaces/*/users/*/avatar/url": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/workspaces/*/webhooks": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/workspaces/*/webhooks/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/workspaces/*/webhooks/*/deliveries": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/workspaces/*/webhooks/event-types": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "GET /mp/api/v1/workspaces/*/webhooks/usage": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
    ]
   },
   "GET /mp/api/v1/workspaces/{}/api-keys": {
@@ -781,9 +1422,9 @@
     "dutify-cloud-ai-skill/references/hub/auth.md:41",
     "dutify-cloud-ai-skill/references/hub/calls.md:155",
     "dutify-cloud-ai-skill/references/hub/settings.md:105",
-    "dutify-hub-ai-skill/README.md:59",
     "dutify-hub-ai-skill/SKILL.md:61",
     "dutify-hub-ai-skill/SKILL.md:112",
+    "dutify-hub-ai-skill/README.md:59",
     "dutify-hub-ai-skill/references/auth.md:41",
     "dutify-hub-ai-skill/references/calls.md:155",
     "dutify-hub-ai-skill/references/settings.md:105"
@@ -900,6 +1541,42 @@
     "dutify-cloud-ai-skill/references/admin.md:29"
    ]
   },
+  "PATCH /api/roadmarq/v1/bugs/lite/*/assignee": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "PATCH /api/roadmarq/v1/bugs/lite/*/moderation": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "PATCH /api/roadmarq/v1/bugs/lite/*/status": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "PATCH /api/roadmarq/v1/bugs/lite/*/visibility": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "PATCH /api/roadmarq/v1/requests/lite/*/moderation": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "PATCH /api/roadmarq/v1/requests/lite/*/status": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
   "PATCH /api/roadmarq/v1/requests/lite/FR-42/status": {
    "status": "OK",
    "where": [
@@ -910,6 +1587,12 @@
    "status": "MISSING",
    "where": [
     "dutify-cloud-ai-skill/references/suite-guide.md:103"
+   ]
+  },
+  "PATCH /mp/api/v1/tasks/lite/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
    ]
   },
   "PATCH /mp/api/v1/tasks/lite/PROJ-7": {
@@ -955,7 +1638,20 @@
     "dutify-cloud-ai-skill/references/hub/lens-chat.md:19",
     "dutify-hub-ai-skill/references/errors.md:15",
     "dutify-hub-ai-skill/references/lens-chat.md:3",
-    "dutify-hub-ai-skill/references/lens-chat.md:19"
+    "dutify-hub-ai-skill/references/lens-chat.md:19",
+    "(dutify-mcp)"
+   ]
+  },
+  "POST /api/recording/*/regenerate-summary": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "POST /api/recording/*/reprocess": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
    ]
   },
   "POST /api/recording/{}/regenerate-summary": {
@@ -972,6 +1668,42 @@
    "where": [
     "dutify-cloud-ai-skill/references/hub/recordings.md:71",
     "dutify-hub-ai-skill/references/recordings.md:71"
+   ]
+  },
+  "POST /api/roadmarq/v1/boards/*/bugs/lite": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "POST /api/roadmarq/v1/boards/*/requests/lite": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "POST /api/roadmarq/v1/bugs/lite/*/affected": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "POST /api/roadmarq/v1/bugs/lite/*/comments": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "POST /api/roadmarq/v1/requests/lite/*/comments": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "POST /api/roadmarq/v1/requests/lite/*/votes": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
    ]
   },
   "POST /api/roadmarq/v1/requests/lite/FR-42/comments": {
@@ -991,14 +1723,16 @@
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/hub/calls.md:176",
-    "dutify-hub-ai-skill/references/calls.md:176"
+    "dutify-hub-ai-skill/references/calls.md:176",
+    "(dutify-mcp)"
    ]
   },
   "POST /api/usercall/selection/clickup": {
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/hub/calls.md:162",
-    "dutify-hub-ai-skill/references/calls.md:162"
+    "dutify-hub-ai-skill/references/calls.md:162",
+    "(dutify-mcp)"
    ]
   },
   "POST /api/usercall/selection/jira": {
@@ -1006,7 +1740,8 @@
    "where": [
     "dutify-cloud-ai-skill/references/hub/calls.md:141",
     "dutify-hub-ai-skill/SKILL.md:163",
-    "dutify-hub-ai-skill/references/calls.md:141"
+    "dutify-hub-ai-skill/references/calls.md:141",
+    "(dutify-mcp)"
    ]
   },
   "POST /api/v1/workspaces": {
@@ -1014,6 +1749,18 @@
    "where": [
     "dutify-cloud-ai-skill/references/hub/workspace.md:44",
     "dutify-hub-ai-skill/references/workspace.md:44"
+   ]
+  },
+  "POST /api/wiki/v1/pages/*/attachments/*/confirm": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "POST /api/wiki/v1/pages/*/attachments/upload-url": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
    ]
   },
   "POST /api/wiki/v1/pages/{}/attachments/upload-url": {
@@ -1026,6 +1773,36 @@
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/wiki.md:61"
+   ]
+  },
+  "POST /api/wiki/v1/workspaces/*/wiki/search/retrieve/lite": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "POST /api/wiki/v1/workspaces/*/wiki/spaces": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "POST /api/wiki/v1/workspaces/*/wiki/spaces/*/pages/*/share": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "POST /api/wiki/v1/workspaces/*/wiki/spaces/*/pages/lite": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "POST /api/wiki/v1/workspaces/*/wiki/spaces/*/pages/lite/*/move": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
    ]
   },
   "POST /api/wiki/v1/workspaces/{}/wiki/search/reindex": {
@@ -1085,10 +1862,29 @@
     "dutify-cloud-ai-skill/references/suite-guide.md:103"
    ]
   },
+  "POST /mp/api/teams/*/members": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "POST /mp/api/v1/automations": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
   "POST /mp/api/v1/custom-fields/lite": {
    "status": "OK",
    "where": [
-    "dutify-cloud-ai-skill/references/custom-fields.md:8"
+    "dutify-cloud-ai-skill/references/custom-fields.md:8",
+    "(dutify-mcp)"
+   ]
+  },
+  "POST /mp/api/v1/folders/lite": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
    ]
   },
   "POST /mp/api/v1/forms/{}/submissions/export": {
@@ -1096,6 +1892,18 @@
    "where": [
     "dutify-cloud-ai-skill/references/dashboards-forms.md:22",
     "dutify-cloud-ai-skill/references/dashboards-forms.md:30"
+   ]
+  },
+  "POST /mp/api/v1/lists/*/filters": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "POST /mp/api/v1/lists/lite": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
    ]
   },
   "POST /mp/api/v1/lists/{}/filters": {
@@ -1111,11 +1919,78 @@
     "dutify-cloud-ai-skill/references/dashboards-forms.md:42"
    ]
   },
+  "POST /mp/api/v1/spaces/*/sprint-groups": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "POST /mp/api/v1/spaces/lite": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "POST /mp/api/v1/sprint-groups/*/sprints": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "POST /mp/api/v1/sprints/*/complete": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "POST /mp/api/v1/sprints/*/start": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "POST /mp/api/v1/sprints/*/tasks/add": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "POST /mp/api/v1/sprints/*/tasks/remove": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "POST /mp/api/v1/tags/space/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "POST /mp/api/v1/tasks/*/comments/*/reactions": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "POST /mp/api/v1/tasks/*/sharing": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "POST /mp/api/v1/tasks/*/time-entries": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
   "POST /mp/api/v1/tasks/bulk/change-type": {
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/task-types.md:79",
-    "dutify-cloud-ai-skill/references/task-types.md:104"
+    "dutify-cloud-ai-skill/references/task-types.md:104",
+    "(dutify-mcp)"
    ]
   },
   "POST /mp/api/v1/tasks/lite": {
@@ -1123,7 +1998,20 @@
    "where": [
     "dutify-cloud-ai-skill/references/custom-fields.md:87",
     "dutify-cloud-ai-skill/references/tasks.md:49",
-    "dutify-cloud-ai-skill/references/tasks.md:80"
+    "dutify-cloud-ai-skill/references/tasks.md:80",
+    "(dutify-mcp)"
+   ]
+  },
+  "POST /mp/api/v1/tasks/lite/*/comments": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "POST /mp/api/v1/tasks/lite/*/relationships": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
    ]
   },
   "POST /mp/api/v1/tasks/lite/PROJ-7/comments": {
@@ -1144,16 +2032,77 @@
     "dutify-cloud-ai-skill/references/tasks.md:161"
    ]
   },
+  "POST /mp/api/v1/users/current": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
   "POST /mp/api/v1/views/lite": {
    "status": "OK",
    "where": [
-    "dutify-cloud-ai-skill/references/views.md:10"
+    "dutify-cloud-ai-skill/references/views.md:10",
+    "(dutify-mcp)"
+   ]
+  },
+  "POST /mp/api/v1/views/lite/*/clone": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
    ]
   },
   "POST /mp/api/v1/views/lite/{}/clone": {
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/views.md:13"
+   ]
+  },
+  "POST /mp/api/v1/workspaces/*/import/*/confirm": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "POST /mp/api/v1/workspaces/*/invitations": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "POST /mp/api/v1/workspaces/*/teams": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "POST /mp/api/v1/workspaces/*/users/leave": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "POST /mp/api/v1/workspaces/*/users/transfer-ownership": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "POST /mp/api/v1/workspaces/*/webhooks": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "POST /mp/api/v1/workspaces/*/webhooks/*/deliveries/*/replay": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "POST /mp/api/v1/workspaces/*/webhooks/*/test": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
    ]
   },
   "POST /mp/api/v1/workspaces/{}/import/csv": {
@@ -1424,7 +2373,14 @@
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/hub/settings.md:135",
-    "dutify-hub-ai-skill/references/settings.md:135"
+    "dutify-hub-ai-skill/references/settings.md:135",
+    "(dutify-mcp)"
+   ]
+  },
+  "PUT /api/usercall/*/custom-prompt": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
    ]
   },
   "PUT /api/usercall/{}/custom-prompt": {
@@ -1438,11 +2394,23 @@
     "dutify-hub-ai-skill/references/prompts.md:119"
    ]
   },
+  "PUT /api/v1/calendar/events/*/custom-prompt": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
   "PUT /api/v1/calendar/events/{}/custom-prompt": {
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/hub/prompts.md:14",
     "dutify-hub-ai-skill/references/prompts.md:14"
+   ]
+  },
+  "PUT /api/v1/calendar/series/*/custom-prompt": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
    ]
   },
   "PUT /api/v1/calendar/series/{}/custom-prompt": {
@@ -1452,6 +2420,18 @@
     "dutify-cloud-ai-skill/references/hub/prompts.md:137",
     "dutify-hub-ai-skill/references/prompts.md:13",
     "dutify-hub-ai-skill/references/prompts.md:137"
+   ]
+  },
+  "PUT /api/v1/workspaces/*/settings/custom-prompt": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "PUT /api/v1/workspaces/*/settings/preferred-integration": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
    ]
   },
   "PUT /api/v1/workspaces/{}/settings/custom-prompt": {
@@ -1472,6 +2452,24 @@
     "dutify-hub-ai-skill/references/settings.md:110"
    ]
   },
+  "PUT /api/wiki/v1/workspaces/*/wiki/spaces/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "PUT /api/wiki/v1/workspaces/*/wiki/spaces/*/pages/lite/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "PUT /api/wiki/v1/workspaces/*/wiki/spaces/*/public-settings": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
   "PUT /api/wiki/v1/workspaces/{}/wiki/spaces/{}/pages/lite/{}": {
    "status": "OK",
    "where": [
@@ -1490,10 +2488,40 @@
     "dutify-cloud-ai-skill/references/wiki.md:84"
    ]
   },
+  "PUT /mp/api/teams/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "PUT /mp/api/v1/*/*/default-task-type": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "PUT /mp/api/v1/automations/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "PUT /mp/api/v1/custom-fields/lite/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
   "PUT /mp/api/v1/custom-fields/lite/{}": {
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/custom-fields.md:9"
+   ]
+  },
+  "PUT /mp/api/v1/folders/lite/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
    ]
   },
   "PUT /mp/api/v1/folders/{}/default-task-type": {
@@ -1508,10 +2536,28 @@
     "dutify-cloud-ai-skill/references/dashboards-forms.md:19"
    ]
   },
+  "PUT /mp/api/v1/lists/lite/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
   "PUT /mp/api/v1/lists/{}/default-task-type": {
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/task-types.md:47"
+   ]
+  },
+  "PUT /mp/api/v1/notifications/*/read": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "PUT /mp/api/v1/notifications/workspace/*/read-all": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
    ]
   },
   "PUT /mp/api/v1/spaces/{}/default-task-type": {
@@ -1520,10 +2566,52 @@
     "dutify-cloud-ai-skill/references/task-types.md:45"
    ]
   },
+  "PUT /mp/api/v1/sprints/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "PUT /mp/api/v1/tags/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "PUT /mp/api/v1/tasks/lite/*/comments/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "PUT /mp/api/v1/users/settings/notifications/*/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "PUT /mp/api/v1/views/lite/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
   "PUT /mp/api/v1/views/lite/{}": {
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/views.md:11"
+   ]
+  },
+  "PUT /mp/api/v1/workspaces/*/users": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
+   ]
+  },
+  "PUT /mp/api/v1/workspaces/*/webhooks/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp)"
    ]
   },
   "PUT /teams/{}": {
@@ -1611,6 +2699,11 @@
    ]
   }
  },
+ "sources": [
+  "dutify-cloud-ai-skill",
+  "dutify-hub-ai-skill",
+  "dutify-mcp"
+ ],
  "tags": {
   "AI Coworker": {
    "fields": [
@@ -1784,6 +2877,69 @@
     "POST /mp/api/invitations/{invitationIdentifier}/decline"
    ]
   },
+  "Automation": {
+   "fields": [
+    "AutomationActionAuditDTO.actionType",
+    "AutomationActionAuditDTO.details",
+    "AutomationActionAuditDTO.executedAt",
+    "AutomationActionAuditDTO.id",
+    "AutomationActionAuditDTO.status",
+    "AutomationActionDTO.actionType",
+    "AutomationActionDTO.id",
+    "AutomationActionDTO.parameters",
+    "AutomationAuditDTO.actionAudits",
+    "AutomationAuditDTO.automationIdentifier",
+    "AutomationAuditDTO.details",
+    "AutomationAuditDTO.executedAt",
+    "AutomationAuditDTO.id",
+    "AutomationAuditDTO.status",
+    "AutomationAuditDTO.taskIdentifier",
+    "AutomationAuditDTO.taskTitle",
+    "AutomationAuditDTO.triggerType",
+    "AutomationConditionNodeDTO.children",
+    "AutomationConditionNodeDTO.conditionType",
+    "AutomationConditionNodeDTO.id",
+    "AutomationConditionNodeDTO.nodeType",
+    "AutomationConditionNodeDTO.operatorType",
+    "AutomationConditionNodeDTO.parameters",
+    "AutomationDTO.actions",
+    "AutomationDTO.active",
+    "AutomationDTO.conditionNodes",
+    "AutomationDTO.createdAt",
+    "AutomationDTO.createdBy",
+    "AutomationDTO.description",
+    "AutomationDTO.folderIdentifier",
+    "AutomationDTO.folderName",
+    "AutomationDTO.identifier",
+    "AutomationDTO.listIdentifier",
+    "AutomationDTO.listName",
+    "AutomationDTO.name",
+    "AutomationDTO.spaceIdentifier",
+    "AutomationDTO.triggers",
+    "AutomationDTO.updatedAt",
+    "AutomationTriggerDTO.id",
+    "AutomationTriggerDTO.parameters",
+    "AutomationTriggerDTO.triggerType",
+    "ServiceResult.data",
+    "ServiceResult.details",
+    "ServiceResult.errorCode",
+    "ServiceResult.failure",
+    "ServiceResult.message",
+    "ServiceResult.statusCode",
+    "ServiceResult.success",
+    "ServiceResult.warnings"
+   ],
+   "operations": [
+    "DELETE /mp/api/v1/automations/{identifier}",
+    "GET /mp/api/v1/automations/folder/{folderIdentifier}",
+    "GET /mp/api/v1/automations/list/{listIdentifier}",
+    "GET /mp/api/v1/automations/space/{spaceIdentifier}",
+    "GET /mp/api/v1/automations/{identifier}",
+    "GET /mp/api/v1/automations/{identifier}/audit",
+    "POST /mp/api/v1/automations",
+    "PUT /mp/api/v1/automations/{identifier}"
+   ]
+  },
   "Billing Resource": {
    "fields": [
     "CreateCheckoutSessionRequest.cycle",
@@ -1811,6 +2967,18 @@
     "POST /mp/api/v1/workspaces/{workspaceIdentifier}/billing/portal-session",
     "POST /mp/api/v1/workspaces/{workspaceIdentifier}/billing/resume",
     "PUT /mp/api/v1/workspaces/{workspaceIdentifier}/billing/email"
+   ]
+  },
+  "Boards (Lite)": {
+   "fields": [
+    "LiteBoardSummaryDTO.bugReportKey",
+    "LiteBoardSummaryDTO.description",
+    "LiteBoardSummaryDTO.featureRequestKey",
+    "LiteBoardSummaryDTO.name",
+    "LiteBoardSummaryDTO.slug"
+   ],
+   "operations": [
+    "GET /api/roadmarq/v1/boards/lite"
    ]
   },
   "Bug Reports (Lite)": {
@@ -4855,6 +6023,28 @@
     "PUT /mp/api/v1/lists/lite/{identifier}"
    ]
   },
+  "Tags": {
+   "fields": [
+    "ServiceResult.data",
+    "ServiceResult.details",
+    "ServiceResult.errorCode",
+    "ServiceResult.failure",
+    "ServiceResult.message",
+    "ServiceResult.statusCode",
+    "ServiceResult.success",
+    "ServiceResult.warnings",
+    "TagDTO.backgroundColor",
+    "TagDTO.identifier",
+    "TagDTO.name",
+    "TagDTO.textColor"
+   ],
+   "operations": [
+    "DELETE /mp/api/v1/tags/{identifier}",
+    "GET /mp/api/v1/tags/{identifier}",
+    "POST /mp/api/v1/tags/space/{identifier}",
+    "PUT /mp/api/v1/tags/{identifier}"
+   ]
+  },
   "Tasks": {
    "fields": [
     "AttachmentDTO.contentType",
@@ -5480,6 +6670,112 @@
     "PUT /api/user/settings/default-workspace"
    ]
   },
+  "Users": {
+   "fields": [
+    "AggregatedNotificationSettingsDTO.codexum",
+    "AggregatedNotificationSettingsDTO.pm",
+    "AggregatedNotificationSettingsDTO.roadmarq",
+    "ErrorResponse.details",
+    "ErrorResponse.errorCode",
+    "ErrorResponse.message",
+    "InitUserRequest.userId",
+    "LastUsedWorkspaceRequest.lastUsedWorkspaceIdentifier",
+    "ModuleNotificationChannelDTO.settings",
+    "ModuleNotificationSettingsDTO.appChannel",
+    "ModuleNotificationSettingsDTO.browserChannel",
+    "ModuleNotificationSettingsDTO.emailChannel",
+    "NotificationChannelDTO.sharingSettings",
+    "NotificationChannelDTO.taskActivitySettings",
+    "NotificationChannelDTO.taskCommentsSettings",
+    "NotificationChannelDTO.webhookStatusChanges",
+    "ServiceResult.data",
+    "ServiceResult.details",
+    "ServiceResult.errorCode",
+    "ServiceResult.failure",
+    "ServiceResult.message",
+    "ServiceResult.statusCode",
+    "ServiceResult.success",
+    "ServiceResult.warnings",
+    "TaskManagementUserDTO.email",
+    "TaskManagementUserDTO.fullName",
+    "TaskManagementUserDTO.identifier",
+    "TaskManagementUserDTO.userSettings",
+    "UpdatePasswordRequest.currentPassword",
+    "UpdatePasswordRequest.newPassword",
+    "UpdateUserRequest.fullName",
+    "UserNotificationSettingsDTO.appChannel",
+    "UserNotificationSettingsDTO.browserChannel",
+    "UserNotificationSettingsDTO.emailChannel",
+    "UserNotificationSharingSettingsDTO.folderSharedWithMe",
+    "UserNotificationSharingSettingsDTO.listSharedWithMe",
+    "UserNotificationSharingSettingsDTO.spaceSharedWithMe",
+    "UserNotificationSharingSettingsDTO.taskSharedWithMe",
+    "UserNotificationTaskActivitySettingsDTO.assigneeChanges",
+    "UserNotificationTaskActivitySettingsDTO.attachmentChanges",
+    "UserNotificationTaskActivitySettingsDTO.customFieldChanges",
+    "UserNotificationTaskActivitySettingsDTO.descriptionUpdated",
+    "UserNotificationTaskActivitySettingsDTO.descriptionsMentionedIn",
+    "UserNotificationTaskActivitySettingsDTO.dueDateReminder",
+    "UserNotificationTaskActivitySettingsDTO.locationChanges",
+    "UserNotificationTaskActivitySettingsDTO.newTasksCreated",
+    "UserNotificationTaskActivitySettingsDTO.statusChanges",
+    "UserNotificationTaskActivitySettingsDTO.taskNameChanges",
+    "UserNotificationTaskActivitySettingsDTO.tasksAssignedToMe",
+    "UserNotificationTaskCommentsSettingsDTO.commentsMentionedIn",
+    "UserNotificationTaskCommentsSettingsDTO.newComments",
+    "UserNotificationTaskCommentsSettingsDTO.reactions",
+    "UserSettingsDTO.avatarFileIdentifier",
+    "UserSettingsDTO.avatarFileName",
+    "UserSettingsDTO.country",
+    "UserSettingsDTO.dateFormat",
+    "UserSettingsDTO.language",
+    "UserSettingsDTO.lastUsedWorkspaceIdentifier",
+    "UserSettingsDTO.notificationSettings",
+    "UserSettingsDTO.numberingSystem",
+    "UserSettingsDTO.theme",
+    "UserSettingsDTO.timeFormat",
+    "UserSettingsDTO.timezone",
+    "UserSettingsDTO.weekStartsOn",
+    "WorkspaceMetaDTO.color",
+    "WorkspaceMetaDTO.createdAt",
+    "WorkspaceMetaDTO.description",
+    "WorkspaceMetaDTO.icon",
+    "WorkspaceMetaDTO.identifier",
+    "WorkspaceMetaDTO.isHasLogo",
+    "WorkspaceMetaDTO.isOwner",
+    "WorkspaceMetaDTO.logoUrl",
+    "WorkspaceMetaDTO.name",
+    "WorkspaceMetaDTO.suiteAccess",
+    "WorkspaceMetaDTO.updatedAt",
+    "WorkspaceMetaDTO.uuid"
+   ],
+   "operations": [
+    "DELETE /mp/api/v1/users/current",
+    "DELETE /mp/api/v1/users/settings/avatar",
+    "GET /mp/api/v1/users/current",
+    "GET /mp/api/v1/users/current/workspaces",
+    "GET /mp/api/v1/users/current/workspaces/owner",
+    "GET /mp/api/v1/users/settings/avatar/info",
+    "GET /mp/api/v1/users/settings/avatar/url",
+    "GET /mp/api/v1/users/settings/notifications",
+    "GET /mp/api/v1/users/settings/notifications/all",
+    "GET /mp/api/v1/workspaces/{workspaceIdentifier}/users/avatars",
+    "GET /mp/api/v1/workspaces/{workspaceIdentifier}/users/{userUuid}/avatar/info",
+    "GET /mp/api/v1/workspaces/{workspaceIdentifier}/users/{userUuid}/avatar/url",
+    "POST /api/wiki/v1/users/init",
+    "POST /mp/api/v1/users/current",
+    "POST /mp/api/v1/users/current/cache/workspaces/{identifier}",
+    "POST /mp/api/v1/users/current/password",
+    "POST /mp/api/v1/users/init",
+    "POST /mp/api/v1/users/settings/avatar",
+    "PUT /mp/api/v1/users/settings",
+    "PUT /mp/api/v1/users/settings/last-used-workspace",
+    "PUT /mp/api/v1/users/settings/notifications/app",
+    "PUT /mp/api/v1/users/settings/notifications/browser",
+    "PUT /mp/api/v1/users/settings/notifications/email",
+    "PUT /mp/api/v1/users/settings/notifications/{module}/{channel}"
+   ]
+  },
   "Views (Lite)": {
    "fields": [
     "ColumnOrderItem.columnIdentifier",
@@ -5992,6 +7288,132 @@
     "POST /api/wiki/v1/workspaces/{workspaceIdentifier}/wiki/search/reindex",
     "POST /api/wiki/v1/workspaces/{workspaceIdentifier}/wiki/search/retrieve",
     "POST /api/wiki/v1/workspaces/{workspaceIdentifier}/wiki/search/retrieve/lite"
+   ]
+  },
+  "Wiki Spaces": {
+   "fields": [
+    "MemberPermission.permission",
+    "MemberPermission.userId",
+    "PageReactionDTO.count",
+    "PageReactionDTO.emoji",
+    "WikiPageTreeNodeDTO.canAdmin",
+    "WikiPageTreeNodeDTO.canEdit",
+    "WikiPageTreeNodeDTO.canView",
+    "WikiPageTreeNodeDTO.children",
+    "WikiPageTreeNodeDTO.createdAt",
+    "WikiPageTreeNodeDTO.effectivePermission",
+    "WikiPageTreeNodeDTO.hasChildren",
+    "WikiPageTreeNodeDTO.hasUnpublishedChanges",
+    "WikiPageTreeNodeDTO.icon",
+    "WikiPageTreeNodeDTO.iconColor",
+    "WikiPageTreeNodeDTO.id",
+    "WikiPageTreeNodeDTO.parentId",
+    "WikiPageTreeNodeDTO.position",
+    "WikiPageTreeNodeDTO.slug",
+    "WikiPageTreeNodeDTO.status",
+    "WikiPageTreeNodeDTO.title",
+    "WikiPageTreeNodeDTO.topReactions",
+    "WikiPageTreeNodeDTO.totalReactions",
+    "WikiPageTreeNodeDTO.type",
+    "WikiPageTreeNodeDTO.updatedAt",
+    "WikiPageTreeNodeDTO.viewCount",
+    "WikiPermissionDTO.createdAt",
+    "WikiPermissionDTO.createdBy",
+    "WikiPermissionDTO.entityId",
+    "WikiPermissionDTO.entityType",
+    "WikiPermissionDTO.id",
+    "WikiPermissionDTO.permission",
+    "WikiPermissionDTO.principalEmail",
+    "WikiPermissionDTO.principalId",
+    "WikiPermissionDTO.principalName",
+    "WikiPermissionDTO.principalType",
+    "WikiPermissionRequest.permission",
+    "WikiPermissionRequest.principalId",
+    "WikiPermissionRequest.principalType",
+    "WikiSpaceCreateRequest.description",
+    "WikiSpaceCreateRequest.icon",
+    "WikiSpaceCreateRequest.iconColor",
+    "WikiSpaceCreateRequest.isEditPublic",
+    "WikiSpaceCreateRequest.isPublic",
+    "WikiSpaceCreateRequest.key",
+    "WikiSpaceCreateRequest.memberPermissions",
+    "WikiSpaceCreateRequest.name",
+    "WikiSpaceCreateRequest.projectId",
+    "WikiSpaceCreateRequest.workspaceIdentifier",
+    "WikiSpaceDTO.canAdmin",
+    "WikiSpaceDTO.canEdit",
+    "WikiSpaceDTO.canView",
+    "WikiSpaceDTO.coverAsDefault",
+    "WikiSpaceDTO.coverHeight",
+    "WikiSpaceDTO.coverImageType",
+    "WikiSpaceDTO.coverPositionY",
+    "WikiSpaceDTO.coverUnsplashId",
+    "WikiSpaceDTO.coverUrl",
+    "WikiSpaceDTO.createdAt",
+    "WikiSpaceDTO.createdBy",
+    "WikiSpaceDTO.description",
+    "WikiSpaceDTO.effectivePermission",
+    "WikiSpaceDTO.icon",
+    "WikiSpaceDTO.iconColor",
+    "WikiSpaceDTO.id",
+    "WikiSpaceDTO.isEditPublic",
+    "WikiSpaceDTO.isPublic",
+    "WikiSpaceDTO.key",
+    "WikiSpaceDTO.name",
+    "WikiSpaceDTO.projectId",
+    "WikiSpaceDTO.updatedAt",
+    "WikiSpaceDTO.workspaceIdentifier",
+    "WikiSpaceUpdateRequest.coverAsDefault",
+    "WikiSpaceUpdateRequest.coverHeight",
+    "WikiSpaceUpdateRequest.coverImageType",
+    "WikiSpaceUpdateRequest.coverPositionY",
+    "WikiSpaceUpdateRequest.coverUnsplashId",
+    "WikiSpaceUpdateRequest.coverUrl",
+    "WikiSpaceUpdateRequest.description",
+    "WikiSpaceUpdateRequest.icon",
+    "WikiSpaceUpdateRequest.iconColor",
+    "WikiSpaceUpdateRequest.isEditPublic",
+    "WikiSpaceUpdateRequest.isPublic",
+    "WikiSpaceUpdateRequest.name",
+    "WikiSpaceUpdateRequest.projectId",
+    "WikiSpaceWithPagesDTO.canAdmin",
+    "WikiSpaceWithPagesDTO.canEdit",
+    "WikiSpaceWithPagesDTO.canView",
+    "WikiSpaceWithPagesDTO.coverAsDefault",
+    "WikiSpaceWithPagesDTO.coverHeight",
+    "WikiSpaceWithPagesDTO.coverImageType",
+    "WikiSpaceWithPagesDTO.coverPositionY",
+    "WikiSpaceWithPagesDTO.coverUnsplashId",
+    "WikiSpaceWithPagesDTO.coverUrl",
+    "WikiSpaceWithPagesDTO.createdAt",
+    "WikiSpaceWithPagesDTO.createdBy",
+    "WikiSpaceWithPagesDTO.description",
+    "WikiSpaceWithPagesDTO.effectivePermission",
+    "WikiSpaceWithPagesDTO.icon",
+    "WikiSpaceWithPagesDTO.iconColor",
+    "WikiSpaceWithPagesDTO.id",
+    "WikiSpaceWithPagesDTO.isEditPublic",
+    "WikiSpaceWithPagesDTO.isPublic",
+    "WikiSpaceWithPagesDTO.key",
+    "WikiSpaceWithPagesDTO.name",
+    "WikiSpaceWithPagesDTO.pages",
+    "WikiSpaceWithPagesDTO.projectId",
+    "WikiSpaceWithPagesDTO.updatedAt",
+    "WikiSpaceWithPagesDTO.workspaceIdentifier"
+   ],
+   "operations": [
+    "DELETE /api/wiki/v1/workspaces/{workspaceIdentifier}/wiki/spaces/{key}",
+    "DELETE /api/wiki/v1/workspaces/{workspaceIdentifier}/wiki/spaces/{key}/cover",
+    "DELETE /api/wiki/v1/workspaces/{workspaceIdentifier}/wiki/spaces/{key}/permissions/{permissionId}",
+    "GET /api/wiki/v1/workspaces/{workspaceIdentifier}/wiki/spaces",
+    "GET /api/wiki/v1/workspaces/{workspaceIdentifier}/wiki/spaces/{key}",
+    "GET /api/wiki/v1/workspaces/{workspaceIdentifier}/wiki/spaces/{key}/full",
+    "GET /api/wiki/v1/workspaces/{workspaceIdentifier}/wiki/spaces/{key}/permissions",
+    "POST /api/wiki/v1/workspaces/{workspaceIdentifier}/wiki/spaces",
+    "POST /api/wiki/v1/workspaces/{workspaceIdentifier}/wiki/spaces/{key}/cover/confirm",
+    "POST /api/wiki/v1/workspaces/{workspaceIdentifier}/wiki/spaces/{key}/cover/upload-url",
+    "POST /api/wiki/v1/workspaces/{workspaceIdentifier}/wiki/spaces/{key}/permissions",
+    "PUT /api/wiki/v1/workspaces/{workspaceIdentifier}/wiki/spaces/{key}"
    ]
   },
   "Wiki Spaces (Lite)": {

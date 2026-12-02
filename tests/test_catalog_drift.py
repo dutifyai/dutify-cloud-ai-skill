@@ -199,6 +199,129 @@ class TagPatternTests(unittest.TestCase):
         self.assertEqual(sorted(tags), [])
 
 
+MCP_TOOLS = """
+function workspacePath(ctx: ToolContext, suffix: string): string {
+  return `/v1/workspaces/${encodeURIComponent(ctx.credentials.workspaceIdentifier)}${suffix}`;
+}
+const TABLE: Record<string, { path: string }> = { a: { path: '/v1/tasks/lite' } };
+export const tools = [
+  { handler: (args, ctx) => ctx.http.request({ backend: 'pm', method: 'POST', path: '/v1/tasks/lite' }) },
+  { handler: (args, ctx) => ctx.http.request<Task>({
+      backend: 'pm',
+      method: 'PATCH',
+      path: `/v1/tasks/lite/${encodeURIComponent(requireString(args, 'ref'))}`,
+    }) },
+  { handler: (args, ctx) => ctx.http.request({ backend: 'pm', method: 'GET', path: workspacePath(ctx, '/users') }) },
+  { handler: (args, ctx) => {
+      const base = `${workspacePath(ctx, '')}/webhooks`;
+      return ctx.http.request({ backend: 'pm', method: 'DELETE', path: base });
+    } },
+  { handler: (args, ctx) => ctx.http.request({
+      backend: 'pm', method: 'PUT', path: args.x ? '/v1/a' : '/v1/b' }) },
+  { handler: (args, ctx) => ctx.http.request({ backend: 'pm', method: 'GET', path: TABLE[args.k].path }) },
+  { handler: (args, ctx) => ctx.http.request({ backend: 'pm', method: 'PUT', path: `/v1/${args.kind}/x` }) },
+  { handler: (args, ctx) => ctx.http.request(options) },
+  { handler: (args, ctx) => ctx.http.request({ backend: 'pm', method: 'GET', path: someVariable }) },
+];
+"""
+
+MCP_HUB_TOOLS = """
+export const hubTools = [
+  { handler: (args, ctx) => ctx.http.request({ method: 'GET', path: `/usercall/${args.id}` }) },
+  { handler: (args, ctx) => ctx.http.request({ method: 'POST', path: '/api/v1/lens/chat' }) },
+];
+"""
+
+
+def mcp_tree(test, tools=MCP_TOOLS, hub=MCP_HUB_TOOLS):
+    tmp = tempfile.TemporaryDirectory()
+    test.addCleanup(tmp.cleanup)
+    root = Path(tmp.name) / "dutify-mcp"
+    (root / "src" / "tools").mkdir(parents=True)
+    (root / "src" / "hub" / "tools").mkdir(parents=True)
+    (root / "src" / "tools" / "pm.ts").write_text(tools)
+    (root / "src" / "hub" / "tools" / "calls.ts").write_text(hub)
+    return root
+
+
+class McpScanTests(unittest.TestCase):
+    def test_request_call_sites_are_evaluated_statically(self):
+        mentions, unresolved = drift.scan_mcp(mcp_tree(self))
+        found = sorted((m, p) for _, m, p in mentions)
+        self.assertEqual(found, sorted([
+            ("POST", "/mp/api/v1/tasks/lite"),
+            ("PATCH", "/mp/api/v1/tasks/lite/*"),
+            ("GET", "/mp/api/v1/workspaces/*/users"),
+            ("DELETE", "/mp/api/v1/workspaces/*/webhooks"),
+            ("PUT", "/mp/api/v1/a"), ("PUT", "/mp/api/v1/b"),
+            ("GET", "/mp/api/v1/tasks/lite"),
+            ("PUT", "/mp/api/v1/*/x"),
+            ("GET", "/api/usercall/*"),
+            ("POST", "/api/v1/lens/chat"),
+        ]))
+        self.assertEqual(len(unresolved), 2, unresolved)
+        self.assertTrue(any("not an object literal" in u for u in unresolved), unresolved)
+        self.assertTrue(any("someVariable" in u for u in unresolved), unresolved)
+
+    def test_locations_point_at_the_call_line(self):
+        mentions, _ = drift.scan_mcp(mcp_tree(self))
+        where = {p: w for w, m, p in mentions if m == "PATCH"}
+        self.assertEqual(where["/mp/api/v1/tasks/lite/*"], "dutify-mcp/src/tools/pm.ts:8")
+
+    def test_runtime_segment_matches_one_catalog_segment(self):
+        self.assertTrue(drift.segmatch("/mp/api/v1/lists/{}/default-task-type", "/mp/api/v1/*/*/default-task-type"))
+        self.assertTrue(drift.segmatch("/mp/api/v1/tasks/{}", "/mp/api/v1/tasks/*"))
+        self.assertFalse(drift.segmatch("/mp/api/v1/tasks/{}/x", "/mp/api/v1/tasks/*"))
+        self.assertFalse(drift.segmatch("/mp/api/v1/lists/{}", "/mp/api/v1/{}/{}"))
+
+    def test_checkout_without_src_is_an_error_not_drift(self):
+        f = Fixture(self, DOC, catalog())
+        self.assertEqual(f.run("--write-baseline")[0], 0)
+        missing = f.root / "nope"
+        code, out = f.run("--mcp", str(missing))
+        self.assertEqual(code, 2, out)
+        self.assertIn("has no src/", out)
+
+
+class McpDriftTests(unittest.TestCase):
+    TOOLS = """
+export const tools = [
+  { handler: (args, ctx) => ctx.http.request({ backend: 'pm', method: 'PUT', path: `/v1/tasks/${args.id}/votes` }) },
+  { handler: (args, ctx) => ctx.http.request(options) },
+];
+"""
+
+    def setUp(self):
+        self.f = Fixture(self, "Tag: **Tasks (Lite)**\nPOST https://dutify.ai/mp/api/v1/tasks/lite\n", catalog())
+        self.mcp = mcp_tree(self, tools=self.TOOLS, hub="")
+        code, out = self.f.run("--mcp", str(self.mcp), "--write-baseline")
+        self.assertEqual(code, 0, out)
+
+    def test_mcp_endpoint_is_in_the_baseline(self):
+        baseline = json.loads(self.f.baseline.read_text())
+        entry = baseline["mentions"]["PUT /mp/api/v1/tasks/*/votes"]
+        self.assertEqual(entry["status"], "OK")
+        self.assertEqual(entry["where"], ["(dutify-mcp)"])  # no private file paths in the published baseline
+
+    def test_endpoint_only_the_mcp_calls_going_away_is_drift(self):
+        self.f.serve(catalog(tasks_ops=[("POST", "/mp/api/v1/tasks/lite"), ("DELETE", "/mp/api/v1/tasks/{identifier}/votes")]))
+        code, out = self.f.run("--mcp", str(self.mcp))
+        self.assertEqual(code, 1, out)
+        self.assertIn("DRIFT endpoint PUT /mp/api/v1/tasks/*/votes: OK -> WRONG_METHOD(DELETE)", out)
+
+    def test_run_without_the_baselines_mcp_is_an_error_not_drift(self):
+        code, out = self.f.run()
+        self.assertEqual(code, 2, out)
+        self.assertIn("differ from the baseline's", out)
+
+    def test_unwatched_call_sites_are_reported_not_drift(self):
+        report = self.f.root / "report.json"
+        code, out = self.f.run("--mcp", str(self.mcp), "--report", str(report))
+        self.assertEqual(code, 0, out)
+        self.assertIn("INFO  MCP call site not watched: dutify-mcp/src/tools/pm.ts:4", out)
+        self.assertEqual(len(json.loads(report.read_text())["mcp_unresolved"]), 1)
+
+
 class ScanScopeTests(unittest.TestCase):
     def test_skill_md_and_readme_are_scanned(self):
         f = Fixture(self, "", catalog())
@@ -216,10 +339,10 @@ class ScanScopeTests(unittest.TestCase):
         (hub / "references" / "calls.md").write_text("GET /api/usercall/{id}\n")
         self.assertEqual(f.run("--write-baseline", skills=[f.skill, hub])[0], 0)
         self.assertIn("GET /api/usercall/{}", json.loads(f.baseline.read_text())["mentions"])
-        # Dropping the second skill loses its endpoint and the Calls tag: drift, not a clean run.
+        # Dropping the second skill would lose its endpoint and the Calls tag: an error, never a clean run.
         code, out = f.run()
-        self.assertEqual(code, 1, out)
-        self.assertIn("tag 'Calls' is no longer watched", out)
+        self.assertEqual(code, 2, out)
+        self.assertIn("differ from the baseline's ['hub-skill', 'skill']", out)
 
 
 class InputTests(unittest.TestCase):

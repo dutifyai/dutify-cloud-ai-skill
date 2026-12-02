@@ -3,7 +3,7 @@
 live public API catalogs, and report what changed since the last baseline.
 
     python3 scripts/catalog_drift.py --skill . --skill ../dutify-hub-ai-skill \
-        --baseline drift/baseline.json [--write-baseline] [--report out.json]
+        --mcp ../dutify-mcp --baseline drift/baseline.json [--write-baseline] [--report out.json]
 
 For every `METHOD /path` mention and every catalog tag the skills name, it
 records whether the live catalog still has it: OK, WRONG_METHOD (the path
@@ -12,11 +12,18 @@ records the operations and schema field names. Against the baseline it reports
 mentions whose status changed, tags that appeared or disappeared, and
 operations or schema fields added or removed in the tags the skills use.
 
+With --mcp, every `.request({...})` call site in that dutify-mcp checkout's
+src/ is watched the same way, so an endpoint a tool calls is caught even if no
+skill documents it. Paths are evaluated statically; a segment computed at
+runtime matches any one catalog segment, and a call site that cannot be
+evaluated is listed as "not watched" (info), never silently dropped.
+
 Public catalogs only; no credentials. Exit 0 when nothing changed, 1 on
 drift, 2 (never reported as drift) when a catalog cannot be fetched, a catalog
 lists no operations, a tag detail lacks operations or schemas or is empty while
-the index lists operations for it, a --skill path has no SKILL.md, or the
-baseline is missing without --write-baseline.
+the index lists operations for it, a --skill path has no SKILL.md, an --mcp path has
+no src/, the baseline is missing without --write-baseline, or the --skill and
+--mcp checkouts differ from the ones the baseline was written with.
 """
 import argparse
 import json
@@ -52,7 +59,10 @@ def norm(path):
 
 def segmatch(catalog, skill):
     a, b = catalog.split("/"), skill.split("/")
-    return len(a) == len(b) and all(x == y or (x == "{}" and y not in ("v1", "v2", "lite")) for x, y in zip(a, b))
+    # RUNTIME (`*`) is an MCP path segment computed at runtime: it may be an id or an
+    # enumerated literal such as `list`/`folder`, so it matches any one segment.
+    return len(a) == len(b) and all(x == y or y == RUNTIME or (x == "{}" and y not in ("v1", "v2", "lite"))
+                                    for x, y in zip(a, b))
 
 
 class CatalogError(Exception):
@@ -98,6 +108,174 @@ def scan(skills):
     return mentions, tag_names
 
 
+# dutify-mcp: where each HttpClient backend is mounted; Hub paths sit under /api.
+RUNTIME = "*"
+MCP_BASES = {"pm": "/mp/api", "wiki": "/api/wiki", "fr": "/api/roadmarq", "hub": "/api"}
+REQUEST_CALL = re.compile(r"\.request\s*(?:<[^()]*?>)?\s*\(\s*")
+TS_FUNCTION = re.compile(r"function\s+(\w+)\s*\(([^)]*)\)[^{]*\{")
+TS_CONST = re.compile(r"\bconst\s+(\w+)(?:\s*:[^=]+)?\s*=\s*")
+
+
+def ts_skip_string(text, i):
+    """Index just past the string or template literal that starts at text[i]."""
+    quote, i = text[i], i + 1
+    while i < len(text) and text[i] != quote:
+        if text[i] == "\\":
+            i += 1
+        elif quote == "`" and text.startswith("${", i):
+            i = ts_scan(text, i + 2, "}") + 1
+            continue
+        i += 1
+    return i + 1
+
+
+def ts_scan(text, i, stops=",;)}]"):
+    """Index of the first stop character at nesting depth 0, from text[i]."""
+    depth = 0
+    while i < len(text):
+        c = text[i]
+        if c in "'\"`":
+            i = ts_skip_string(text, i)
+            continue
+        if depth == 0 and c in stops:
+            return i
+        depth += c in "([{"
+        depth -= c in ")]}"
+        i += 1
+    return i
+
+
+def ts_split(expr, sep):
+    parts, start, i = [], 0, 0
+    while i < len(expr):
+        end = ts_scan(expr, i, sep + ")]}")
+        if end < len(expr) and expr[end] == sep:
+            parts.append(expr[start:end])
+            start = i = end + 1
+        else:
+            i = end + 1
+    return parts + [expr[start:]]
+
+
+def ts_paths(expr, scope, depth=0):
+    """Possible string values of a TypeScript path expression; RUNTIME marks a runtime value."""
+    expr = expr.strip()
+    if depth > 8 or not expr:
+        return [RUNTIME]
+    branches = ts_split(expr, "?")
+    if len(branches) == 2 and len(ts_split(branches[1], ":")) == 2:
+        yes, no = ts_split(branches[1], ":")
+        return ts_paths(yes, scope, depth + 1) + ts_paths(no, scope, depth + 1)
+    terms = ts_split(expr, "+")
+    if len(terms) > 1:
+        results = [""]
+        for term in terms:
+            results = [a + b for a in results for b in ts_paths(term, scope, depth + 1)]
+        return results
+    if expr[0] in "'\"" and ts_skip_string(expr, 0) == len(expr):
+        return [expr[1:-1]]
+    if expr[0] == "`" and ts_skip_string(expr, 0) == len(expr):
+        results, i, chunk = [""], 1, ""
+        while i < len(expr) - 1:
+            if expr.startswith("${", i):
+                end = ts_scan(expr, i + 2, "}")
+                values = ts_paths(expr[i + 2:end], scope, depth + 1)
+                results = [r + chunk + v for r in results for v in values]
+                chunk, i = "", end + 1
+            else:
+                chunk, i = chunk + expr[i], i + 1
+        return [r + chunk for r in results]
+    if expr[0] == "(" and ts_scan(expr, 1, ")") == len(expr) - 1:
+        return ts_paths(expr[1:-1], scope, depth + 1)
+    call = re.fullmatch(r"(\w+)\s*\((.*)\)", expr, re.S)
+    if call and call.group(1) in scope["functions"]:
+        params, body = scope["functions"][call.group(1)]
+        args = [a for a in ts_split(call.group(2), ",") if a.strip()]
+        inner = {**scope, "values": {}}
+        for index, (name, default) in enumerate(params):
+            source = args[index] if index < len(args) else default
+            inner["values"][name] = ts_paths(source, scope, depth + 1) if source else [RUNTIME]
+        return ts_paths(body, inner, depth + 1)
+    if re.fullmatch(r"\w+", expr):
+        if expr in scope["values"]:
+            return scope["values"][expr]
+        if expr in scope["consts"]:
+            return ts_paths(scope["consts"][expr], {**scope, "consts": {}}, depth + 1)
+    return [RUNTIME]
+
+
+def ts_functions(text):
+    functions = {}
+    for match in TS_FUNCTION.finditer(text):
+        body_start = match.end()
+        body = text[body_start:ts_scan(text, body_start, "}")]
+        returned = re.search(r"\breturn\b\s*", body)
+        if not returned:
+            continue
+        expr = body[returned.end():ts_scan(body, returned.end(), ";}")]
+        params = []
+        for param in ts_split(match.group(2), ","):
+            name = re.match(r"\s*(\w+)", param)
+            default = param.split("=", 1)[1] if "=" in param else None
+            if name:
+                params.append((name.group(1), default))
+        functions[match.group(1)] = (params, expr)
+    return functions
+
+
+def ts_field(obj, key):
+    match = re.search(r"(?:^|[{,\s])" + key + r"\s*:\s*", obj)
+    return obj[match.end():ts_scan(obj, match.end())] if match else None
+
+
+def scan_mcp(root):
+    """Every `.request({...})` call site in dutify-mcp as (where, method, path).
+
+    Paths are evaluated statically: string and template literals, `+`, ternaries,
+    same-file helper functions and same-file `const`s, with runtime values as
+    RUNTIME. A call site whose path cannot be evaluated to `/...` is returned in
+    the second list so the coverage gap is reported instead of silent.
+    """
+    if not (root / "src").is_dir():
+        raise FileNotFoundError(f"--mcp {root} has no src/")
+    mentions, unresolved = [], []
+    for source in sorted((root / "src").rglob("*.ts")):
+        text = source.read_text(encoding="utf-8")
+        functions = ts_functions(text)
+        calls = [(c, text[c.end():ts_scan(text, c.end() + 1, "}") + 1]) for c in REQUEST_CALL.finditer(text)]
+        call_spans = [(c.end(), c.end() + len(obj)) for c, obj in calls if obj.startswith("{")]
+        # Literal `path:` values outside request calls, e.g. a lookup table of endpoints.
+        table = [m.group(1) for m in re.finditer(r"\bpath:\s*'(/[^']*)'", text)
+                 if not any(start <= m.start() < end for start, end in call_spans)]
+        is_hub = "hub" in source.relative_to(root / "src").parts
+        for call, obj in calls:
+            where = f"{root.name}/{source.relative_to(root)}:{text.count(chr(10), 0, call.start()) + 1}"
+            if text[call.end():call.end() + 1] != "{":
+                unresolved.append(f"{where} (request options are not an object literal)")
+                continue
+            method = re.fullmatch(r"'(GET|POST|PUT|PATCH|DELETE)'", (ts_field(obj, "method") or "").strip())
+            backend = (ts_field(obj, "backend") or ("'hub'" if is_hub else "")).strip().strip("'\"")
+            path_expr = ts_field(obj, "path")
+            if not method or backend not in MCP_BASES or path_expr is None:
+                unresolved.append(f"{where} (method, backend or path is not a literal)")
+                continue
+            consts = {}
+            for const in TS_CONST.finditer(text, 0, call.start()):
+                consts[const.group(1)] = text[const.end():ts_scan(text, const.end(), ",;")]
+            scope = {"functions": functions, "consts": consts, "values": {}}
+            paths = ts_paths(path_expr, scope)
+            if path_expr.strip().endswith(".path"):
+                # A path read from a lookup table: watch every literal `path:` entry in the file.
+                paths = table
+            for path in paths:
+                if not path.startswith("/"):
+                    unresolved.append(f"{where} (path {path_expr.strip()[:60]!r} is not static)")
+                    continue
+                full = path if backend == "hub" and path.startswith("/api/") else MCP_BASES[backend] + path
+                mentions.append((where, method.group(1), full))
+    return mentions, unresolved
+
+
 def status(method, path, ops):
     target = norm(path)
     for prefix in PREFIXES:
@@ -127,9 +305,14 @@ def tag_detail(service, tag, expected_ops):
     return {"operations": operations, "fields": fields}
 
 
-def snapshot(skills):
+def snapshot(skills, mcps=(), unresolved=None):
     ops, catalog_tags, op_counts = load_catalogs()
     mentions, tag_names = scan(skills)
+    for root in mcps:
+        mcp_mentions, mcp_unresolved = scan_mcp(root)
+        mentions += mcp_mentions
+        if unresolved is not None:
+            unresolved += mcp_unresolved
     results, used = {}, set()
     for where, method, path in mentions:
         state, tag = status(method, path, ops)
@@ -142,6 +325,7 @@ def snapshot(skills):
     named = {name: (name in catalog_tags) for name in sorted(tag_names)}
     used.update(name for name, exists in named.items() if exists)
     return {
+        "sources": sorted(root.name for root in [*skills, *mcps]),
         "mentions": dict(sorted(results.items())),
         "tags_named": named,
         "tags": {tag: tag_detail(catalog_tags[tag], tag, op_counts[tag]) for tag in sorted(used)},
@@ -183,6 +367,8 @@ def diff(old, new):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--skill", action="append", required=True, type=Path)
+    parser.add_argument("--mcp", action="append", default=[], type=Path,
+                        help="dutify-mcp checkout whose src/ request call sites are watched too")
     parser.add_argument("--baseline", required=True, type=Path)
     parser.add_argument("--write-baseline", action="store_true")
     parser.add_argument("--report", type=Path)
@@ -190,8 +376,9 @@ def main():
     if not args.write_baseline and not args.baseline.is_file():
         print(f"baseline {args.baseline} not found; pass --write-baseline to create it")
         return 2
+    unresolved = []
     try:
-        current = snapshot([path.resolve() for path in args.skill])
+        current = snapshot([path.resolve() for path in args.skill], [path.resolve() for path in args.mcp], unresolved)
     except FileNotFoundError as error:
         print(error)
         return 2
@@ -202,11 +389,22 @@ def main():
         print(f"catalog fetch failed: {error}")
         return 2
     if args.write_baseline:
+        # The baseline is published with the skill; keep private MCP file locations out of it.
+        mcp_names = {f"{path.resolve().name}/" for path in args.mcp}
+        for entry in current["mentions"].values():
+            kept = [w for w in entry["where"] if not any(w.startswith(name) for name in mcp_names)]
+            entry["where"] = kept if len(kept) == len(entry["where"]) else kept + ["(dutify-mcp)"]
         args.baseline.parent.mkdir(parents=True, exist_ok=True)
         args.baseline.write_text(json.dumps(current, indent=1, sort_keys=True) + "\n")
         print(f"baseline written: {len(current['mentions'])} endpoints, {len(current['tags'])} tags")
         return 0
-    changes = diff(json.loads(args.baseline.read_text()), current)
+    baseline = json.loads(args.baseline.read_text())
+    if baseline.get("sources", current["sources"]) != current["sources"]:
+        # Comparing different inputs would report everything one side lacks as drift.
+        print(f"sources {current['sources']} differ from the baseline's {baseline['sources']}; "
+              "pass the same --skill/--mcp checkouts or refresh the baseline")
+        return 2
+    changes = diff(baseline, current)
     blocking = [c for c in changes if "(info)" not in c]
     summary = {
         "endpoints": len(current["mentions"]),
@@ -214,11 +412,14 @@ def main():
         "tags": len(current["tags"]),
         "drift": blocking,
         "info": [c for c in changes if "(info)" in c],
+        "mcp_unresolved": unresolved,
     }
     if args.report:
         args.report.write_text(json.dumps(summary, indent=1) + "\n")
     for change in changes:
         print(("DRIFT " if change in blocking else "INFO  ") + change)
+    for site in unresolved:
+        print(f"INFO  MCP call site not watched: {site}")
     print(f"drift check: {len(blocking)} drift, {len(summary['info'])} info, "
           f"{summary['endpoints']} endpoints, {len(summary['not_ok'])} not OK now")
     return 1 if blocking else 0
