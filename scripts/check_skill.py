@@ -2,22 +2,65 @@
 """Structural checks for a Dutify skill repository; exits non-zero on any failure.
 
 - SKILL.md frontmatter `version` equals VERSION, which is CalVer YYYY.MM.DD[.N],
-  and any `Version `X`` mention in SKILL.md matches it.
+  and any `Version `X`` mention in SKILL.md matches it, whatever X looks like.
 - Every relative Markdown link in SKILL.md, README.md and references/ resolves
-  to a file (anchors are not checked).
-- evals/evals.json parses, ids are unique, and each eval has a non-empty
-  prompt; expectations, when present, are non-empty strings with a parallel
-  expectation_sources list.
+  to a file (anchors are not checked): inline links, with or without a title or
+  <angle brackets>, and reference-style link definitions.
+- evals/evals.json parses into {"evals": [...]}, ids are unique, and each eval
+  is an object with a non-empty string prompt; expectations, when present, are
+  a list of non-empty strings with an expectation_sources list of equal length.
+  A malformed shape is reported as a failure, never a crash.
 
 Standard library only; no network.
 """
 import json
 import re
 import sys
+import urllib.parse
 from pathlib import Path
 
 CALVER = re.compile(r"^\d{4}\.\d{2}\.\d{2}(\.\d+)?$")
-LINK = re.compile(r"\]\(([^)\s]+)\)")
+# `[t](x.md)`, `[t](x.md "Title")`, `[t](<x y.md>)`, `![i](x.png 'Title')`
+INLINE_LINK = re.compile(r"\]\(\s*(?:<([^>\n]*)>|([^)\s]+))(?:\s+(?:\"[^\"\n]*\"|'[^'\n]*'|\([^)\n]*\)))?\s*\)")
+# `[r]: x.md`, `[r]: <x y.md> "Title"`; `[^1]:` footnotes are not links.
+REFERENCE_DEF = re.compile(r"^ {0,3}\[(?!\^)[^\]\n]+\]:[ \t]*(?:<([^>\n]*)>|(\S+))", re.M)
+# `Version `X``, `**Version:** `X``; the code span `version` is never a mention.
+VERSION_MENTION = re.compile(r"\b[Vv]ersion:?\**\s*`([^`\s]+)`")
+
+
+def link_targets(text: str) -> list[str]:
+    return [a or b for pattern in (INLINE_LINK, REFERENCE_DEF) for a, b in pattern.findall(text)]
+
+
+def check_evals(evals_file: Path) -> list[str]:
+    try:
+        data = json.loads(evals_file.read_text())
+    except ValueError as error:
+        return [f"evals/evals.json: invalid JSON: {error}"]
+    if not isinstance(data, dict) or not isinstance(data.get("evals"), list):
+        return ['evals/evals.json: root must be an object with an "evals" list']
+    errors = []
+    ids = [e.get("id") for e in data["evals"] if isinstance(e, dict)]
+    if len(ids) != len(set(map(json.dumps, ids))):
+        errors.append("evals/evals.json: duplicate ids")
+    for index, e in enumerate(data["evals"]):
+        if not isinstance(e, dict):
+            errors.append(f"evals/evals.json entry {index}: must be an object")
+            continue
+        label = f"evals/evals.json id {e.get('id')}"
+        if not isinstance(e.get("prompt"), str) or not e["prompt"].strip():
+            errors.append(f"{label}: prompt must be a non-empty string")
+        expectations = e.get("expectations")
+        if expectations is None:
+            continue
+        if not isinstance(expectations, list) or not expectations \
+                or not all(isinstance(x, str) and x.strip() for x in expectations):
+            errors.append(f"{label}: expectations must be a non-empty list of non-empty strings")
+            continue
+        sources = e.get("expectation_sources")
+        if not isinstance(sources, list) or len(sources) != len(expectations):
+            errors.append(f"{label}: expectation_sources must be a list matching expectations")
+    return errors
 
 
 def check(root: Path) -> list[str]:
@@ -34,7 +77,7 @@ def check(root: Path) -> list[str]:
         errors.append("SKILL.md frontmatter has no version")
     elif declared.group(1) != version:
         errors.append(f"SKILL.md frontmatter version {declared.group(1)} != VERSION {version}")
-    for mention in re.findall(r"[Vv]ersion:?\**\s*`(\d{4}\.\d{2}\.\d{2}(?:\.\d+)?)`", skill):
+    for mention in VERSION_MENTION.findall(skill):
         if mention != version:
             errors.append(f"SKILL.md mentions version {mention}, VERSION is {version}")
 
@@ -42,33 +85,16 @@ def check(root: Path) -> list[str]:
     for doc in docs:
         if not doc.exists():
             continue
-        for target in LINK.findall(doc.read_text()):
+        for target in link_targets(doc.read_text()):
             if re.match(r"^[a-z][a-z0-9+.-]*:", target) or target.startswith("#"):
                 continue
-            path = target.split("#", 1)[0]
+            path = urllib.parse.unquote(target.split("#", 1)[0])
             if path and not (doc.parent / path).exists():
                 errors.append(f"{doc.relative_to(root)}: broken link {target}")
 
     evals_file = root / "evals" / "evals.json"
     if evals_file.exists():
-        try:
-            evals = json.loads(evals_file.read_text())["evals"]
-        except (ValueError, KeyError) as error:
-            return errors + [f"evals/evals.json: {error}"]
-        ids = [e.get("id") for e in evals]
-        if len(ids) != len(set(ids)):
-            errors.append("evals/evals.json: duplicate ids")
-        for e in evals:
-            label = f"evals/evals.json id {e.get('id')}"
-            if not str(e.get("prompt", "")).strip():
-                errors.append(f"{label}: empty prompt")
-            expectations = e.get("expectations")
-            if expectations is None:
-                continue
-            if not expectations or not all(isinstance(x, str) and x.strip() for x in expectations):
-                errors.append(f"{label}: expectations must be non-empty strings")
-            if len(e.get("expectation_sources", [])) != len(expectations):
-                errors.append(f"{label}: expectation_sources does not match expectations")
+        errors += check_evals(evals_file)
     return errors
 
 

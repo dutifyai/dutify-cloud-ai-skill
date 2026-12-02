@@ -431,7 +431,7 @@
         "references/hub/connector.md:3",
         "references/hub/connector.md:3",
         "references/hub/connector.md:3",
-        "references/connector.md:18",
+        "references/connector.md:12,18",
         "references/hub/connector.md:7"
       ]
     },
@@ -447,7 +447,7 @@
         "Says ?workspace= on lite task calls takes an identifier only (a name is denied)"
       ],
       "expectation_sources": [
-        "references/auth.md:64",
+        "references/tasks.md:8; references/auth.md:64",
         "references/auth.md:64",
         "references/auth.md:64",
         "references/auth.md:64"
