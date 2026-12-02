@@ -1,4 +1,4 @@
-> This distribution now covers Hub, PM, Wiki and Roadmarq. Existing installations retain the skill name `dutify-api`; Hub-only installations can keep `dutify-hub-api`. Personal `du_live_` keys work across granted products; old workspace keys retain product boundaries. See [routing](references/routing.md) and [connector compatibility](references/connector.md). The combined MCP route is adopted only after its separate release and tool-list verification.
+> This distribution now covers Hub, PM, Wiki and Roadmarq. Existing installations retain the skill name `dutify-api`; Hub-only installations can keep `dutify-hub-api`. Personal `du_live_` keys work across granted products; old workspace keys retain product boundaries. See [routing](references/routing.md) and [connector compatibility](references/connector.md). The combined MCP connector is at `https://mcp.dutify.ai/`; the separate Hub MCP server (`mcp-hub.dutify.ai`) is retired.
 
 # dutify-api — Claude Code skill
 
