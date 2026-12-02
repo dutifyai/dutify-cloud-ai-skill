@@ -5,7 +5,8 @@
   and any `Version `X`` mention in SKILL.md matches it, whatever X looks like.
 - Every relative Markdown link in SKILL.md, README.md and references/ resolves
   to a file (anchors are not checked): inline links, with or without a title or
-  <angle brackets>, and reference-style link definitions.
+  <angle brackets>, and reference-style link definitions. Fenced code blocks
+  (``` or ~~~) are skipped, since link syntax there is literal text.
 - evals/evals.json parses into {"evals": [...]}, ids are unique, and each eval
   is an object with a non-empty string prompt; expectations, when present, are
   a list of non-empty strings with an expectation_sources list of equal length.
@@ -28,7 +29,25 @@ REFERENCE_DEF = re.compile(r"^ {0,3}\[(?!\^)[^\]\n]+\]:[ \t]*(?:<([^>\n]*)>|(\S+
 VERSION_MENTION = re.compile(r"\b[Vv]ersion:?\**\s*`([^`\s]+)`")
 
 
+def strip_fences(text: str) -> str:
+    """Blank out fenced code blocks, keeping line breaks; an unclosed fence runs to the end."""
+    out, fence = [], None
+    for line in text.splitlines(keepends=True):
+        marker = re.match(r" {0,3}(`{3,}|~{3,})", line)
+        if fence is None and marker:
+            fence = marker.group(1)
+        elif fence is not None and marker and marker.group(1)[0] == fence[0] \
+                and len(marker.group(1)) >= len(fence) and not line[marker.end():].strip():
+            fence = None
+        else:
+            out.append(line if fence is None else "\n")
+            continue
+        out.append("\n")
+    return "".join(out)
+
+
 def link_targets(text: str) -> list[str]:
+    text = strip_fences(text)
     return [a or b for pattern in (INLINE_LINK, REFERENCE_DEF) for a, b in pattern.findall(text)]
 
 

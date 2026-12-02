@@ -245,7 +245,7 @@ def scan_mcp(root):
         calls = [(c, text[c.end():ts_scan(text, c.end() + 1, "}") + 1]) for c in REQUEST_CALL.finditer(text)]
         call_spans = [(c.end(), c.end() + len(obj)) for c, obj in calls if obj.startswith("{")]
         # Literal `path:` values outside request calls, e.g. a lookup table of endpoints.
-        table = [m.group(1) for m in re.finditer(r"\bpath:\s*'(/[^']*)'", text)
+        table = [m.group(2) for m in re.finditer(r"\bpath:\s*(['\"])(/[^'\"]*)\1", text)
                  if not any(start <= m.start() < end for start, end in call_spans)]
         is_hub = "hub" in source.relative_to(root / "src").parts
         for call, obj in calls:
@@ -267,6 +267,8 @@ def scan_mcp(root):
             if path_expr.strip().endswith(".path"):
                 # A path read from a lookup table: watch every literal `path:` entry in the file.
                 paths = table
+                if not paths:
+                    unresolved.append(f"{where} (path {path_expr.strip()[:60]!r} reads a table with no literal paths)")
             for path in paths:
                 if not path.startswith("/"):
                     unresolved.append(f"{where} (path {path_expr.strip()[:60]!r} is not static)")
