@@ -442,8 +442,8 @@
       "files": [],
       "expectations": [
         "Uses GET https://dutify.ai/mp/api/v1/workspaces/{identifier}/lite/context with the workspace identifier, not the name",
-        "Says a name on lite/context resolves to the first match in no defined order, and there is no AMBIGUOUS_WORKSPACE error",
-        "Says the name lookup is not limited to the caller's workspaces, so a same-named workspace elsewhere can cause a 403",
+        "Says that with an API key, passing the name 'Acme' gets 403 ACCESS_DENIED, because the key's scope filter compares identifiers before any name lookup",
+        "Says there is no AMBIGUOUS_WORKSPACE error, and that the name fallback (signed-in callers only) takes the first match in no defined order, across all workspaces",
         "Says ?workspace= on lite task calls takes an identifier only (a name is denied)"
       ],
       "expectation_sources": [

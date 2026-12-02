@@ -12,7 +12,7 @@ Codes you will meet with an API key:
 
 - `403 FORBIDDEN` — the key lacks the scope or the workspace. On Lens, that means no `lens:chat` scope.
 - `403 WORKSPACE_OUT_OF_SCOPE` — e.g. setting the default workspace to one the key is not bound to.
-- `402 AI_COWORKER_USAGE_EXHAUSTED` — Lens (`POST /api/lens/chat`) when the workspace has no AI Coworker usage left. Not retryable until the monthly allowance resets (only if the plan has one) or an owner adds more. See [lens-chat.md](lens-chat.md).
+- `402 AI_COWORKER_USAGE_EXHAUSTED` — Lens (`POST /api/lens/chat`) when the workspace has no AI Coworker usage left. Not retryable until `total` is above 0: an owner adds usage (a top-up, immediate) or changes the plan (applies at the next reset), or the monthly allowance resets. See [lens-chat.md](lens-chat.md) for the 0-allowance case. See [lens-chat.md](lens-chat.md).
 
 Bean-validation failures (e.g. missing required fields) return RestEasy's default violation list — typically a JSON object with `parameterViolations` or a plain text body. Treat as `400 BAD_REQUEST`.
 
@@ -22,7 +22,7 @@ Bean-validation failures (e.g. missing required fields) return RestEasy's defaul
 |---|---|---|
 | 400 | Bad request — malformed body, validation failure, missing query param | Read the message; fix the input |
 | 401 | API key missing or wrong format (supports `dh_live_` workspace keys and `du_live_` personal keys), or key revoked | Check expiry/revocation; reissue from workspace or account settings as appropriate |
-| 402 | `AI_COWORKER_USAGE_EXHAUSTED`: Lens has no AI Coworker usage left | Read `GET /api/v1/lens/credits/by-workspace/{workspaceId}`; wait for the monthly reset if the plan has a monthly allowance; with an allowance of 0, only an owner adding usage helps |
+| 402 | `AI_COWORKER_USAGE_EXHAUSTED`: Lens has no AI Coworker usage left | Read `GET /api/v1/lens/credits/by-workspace/{workspaceId}`; retry only once `total` is above 0. An owner top-up restores Lens immediately; a plan change applies at the next `cycleResetsAt`; with a monthly allowance of 0 the reset alone never helps |
 | 403 | Scope or workspace boundary violation | See [auth.md](auth.md) — message tells you which |
 | 404 | Endpoint not exposed to API keys, or referenced resource doesn't exist | If "Endpoint is not exposed to API keys" — the path isn't in the API-key allowlist; this can't be fixed without provisioning a different scope/auth |
 | 409 | Conflict (rare on Hub — mostly for DB unique-constraint conflicts) | Body usually has actionable detail |
