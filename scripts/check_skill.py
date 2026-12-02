@@ -30,11 +30,16 @@ VERSION_MENTION = re.compile(r"\b[Vv]ersion:?\**\s*`([^`\s]+)`")
 
 
 def strip_fences(text: str) -> str:
-    """Blank out fenced code blocks, keeping line breaks; an unclosed fence runs to the end."""
+    """Blank out fenced code blocks, keeping line breaks; an unclosed fence runs to the end.
+
+    As in CommonMark, a fence marker is indented at most 3 spaces, and a backtick
+    fence's info string may not contain a backtick ("```x``` y" is inline code).
+    Indented (4-space) code blocks are not skipped.
+    """
     out, fence = [], None
     for line in text.splitlines(keepends=True):
         marker = re.match(r" {0,3}(`{3,}|~{3,})", line)
-        if fence is None and marker:
+        if fence is None and marker and not (marker.group(1)[0] == "`" and "`" in line[marker.end():]):
             fence = marker.group(1)
         elif fence is not None and marker and marker.group(1)[0] == fence[0] \
                 and len(marker.group(1)) >= len(fence) and not line[marker.end():].strip():

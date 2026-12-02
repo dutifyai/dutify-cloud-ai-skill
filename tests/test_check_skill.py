@@ -138,6 +138,16 @@ class LinkFormTests(unittest.TestCase):
     def test_a_fence_line_with_an_info_string_does_not_close_it(self):
         self.assertResolves("```\n```js\n[g](references/nope.md)\n```")
 
+    def test_an_inline_code_span_does_not_open_a_fence(self):
+        self.assertBroken("```x``` is inline code\n[g](references/missing.md)", "references/missing.md")
+
+    def test_a_tilde_fence_may_have_backticks_in_its_info_string(self):
+        self.assertResolves("~~~ `md`\n[g](references/nope.md)\n~~~")
+
+    def test_fence_markers_are_indented_at_most_three_spaces(self):
+        self.assertResolves("   ```\n[g](references/nope.md)\n   ```")
+        self.assertBroken("    ```\n[g](references/missing.md)\n    ```", "references/missing.md")
+
     def test_reference_files_are_checked(self):
         errors = Skill(self, refs={"other.md": "[x](missing.md)"}).errors()
         self.assertIn("references/other.md: broken link missing.md", errors)
