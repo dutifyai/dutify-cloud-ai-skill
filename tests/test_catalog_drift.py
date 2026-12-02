@@ -121,10 +121,29 @@ class DriftTests(unittest.TestCase):
 
     def test_removed_schema_field_is_drift_and_added_is_info(self):
         self.f.serve(catalog(fields=["title", "dueDate"]))
-        code, out = self.f.run()
+        report = self.f.root / "report.json"
+        code, out = self.f.run("--report", str(report))
         self.assertEqual(code, 1, out)
         self.assertIn("DRIFT tag 'Tasks (Lite)': fields removed: LiteTaskCreationRequest.list", out)
         self.assertIn("INFO  tag 'Tasks (Lite)': fields added (info): LiteTaskCreationRequest.dueDate", out)
+        summary = json.loads(report.read_text())
+        self.assertIn("tag 'Tasks (Lite)': fields removed: LiteTaskCreationRequest.list", summary["drift"])
+        self.assertIn("tag 'Tasks (Lite)': fields added (info): LiteTaskCreationRequest.dueDate", summary["info"])
+
+    def test_named_tag_that_disappears_from_the_catalog_is_drift(self):
+        (self.f.skill / "references" / "tasks.md").write_text(DOC + "Tag: **Import**\n")
+        self.f.serve(catalog(extra_tags=["Import"]))
+        self.assertEqual(self.f.run("--write-baseline")[0], 0)
+        self.f.serve(catalog())
+        code, out = self.f.run()
+        self.assertEqual(code, 1, out)
+        self.assertIn("tag 'Import' named by the skill is gone from the catalog", out)
+
+    def test_tooling_docs_outside_skill_content_are_not_scanned(self):
+        (self.f.skill / "drift").mkdir()
+        (self.f.skill / "drift" / "README.md").write_text("`PUT`/`DELETE /path` example\nPOST /mp/api/v1/nope\n")
+        code, out = self.f.run()
+        self.assertEqual(code, 0, out)
 
     def test_new_bad_mention_and_unknown_tag_are_drift(self):
         (self.f.skill / "references" / "tasks.md").write_text(DOC + "PUT /mp/api/v1/nope\nTag: **Imaginary Tag**\n")

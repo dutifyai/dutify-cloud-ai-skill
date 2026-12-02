@@ -70,8 +70,9 @@ def scan(skills):
         # A missing or misspelled checkout would otherwise drop out of monitoring silently.
         if not (root / "SKILL.md").is_file():
             raise FileNotFoundError(f"--skill {root} has no SKILL.md")
-        for doc in sorted(root.rglob("*.md")):
-            if ".git" in doc.parts or "evals" in doc.parts:
+        # Only what an agent reads: tooling docs (drift/, tests/) must not count.
+        for doc in [root / "SKILL.md", root / "README.md", *sorted((root / "references").rglob("*.md"))]:
+            if not doc.is_file():
                 continue
             for number, line in enumerate(doc.read_text(encoding="utf-8").splitlines(), 1):
                 where = f"{root.name}/{doc.relative_to(root)}:{number}"
@@ -197,7 +198,7 @@ def main():
     for change in changes:
         print(("DRIFT " if change in blocking else "INFO  ") + change)
     print(f"drift check: {len(blocking)} drift, {len(summary['info'])} info, "
-          f"{summary['endpoints']} endpoints, {len(summary['not_ok'])} not OK at baseline-or-now")
+          f"{summary['endpoints']} endpoints, {len(summary['not_ok'])} not OK now")
     return 1 if blocking else 0
 
 
