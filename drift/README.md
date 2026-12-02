@@ -13,8 +13,10 @@ python3 scripts/catalog_drift.py --skill . --skill ../dutify-hub-ai-skill \
 ```
 
 The exit code is 0 when nothing changed and 1 on drift. Exit 2 is an error,
-never drift: a catalog could not be fetched, a `--skill` path has no
-`SKILL.md`, or the baseline is missing without `--write-baseline`. The baseline records:
+never drift: a catalog could not be fetched; a catalog lists no operations;
+a tag detail lacks `operations` or `schemas`, or is empty while the index
+lists operations for it; a `--skill` path has no `SKILL.md`; or the
+baseline is missing without `--write-baseline`. The baseline records:
 
 - for every documented `METHOD /path`, whether the catalog has it (`OK`,
   `WRONG_METHOD(...)` or `MISSING`);

@@ -13,8 +13,10 @@ mentions whose status changed, tags that appeared or disappeared, and
 operations or schema fields added or removed in the tags the skills use.
 
 Public catalogs only; no credentials. Exit 0 when nothing changed, 1 on
-drift, 2 when a catalog cannot be fetched (never reported as drift), a --skill
-path has no SKILL.md, or the baseline is missing without --write-baseline.
+drift, 2 (never reported as drift) when a catalog cannot be fetched, a catalog
+lists no operations, a tag detail lacks operations or schemas or is empty while
+the index lists operations for it, a --skill path has no SKILL.md, or the
+baseline is missing without --write-baseline.
 """
 import argparse
 import json
@@ -64,7 +66,7 @@ def load_catalogs():
         for svc in fetch(base + "/detailed")["services"]:
             for resource in svc["resources"]:
                 tags[resource["tag"]] = service
-                counts[resource["tag"]] = len(resource["operations"])
+                counts[resource["tag"]] = counts.get(resource["tag"], 0) + len(resource["operations"])
                 for op in resource["operations"]:
                     ops.setdefault((op["method"], norm(op["path"])), resource["tag"])
         # An empty 200 would otherwise read as every documented endpoint going missing.
