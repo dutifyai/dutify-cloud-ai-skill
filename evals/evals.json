@@ -412,6 +412,26 @@
         "references/webhooks.md:39-43",
         "references/webhooks.md:31,35; references/wiki.md:14,65"
       ]
+    },
+    {
+      "id": 22,
+      "name": "hub-mcp-connection",
+      "prompt": "I have a dh_live_ Hub workspace key. Give me the MCP client config to reach my Dutify Hub calls from Claude, and name the tool I'd call to list them. Save it as answer.md.",
+      "files": [],
+      "expectations": [
+        "Uses the combined connector URL https://mcp.dutify.ai/ (or its /unified alias)",
+        "Does not use mcp-hub.dutify.ai, which is retired",
+        "Does not use https://mcp.dutify.ai/mcp, which is Suite-only and rejects dh_live_ keys",
+        "Sends the key as an X-API-Key header from a secret source, not inline",
+        "Names the tool hub_list_calls"
+      ],
+      "expectation_sources": [
+        "references/hub/connector.md",
+        "references/hub/connector.md",
+        "references/hub/connector.md",
+        "references/hub/connector.md",
+        "references/hub/connector.md"
+      ]
     }
   ]
 }

@@ -9,7 +9,7 @@ Personal credentials (`du_live_…`) belong to the signed-in account, work with 
 3. Choose the workspace from the user's request and current context. Disambiguate duplicate names before any mutation. For a cross-workspace search, issue separate reads for each relevant discovered workspace and label results with their workspace.
 4. Send `X-Dutify-Workspace: <id>` on every data request, including direct calendar calls. URL/body workspace references must agree with that selection. Discovery and current-key introspection do not require a workspace.
 
-With either MCP, use `list_workspaces` / `find_my_workspace` to discover and pass the `workspace` argument on data tools. A per-call selection overrides the configured default and is isolated from concurrent calls. A default never grants access. Confirm tool names in the connected server's tool list.
+On the combined MCP connector, use `list_workspaces` / `find_my_workspace` to discover and pass the `workspace` argument on data tools. A per-call selection overrides the configured default and is isolated from concurrent calls. A default never grants access. Confirm tool names in the connected server's tool list.
 
 ## Scopes and permissions
 
