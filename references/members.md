@@ -6,7 +6,7 @@ There's no `(Lite)` tag for member management — these surfaces are non-lite. M
 
 ```http
 GET    /v1/workspaces/{workspaceIdentifier}/users                              # list current members
-PATCH  /v1/workspaces/{workspaceIdentifier}/users                              # change a user's role
+PUT    /v1/workspaces/{workspaceIdentifier}/users                              # change a user's role
 DELETE /v1/workspaces/{workspaceIdentifier}/users?deletionUserUuid=<uuid>      # remove a user from the workspace
 POST   /v1/workspaces/{workspaceIdentifier}/users/transfer-ownership           # move owner-flag to another member
 POST   /v1/workspaces/{workspaceIdentifier}/users/leave                        # the calling user leaves the workspace

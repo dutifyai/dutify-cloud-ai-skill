@@ -20,23 +20,25 @@ The 402 response body is the regular `ErrorResponse` shape with `errorCode: "QUO
 
 ## Status / priority / level CRUD
 
-Statuses, priorities, and levels live **per-list / per-space** with hierarchical inheritance — there is no workspace-level "global statuses" table. Manage them at the level they're authored at:
+Statuses, priorities, and levels live **per-list / per-space** with hierarchical inheritance — there is no workspace-level "global statuses" table. Through the API you can read them at every level, but create, update and delete exist only at **space** level; lists and folders support only reorder and reassign. Paths are from the catalog:
 
 ```http
-# Statuses (per-list, with optional inheritance flag)
-GET    /v1/lists/{listIdentifier}/statuses           # effective set (with parent fallback)
-GET    /v1/lists/{listIdentifier}/statuses/own       # only this list's own rows (no inheritance)
-POST   /v1/lists/{listIdentifier}/statuses
-PATCH  /v1/lists/{listIdentifier}/statuses/{statusIdentifier}
-DELETE /v1/lists/{listIdentifier}/statuses/{statusIdentifier}
-POST   /v1/lists/{listIdentifier}/statuses/reorder
-POST   /v1/lists/{listIdentifier}/statuses/reassign  # reassign tasks before deleting a status
+# Statuses: read at any level (effective set, own rows, or the parent's set)
+GET    /v1/{lists|folders|spaces|workspaces}/{identifier}/statuses        # effective set (with parent fallback)
+GET    /v1/{lists|folders|spaces|workspaces}/{identifier}/statuses/own    # only this level's own rows
+GET    /v1/{lists|folders|spaces}/{identifier}/parent/statuses            # what this level inherits
 
-# Priorities — same structure, swap "statuses" for "priorities"
-# Levels — only at /v1/spaces/{identifier}/task-levels (levels don't exist on lists)
+# Create / update / delete: SPACE level only
+POST   /v1/spaces/{identifier}/statuses
+PUT    /v1/spaces/{identifier}/statuses/{statusIdentifier}
+DELETE /v1/spaces/{identifier}/statuses/{statusIdentifier}
 
-# At space scope, the same ops live at /v1/spaces/{identifier}/{statuses,priorities,task-levels}
-# At workspace scope, /v1/workspaces/{identifier}/{statuses,priorities}
+# Reorder / reassign tasks before deleting: list, folder or space
+POST   /v1/{lists|folders|spaces}/{identifier}/statuses/reorder
+POST   /v1/{lists|folders|spaces}/{identifier}/statuses/reassign
+
+# Priorities: the same paths with "priorities" in place of "statuses"
+# Levels: read-only, GET /v1/spaces/{identifier}/task-levels (no create/update/delete in the API)
 ```
 
 Each status carries a `type` field of `ACTIVE` / `DONE` / `CLOSED` (see SKILL.md). Reordering uses `/reorder` with a body that lists identifiers in the new order. Deleting a status with assigned tasks goes through the `/reassign` endpoint to migrate the tasks first.
@@ -47,7 +49,7 @@ Each status carries a `type` field of `ACTIVE` / `DONE` / `CLOSED` (see SKILL.md
 POST   /v1/workspaces/{workspaceIdentifier}/teams              # create
 GET    /v1/workspaces/{workspaceIdentifier}/teams              # list
 GET    /teams/{identifier}                                      # detail (note: NO /v1 prefix on this resource)
-PATCH  /teams/{identifier}
+PUT    /teams/{identifier}
 DELETE /teams/{identifier}
 POST   /teams/{identifier}/members                              # add member by uuid/email
 DELETE /teams/{identifier}/members/{memberIdentifier}
@@ -62,7 +64,7 @@ Teams are used in access-control: a private space/list can grant access to a tea
 The whiteboard editor is a Hocuspocus / Yjs surface — beyond what an HTTP-only agent can drive. The HTTP API exposes only the parts you'd want to script:
 
 ```http
-GET  /v1/views/{viewIdentifier}/collab/token            # short-lived JWT to authenticate to the Hocuspocus WS
+POST /v1/views/{viewIdentifier}/collab/token            # short-lived JWT to authenticate to the Hocuspocus WS
 GET  /v1/views/{viewIdentifier}/whiteboard-comments     # list comments on whiteboard objects
 POST /v1/views/{viewIdentifier}/whiteboard-comments
 ```
@@ -73,6 +75,6 @@ Templates are at `/v1/whiteboard-templates` (list/CRUD) — useful when seeding 
 
 ## What's NOT here
 
-- Plan upgrades / billing — `/v1/billing/*` exists but billing operations are gated behind the Stripe redirect flow; agents can read `GET /v1/workspaces/{ws}/billing/status` but they can't *change* the plan via the API.
+- Plan upgrades / billing — plan changes go through the Stripe redirect flow, not the API. Agents can read the `Billing Resource` tag: `GET /v1/workspaces/{workspaceIdentifier}/billing/subscription`, `…/billing/payment-method`, `…/billing/invoices` and `…/billing/invoices/{invoiceId}/download-url`.
 - Activity log writes — read-only by design (writes happen as side effects of other operations).
 - Keycloak user management — Dutify proxies a small subset (`/v1/users/current/*`); user CRUD lives in the Keycloak admin console.

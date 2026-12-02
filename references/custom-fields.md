@@ -2,7 +2,7 @@
 
 ## Manage custom-field definitions (lite CRUD)
 
-In addition to setting custom-field VALUES on tasks (the `customFields` map on `POST /v1/tasks/lite`), you can manage the field DEFINITIONS via lite endpoints. Tag: **Custom Fields (Lite)**.
+In addition to setting custom-field VALUES on tasks (the `customFields` map on `POST /v1/tasks/lite`), you can manage the field DEFINITIONS via lite endpoints. Tag: **Structure (Lite)**.
 
 ```http
 POST   https://dutify.ai/mp/api/v1/custom-fields/lite                # create

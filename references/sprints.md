@@ -7,11 +7,10 @@ There is no `(Lite)` tag for sprints — every endpoint takes identifiers. Read 
 A sprint group is the per-space container that owns sprint cadence config. Path:
 
 ```http
-GET    /v1/spaces/{spaceIdentifier}/sprint-groups
+GET    /v1/spaces/{spaceIdentifier}/sprint-groups                     # list (there is no single-group GET)
 POST   /v1/spaces/{spaceIdentifier}/sprint-groups
-GET    /v1/sprint-groups/{groupIdentifier}
-PATCH  /v1/sprint-groups/{groupIdentifier}
-DELETE /v1/sprint-groups/{groupIdentifier}
+PUT    /v1/spaces/{spaceIdentifier}/sprint-groups/{groupIdentifier}
+DELETE /v1/spaces/{spaceIdentifier}/sprint-groups/{groupIdentifier}
 ```
 
 Most spaces have one default sprint group; you only need a second if the space runs parallel cadences.

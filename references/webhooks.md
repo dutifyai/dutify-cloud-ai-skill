@@ -4,17 +4,18 @@ Three different ways to find out what happened: **webhooks** push events to your
 
 ## Subscribing to events (webhooks)
 
-The `webhooks` scope lets a key manage webhook subscriptions for its workspace. Tag is **Webhooks** in the catalog (non-lite). All endpoints live under `/v1/workspaces/{workspaceIdentifier}/webhooks`:
+The `webhooks` scope lets a key manage webhook subscriptions for its workspace. Tag is **Webhook Resource** in the catalog (non-lite). All endpoints live under `/v1/workspaces/{workspaceIdentifier}/webhooks`:
 
 ```http
 POST   /v1/workspaces/{ws}/webhooks                                 # create subscription
 GET    /v1/workspaces/{ws}/webhooks                                 # list subscriptions
 GET    /v1/workspaces/{ws}/webhooks/usage                           # plan-quota usage
+GET    /v1/workspaces/{ws}/webhooks/event-types                     # every subscribable event, its product and allowed scope types
 GET    /v1/workspaces/{ws}/webhooks/{webhookIdentifier}             # one subscription
 PUT    /v1/workspaces/{ws}/webhooks/{webhookIdentifier}             # update url / events / active flag / rotate secret
 DELETE /v1/workspaces/{ws}/webhooks/{webhookIdentifier}
 POST   /v1/workspaces/{ws}/webhooks/{webhookIdentifier}/test        # fire a synthetic test delivery now
-GET    /v1/workspaces/{ws}/webhooks/{webhookIdentifier}/deliveries  # delivery log (cursor-paginated)
+GET    /v1/workspaces/{ws}/webhooks/{webhookIdentifier}/deliveries  # delivery log (?page=&size=)
 POST   /v1/workspaces/{ws}/webhooks/{id}/deliveries/{deliveryIdentifier}/replay
 ```
 
@@ -26,12 +27,14 @@ Subscription body:
   "secret": "<32+ random hex bytes, generated client-side>",  // REQUIRED, non-blank, ≤500 chars
   "name": "task lifecycle into Slack relay",
   "eventTypes": ["task-created", "task-deleted", "task-status-changed", "comment-added"],
-  "scopeType": "TASK",            // optional: SPACE | FOLDER | TASK_LIST | TASK — narrows the events to one entity
+  "scopeType": "TASK",            // optional, narrows the events to one entity (see below)
   "scopeEntityIdentifier": "tsk_…" // required when scopeType is set
 }
 ```
 
-`eventTypes` is an array of dash-cased event addresses (matching `EventAddress` enum). There are 130+ events; common ones include `task-created`, `task-deleted`, `task-status-changed`, `task-priority-changed`, `task-assignee-added`, `task-assignee-removed`, `task-due-date-updated`, `task-start-date-updated`, `comment-added`, `comment-updated`, `comment-deleted`, `reaction-added`, `custom-field-value-updated`, `status-created`, `priority-created`, `space-deleted`, `folder-deleted`, `task-list-deleted`, `workspace-user-role-changed`. Pull the full list from the catalog's Webhooks tag detail.
+`scopeType` values: `SPACE`, `FOLDER`, `TASK_LIST`, `TASK` (Project Management), `WIKI_SPACE`, `WIKI_PAGE` (wiki), `FEEDBACK_BOARD`, `FEEDBACK_REQUEST`, `FEEDBACK_BUG` (feature requests). Every event type in `eventTypes` must belong to the scope's product. On `PUT`, send `"clearScope": true` to remove a scope. `includeSecurityBugs` (feature requests) can be turned on only by a workspace admin signed in as a person, not with an API key.
+
+`eventTypes` is an array of dash-cased event addresses (matching `EventAddress` enum). There are 130+ events; common ones include `task-created`, `task-deleted`, `task-status-changed`, `task-priority-changed`, `task-assignee-added`, `task-assignee-removed`, `task-due-date-updated`, `task-start-date-updated`, `comment-added`, `comment-updated`, `comment-deleted`, `reaction-added`, `custom-field-value-updated`, `status-created`, `priority-created`, `space-deleted`, `folder-deleted`, `task-list-deleted`, `workspace-user-role-changed`. Get the full list, with each event's product and allowed scope types, from `GET /v1/workspaces/{ws}/webhooks/event-types`.
 
 ### The `secret` is your input, not the server's output
 

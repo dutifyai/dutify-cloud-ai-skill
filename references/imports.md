@@ -1,6 +1,6 @@
 # CSV import — preview / confirm flow
 
-Tag: **Imports** (non-lite). Three-step flow: preview, confirm mappings, poll job status. There's also a one-shot direct upload that skips the mapping step.
+Tag: **Import** (non-lite). Three-step flow: preview, confirm mappings, poll job status. There's also a one-shot direct upload that skips the mapping step.
 
 ## Two-step flow (preview → confirm)
 
