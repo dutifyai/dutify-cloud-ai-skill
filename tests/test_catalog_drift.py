@@ -192,6 +192,12 @@ class TagPatternTests(unittest.TestCase):
         _, tags = drift.scan([f.skill])
         self.assertEqual(sorted(tags), ["AI Coworker", "Calls", "Import", "Tasks (Lite)"])
 
+    def test_tag_lookalikes_are_not_recognised(self):
+        f = Fixture(self, "Send the `X-API-Key` tag header.\nThe `retry` tag is lowercase.\n"
+                          "**Important** note, no tag word.\nThe `Lens` tagline is not a tag.\n", catalog())
+        _, tags = drift.scan([f.skill])
+        self.assertEqual(sorted(tags), [])
+
 
 class ScanScopeTests(unittest.TestCase):
     def test_skill_md_and_readme_are_scanned(self):
