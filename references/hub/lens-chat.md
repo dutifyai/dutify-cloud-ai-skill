@@ -4,7 +4,7 @@
 
 Scope: `lens:chat`. Catalog tag: **AI Coworker** (`/api-catalog/Lens` is a 404). API-key callers can reach only `/lens/chat` and the usage balance below. `/lens/chat/stream` (SSE), `/v1/lens/chat/query` (async with callbacks) and every other Lens path are denied.
 
-**Usage is metered.** Each question uses one unit of the workspace's AI Coworker usage: a monthly allowance plus purchased top-ups. With none left, `POST /lens/chat` returns **`402` `errorCode: "AI_COWORKER_USAGE_EXHAUSTED"`**. Don't retry; it stays that way until the allowance resets or a workspace owner adds more. Check what is left first with:
+**Usage is metered.** Each question uses one unit of the workspace's AI Coworker usage: a monthly allowance plus purchased top-ups. With none left, `POST /lens/chat` returns **`402` `errorCode: "AI_COWORKER_USAGE_EXHAUSTED"`**. Don't retry until `total` is above 0; Lens works again only then. A top-up by a workspace owner restores Lens as soon as it brings `total` above 0 (a negative `purchasedBalance`, e.g. after a clawback, absorbs part of it first). The reset at `cycleResetsAt` restores the monthly allowance, but if `purchasedBalance` is negative Lens stays blocked until `total` is above 0. With `monthlyAllowance` 0 the reset adds nothing; a plan change by an owner takes effect at the next `cycleResetsAt`, so only a top-up large enough to bring `total` above 0 helps right away. Check what is left first with:
 
 ```
 GET /api/v1/lens/credits/by-workspace/{workspaceId}

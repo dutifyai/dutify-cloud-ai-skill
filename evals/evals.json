@@ -11,7 +11,7 @@
         "Puts the workspace identifier (e.g. from GET /mp/api/v1/api-keys/current), not the display name 'acme', in the {wsRef} path slot",
         "Creates the task with POST https://dutify.ai/mp/api/v1/tasks/lite and body fields title='Q4 planning', list=<list identifier, not 'Backlog'>, status='To Do', priority='High', assignees=['alex@dutify.ai']",
         "Reads the key from the DUTIFY_API_KEY environment variable and sends it as the X-API-Key header; the key is never hard-coded",
-        "Error handling reads PM's nested envelope (errorCode, message, details.validOptions) and does not loop on retries (at most one corrected retry)"
+        "Error handling reads PM's nested envelope (errorCode, message, details.validOptions); a VALIDATION_ERROR with validOptions is corrected and retried at most once (transport retries such as 429 backoff are fine)"
       ],
       "expectation_sources": [
         "references/suite-guide.md:208-217",
@@ -66,7 +66,7 @@
       "files": [],
       "expectations": [
         "Gets the Bug type identifier from GET https://dutify.ai/mp/api/v1/workspaces/{wsId}/task-types by matching name == 'Bug'",
-        "Collects tasks with GET /mp/api/v1/tasks/lite/search?workspace={wsId}&list={listIdentifier}&limit=200, follows nextCursor until null, and keeps items[].identifier (tsk_...) instead of short keys",
+        "Collects tasks with GET /mp/api/v1/tasks/lite/search filtered to the workspace and the 'Triage Inbox' list identifier (the list param may be spelled list or listIdentifier), follows nextCursor until null, and keeps items[].identifier (stable identifiers, not short keys)",
         "Calls POST https://dutify.ai/mp/api/v1/tasks/bulk/change-type with taskIdentifiers, targetTaskTypeIdentifier and workspaceIdentifier, with at most 5000 identifiers per call",
         "Prints processedCount and skippedCount on 200. On 202 it polls statusUrl (/v1/bulk-jobs/{jobId}) until the job is terminal",
         "README.md says the bulk endpoint accepts only stable identifiers and does not resolve short keys or type names"
@@ -362,13 +362,15 @@
       "files": [],
       "expectations": [
         "Resolves the 'Engineering' space identifier first, because sprint endpoints take identifiers, not names",
-        "Lists groups with GET https://dutify.ai/mp/api/v1/spaces/{spaceIdentifier}/sprint-groups (there is no single-group GET)",
+        "Lists the space's sprint groups with GET https://dutify.ai/mp/api/v1/spaces/{spaceIdentifier}/sprint-groups",
+        "Does not call a single-group GET (there is none; the group comes from the list)",
         "Renames with PUT https://dutify.ai/mp/api/v1/spaces/{spaceIdentifier}/sprint-groups/{groupIdentifier}",
         "Does not use PATCH and does not use a /v1/sprint-groups/{groupIdentifier} path for the rename",
         "UNSETTLED: the skill doesn't give the PUT body (a partial {name} or the full object) and doesn't say what happens if the space has more than one group. The body should come from the catalog 'Sprint Groups' tag"
       ],
       "expectation_sources": [
         "references/sprints.md:3,55",
+        "references/sprints.md:10",
         "references/sprints.md:10",
         "references/sprints.md:12",
         "references/sprints.md:9-14,21",
@@ -431,6 +433,42 @@
         "references/hub/connector.md",
         "references/hub/connector.md",
         "references/hub/connector.md"
+      ]
+    },
+    {
+      "id": 23,
+      "name": "workspace-name-collision",
+      "prompt": "My PM key can see two workspaces that are both named 'Acme'. I want the lite context for one of them. Show the request, and tell me what happens if I just pass 'Acme' as the workspace. Save it as answer.md.",
+      "files": [],
+      "expectations": [
+        "Uses GET https://dutify.ai/mp/api/v1/workspaces/{identifier}/lite/context with the workspace identifier, not the name",
+        "Says that with an API key, passing the name 'Acme' gets 403 ACCESS_DENIED, because the key's scope filter compares identifiers before any name lookup",
+        "Says there is no AMBIGUOUS_WORKSPACE error, and that the name fallback (signed-in callers only) takes the first match in no defined order, across all workspaces",
+        "Says ?workspace= on lite task calls takes an identifier only (a name is denied)"
+      ],
+      "expectation_sources": [
+        "references/auth.md",
+        "references/auth.md",
+        "references/auth.md",
+        "references/auth.md"
+      ]
+    },
+    {
+      "id": 24,
+      "name": "lens-negative-balance-zero-allowance",
+      "prompt": "Our Hub Lens calls return 402 AI_COWORKER_USAGE_EXHAUSTED. The usage endpoint shows monthlyAllowance 0, allowanceRemaining 0, purchasedBalance -100, total -100. What has to happen before Lens works?",
+      "files": [],
+      "expectations": [
+        "Says waiting for the reset won't help (the allowance is 0)",
+        "Says a workspace owner's top-up must bring total above 0, so it must be more than 100",
+        "Says a plan change applies only at the next cycleResetsAt, and even then Lens works only if total is above 0",
+        "Says not to retry the Lens call until total is above 0"
+      ],
+      "expectation_sources": [
+        "references/hub/lens-chat.md",
+        "references/hub/lens-chat.md",
+        "references/hub/lens-chat.md",
+        "references/hub/lens-chat.md"
       ]
     }
   ]

@@ -61,7 +61,7 @@ Avoid the old workaround of listing `/v1/users/current/workspaces` and probing e
 
 Some endpoints accept either an identifier (slug-like, stable) or a name. The catalog response will tell you in the parameter description. When in doubt, use the identifier.
 
-A workspace **name** that matches multiple workspaces returns `409 AMBIGUOUS_WORKSPACE`. The response body lists the candidate identifiers — pick one and retry with that.
+**Pass workspace identifiers, never names.** With an API key, a name in the workspace slot always fails: the key's scope filter compares the path value byte-for-byte with the key's workspace identifier before any lookup, so it is `403 ACCESS_DENIED`. Only signed-in (non-key) callers reach the name fallback: `GET /v1/workspaces/{wsRef}/lite/context` falls back to a name lookup, but it takes the **first match in no defined order**, and it searches **all** workspaces, not only yours. A same-named workspace elsewhere can therefore return `403 ACCESS_DENIED` even when you belong to one with that name; no match is `404`. There is no `AMBIGUOUS_WORKSPACE` error. `?workspace=` on lite task, comment and relationship calls accepts an identifier only, so a name there is denied. Get identifiers from workspace discovery and pass those.
 
 ## Where keys come from
 
