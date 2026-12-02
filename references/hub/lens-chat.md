@@ -2,7 +2,16 @@
 
 `POST /api/lens/chat` is Hub's programmatic Lens entrypoint — the **same conversational AI** that powers the Slack and Teams bots, but as a synchronous HTTP call that returns the answer in the response body.
 
-Scope: `lens:chat`. Hub's `ApiKeyScopeFilter` only allows the **exact path** `/lens/chat` for API-key callers — `/lens/chat/stream` (SSE), `/v1/lens/chat/query` (async with callbacks), and any other lens path is denied.
+Scope: `lens:chat`. Catalog tag: **AI Coworker** (`/api-catalog/Lens` is a 404). API-key callers can reach only `/lens/chat` and the usage balance below. `/lens/chat/stream` (SSE), `/v1/lens/chat/query` (async with callbacks) and every other Lens path are denied.
+
+**Usage is metered.** Each question uses one unit of the workspace's AI Coworker usage: a monthly allowance plus purchased top-ups. With none left, `POST /lens/chat` returns **`402` `errorCode: "AI_COWORKER_USAGE_EXHAUSTED"`**. Don't retry; it stays that way until the allowance resets or a workspace owner adds more. Check what is left first with:
+
+```
+GET /api/v1/lens/credits/by-workspace/{workspaceId}
+X-API-Key: dh_live_…
+```
+
+It returns `allowanceRemaining` of `monthlyAllowance` (renewed at `cycleResetsAt`), `purchasedBalance`, and `total`. A key can read only its own workspace; another workspace is a 403. A key without `lens:chat` gets `403 FORBIDDEN` on both paths.
 
 ## Request shape
 
@@ -44,7 +53,7 @@ The response is the **synthesized answer as a string**, wrapped in JSON dependin
 
 - For most queries: a plain string with the answer text — possibly markdown-formatted.
 - For task-creation queries: the response can include embedded `<tasks>...</tasks>` JSON tags listing structured tasks the agent generated. Strip + parse separately if you want to render them as cards.
-- For confirmation flows (e.g. "send this email"): the agent may emit a proposal envelope. The exact shape is documented under the `Lens` tag in the catalog; for API-key flows you generally won't trigger this path because Composio actions need the async `/v1/lens/chat/query` endpoint (which API keys can't reach).
+- For confirmation flows (e.g. "send this email"): the agent may emit a proposal envelope. The exact shape is documented under the `AI Coworker` tag in the catalog; for API-key flows you generally won't trigger this path because Composio actions need the async `/v1/lens/chat/query` endpoint (which API keys can't reach).
 
 The HTTP status is `200 OK` for any successful synthesis (including "no relevant data" answers). Error statuses:
 

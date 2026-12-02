@@ -143,8 +143,8 @@ For workspace keys, Hub accepts the bound workspace UUID. For personal keys, it 
 ```
 HTTP/1.1 403 Forbidden
 {
-  "error": "API keys can only set the default workspace to the workspace they are bound to. ...",
-  "code": "WORKSPACE_OUT_OF_SCOPE"
+  "message": "API keys can only set the default workspace to the workspace they are bound to. ...",
+  "errorCode": "WORKSPACE_OUT_OF_SCOPE"
 }
 ```
 
