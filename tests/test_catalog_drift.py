@@ -107,9 +107,27 @@ class DriftTests(unittest.TestCase):
         self.assertEqual(code, 0, out)
 
     def test_unchanged_catalog_is_clean(self):
-        code, out = self.f.run()
+        report = self.f.root / "report.json"
+        code, out = self.f.run("--report", str(report))
         self.assertEqual(code, 0, out)
         self.assertIn("0 drift", out)
+        summary = json.loads(report.read_text())
+        self.assertEqual((summary["drift"], summary["info"], summary["endpoints"]), ([], [], 5))
+
+    def test_method_dropped_from_a_documented_path_is_drift(self):
+        self.f.serve(catalog(tasks_ops=[("POST", "/mp/api/v1/tasks/lite"), ("PATCH", "/mp/api/v1/tasks/lite/{ref}"),
+                                        ("PUT", "/mp/api/v1/tasks/{identifier}/votes")]))
+        code, out = self.f.run()
+        self.assertEqual(code, 1, out)
+        self.assertIn("DRIFT endpoint DELETE /v1/tasks/{}/votes: OK -> WRONG_METHOD(PUT)", out)
+        self.assertNotIn("WRONG_METHOD(PUT) (info)", out)
+
+    def test_newly_used_tag_requires_a_baseline_refresh(self):
+        (self.f.skill / "references" / "tasks.md").write_text(DOC + "Tag: **Import**\n")
+        self.f.serve(catalog(extra_tags=["Import"]))
+        code, out = self.f.run()
+        self.assertEqual(code, 1, out)
+        self.assertIn("tag 'Import' is newly used by the skills but not in the baseline", out)
 
     def test_removed_operation_is_drift(self):
         self.f.serve(catalog(tasks_ops=[("POST", "/mp/api/v1/tasks/lite"), ("PUT", "/mp/api/v1/tasks/{identifier}/votes"),

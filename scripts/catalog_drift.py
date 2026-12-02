@@ -148,6 +148,9 @@ def diff(old, new):
             changes.append(f"tag '{name}' named by the skill is gone from the catalog")
         elif old["tags_named"].get(name) is None and new["tags_named"].get(name) is False:
             changes.append(f"tag '{name}' newly named by the skill does not exist in the catalog")
+    for tag in sorted(set(new["tags"]) - set(old["tags"])):
+        # Nothing to compare against yet: the baseline must be refreshed to start watching it.
+        changes.append(f"tag '{tag}' is newly used by the skills but not in the baseline; refresh the baseline to watch it")
     for tag in sorted(set(old["tags"]) - set(new["tags"])):
         changes.append(f"tag '{tag}' is no longer watched: no documented endpoint resolves to it and the skills no longer name it")
     for tag in sorted(set(old["tags"]) & set(new["tags"])):
