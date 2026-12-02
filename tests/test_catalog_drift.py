@@ -203,7 +203,7 @@ MCP_TOOLS = """
 function workspacePath(ctx: ToolContext, suffix: string): string {
   return `/v1/workspaces/${encodeURIComponent(ctx.credentials.workspaceIdentifier)}${suffix}`;
 }
-const TABLE: Record<string, { path: string }> = { a: { path: '/v1/tasks/lite' } };
+const TABLE: Record<string, { path: string }> = { a: { path: '/v1/tasks/lite' }, b: { path: "/v1/status-types" } };
 export const tools = [
   { handler: (args, ctx) => ctx.http.request({ backend: 'pm', method: 'POST', path: '/v1/tasks/lite' }) },
   { handler: (args, ctx) => ctx.http.request<Task>({
@@ -222,6 +222,8 @@ export const tools = [
   { handler: (args, ctx) => ctx.http.request({ backend: 'pm', method: 'PUT', path: `/v1/${args.kind}/x` }) },
   { handler: (args, ctx) => ctx.http.request(options) },
   { handler: (args, ctx) => ctx.http.request({ backend: 'pm', method: 'GET', path: someVariable }) },
+  { handler: (args, ctx) => ctx.http.request({ backend: 'wiki', method: 'GET', path: `/v1/pages/${args.id}/attachments` }) },
+  { handler: (args, ctx) => ctx.http.request({ backend: 'fr', method: 'POST', path: '/v1/boards/feedback' }) },
 ];
 """
 
@@ -254,14 +256,23 @@ class McpScanTests(unittest.TestCase):
             ("GET", "/mp/api/v1/workspaces/*/users"),
             ("DELETE", "/mp/api/v1/workspaces/*/webhooks"),
             ("PUT", "/mp/api/v1/a"), ("PUT", "/mp/api/v1/b"),
-            ("GET", "/mp/api/v1/tasks/lite"),
+            ("GET", "/mp/api/v1/tasks/lite"), ("GET", "/mp/api/v1/status-types"),
             ("PUT", "/mp/api/v1/*/x"),
+            ("GET", "/api/wiki/v1/pages/*/attachments"),
+            ("POST", "/api/roadmarq/v1/boards/feedback"),
             ("GET", "/api/usercall/*"),
             ("POST", "/api/v1/lens/chat"),
         ]))
         self.assertEqual(len(unresolved), 2, unresolved)
         self.assertTrue(any("not an object literal" in u for u in unresolved), unresolved)
         self.assertTrue(any("someVariable" in u for u in unresolved), unresolved)
+
+    def test_a_table_lookup_with_no_literal_paths_is_reported(self):
+        tools = "const T = { a: { route: VARIABLE } };\nctx.http.request({ backend: 'pm', method: 'GET', path: T[k].path });\n"
+        mentions, unresolved = drift.scan_mcp(mcp_tree(self, tools=tools, hub=""))
+        self.assertEqual(mentions, [])
+        self.assertEqual(len(unresolved), 1, unresolved)
+        self.assertIn("reads a table with no literal paths", unresolved[0])
 
     def test_locations_point_at_the_call_line(self):
         mentions, _ = drift.scan_mcp(mcp_tree(self))

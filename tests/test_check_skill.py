@@ -77,6 +77,24 @@ class EvalShapeTests(unittest.TestCase):
         self.assertFails({"evals": [{"id": 0, "prompt": "p", "expectations": ["e"], "expectation_sources": []}]},
                          "expectation_sources must be a list")
 
+    def test_empty_expectations_list(self):
+        self.assertFails({"evals": [{"id": 0, "prompt": "p", "expectations": [], "expectation_sources": []}]},
+                         "expectations must be a non-empty list")
+
+    def test_blank_prompt(self):
+        self.assertFails({"evals": [{"id": 0, "prompt": " "}]}, "prompt must be a non-empty string")
+
+    def test_blank_expectation_string(self):
+        self.assertFails({"evals": [{"id": 0, "prompt": "p", "expectations": [" "], "expectation_sources": ["s"]}]},
+                         "expectations must be a non-empty list")
+
+    def test_unhashable_duplicate_ids_are_reported_not_crashed(self):
+        self.assertFails({"evals": [{"id": [1], "prompt": "p"}, {"id": [1], "prompt": "q"}]}, "duplicate ids")
+
+    def test_ids_differing_only_in_type_are_not_duplicates(self):
+        errors = Skill(self, evals={"evals": [{"id": 1, "prompt": "p"}, {"id": "1", "prompt": "q"}]}).errors()
+        self.assertFalse(any("duplicate ids" in e for e in errors), errors)
+
     def test_duplicate_ids(self):
         self.assertFails({"evals": [{"id": 0, "prompt": "p"}, {"id": 0, "prompt": "q"}]}, "duplicate ids")
 
@@ -103,6 +121,38 @@ class LinkFormTests(unittest.TestCase):
 
     def test_footnotes_and_urls_are_not_checked(self):
         self.assertResolves("Note[^1] and [site][w].\n\n[^1]: plain text\n[w]: https://dutify.ai")
+
+    def test_links_inside_fenced_code_are_not_checked(self):
+        self.assertResolves("```md\n[g](references/nope.md)\n\n[r]: references/nope.md\n```\n"
+                            "~~~\n[x](missing.md)\n~~~")
+
+    def test_links_after_a_closed_fence_are_still_checked(self):
+        self.assertBroken("```\n[ok](references/nope.md)\n```\n[g](references/missing.md)", "references/missing.md")
+
+    def test_a_shorter_fence_does_not_close_it(self):
+        self.assertResolves("````\n```\n[g](references/nope.md)\n````")
+
+    def test_a_different_fence_character_does_not_close_it(self):
+        self.assertResolves("```\n~~~\n[g](references/nope.md)\n```")
+
+    def test_a_fence_line_with_an_info_string_does_not_close_it(self):
+        self.assertResolves("```\n```js\n[g](references/nope.md)\n```")
+
+    def test_an_inline_code_span_does_not_open_a_fence(self):
+        self.assertBroken("```x``` is inline code\n[g](references/missing.md)", "references/missing.md")
+
+    def test_a_tilde_fence_may_have_backticks_in_its_info_string(self):
+        self.assertResolves("~~~ `md`\n[g](references/nope.md)\n~~~")
+
+    def test_fence_markers_are_indented_at_most_three_spaces(self):
+        self.assertResolves("   ```\n[g](references/nope.md)\n   ```")
+        self.assertBroken("    ```\n[g](references/missing.md)\n    ```", "references/missing.md")
+
+    def test_an_unclosed_fence_runs_to_the_end(self):
+        self.assertResolves("```\n[g](references/nope.md)")
+
+    def test_links_before_an_unclosed_fence_are_still_checked(self):
+        self.assertBroken("[g](references/missing.md)\n```\ntext", "references/missing.md")
 
     def test_reference_files_are_checked(self):
         errors = Skill(self, refs={"other.md": "[x](missing.md)"}).errors()
