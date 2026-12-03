@@ -534,6 +534,22 @@
         "references/custom-fields.md:28",
         "references/custom-fields.md:28"
       ]
+    },
+    {
+      "id": 29,
+      "name": "task-create-status-null-and-backfill-job",
+      "prompt": "Two Dutify questions. (1) One of our lists has a workflow with only Backlog (NOT_STARTED) and Done (DONE) statuses and no default status. If I create a task there without a status through the lite API, what status does it get? (2) Another list has 250 old tasks with no status and 40 tasks that already have one. If I set that list's default status, what happens to those tasks, and can I do it with the lite list update?",
+      "files": [],
+      "expectations": [
+        "Says the task in the first list gets no status (null), because there is no list default and the workflow has no ACTIVE status",
+        "Says setting the default status assigns it to the 250 tasks without a status (subtasks and closed tasks included) and leaves the 40 that already have a status alone, running as a background job whose id is returned because more than 100 tasks lack a status",
+        "Says the default must be set via the rich PUT /lists/{id} (defaultStatusIdentifier), because the lite list endpoint cannot set a default"
+      ],
+      "expectation_sources": [
+        "references/tasks.md:65",
+        "references/tasks.md:65",
+        "references/tasks.md:65"
+      ]
     }
   ]
 }
