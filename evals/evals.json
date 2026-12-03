@@ -525,8 +525,8 @@
       "prompt": "Our integration creates Dutify custom fields through the lite API. It used to treat a 404 as 'bad field type' and a 400 as 'field name already taken'. What status codes should it expect for those two cases now, and how can it recover from the bad type automatically?",
       "files": [],
       "expectations": [
-        "Says an unknown field type now returns 400 (it was 404), with details.field and details.validOptions listing the accepted types",
-        "Says a duplicate field name in the same scope now returns 409 (it was 400)",
+        "Says an unknown field type now returns 400 with errorCode VALIDATION_ERROR (it was 404), with details.field \"type\" on the lite API and details.validOptions listing the accepted types",
+        "Says a duplicate field name at the same level now returns 409 with errorCode NAME_ALREADY_EXISTS (it was 400)",
         "Says to recover from the bad type by picking a type from validOptions (or GET /v1/custom-field-types) and retrying, rather than treating it as a missing resource"
       ],
       "expectation_sources": [
@@ -543,7 +543,7 @@
       "expectations": [
         "Says the task in the first list gets no status (null), because there is no list default and the workflow has no ACTIVE status",
         "Says setting the default status assigns it to the 250 tasks without a status (subtasks and closed tasks included) and leaves the 40 that already have a status alone, running as a background job whose id is returned because more than 100 tasks lack a status",
-        "Says the default must be set via the rich PUT /lists/{id} (defaultStatusIdentifier), because the lite list endpoint cannot set a default"
+        "Says the default must be set via the rich PUT /v1/lists/{identifier} (defaultStatusIdentifier), because the lite list endpoint cannot set a default"
       ],
       "expectation_sources": [
         "references/tasks.md:65",
