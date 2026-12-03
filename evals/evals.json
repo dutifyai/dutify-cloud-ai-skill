@@ -525,7 +525,7 @@
       "prompt": "Our integration creates Dutify custom fields through the lite API. It used to treat a 404 as 'bad field type' and a 400 as 'field name already taken'. What status codes should it expect for those two cases now, and how can it recover from the bad type automatically?",
       "files": [],
       "expectations": [
-        "Says an unknown field type now returns 400 with errorCode VALIDATION_ERROR (it was 404), with details.field \"fieldType\" and details.validOptions listing the accepted types",
+        "Says an unknown field type now returns 400 with errorCode VALIDATION_ERROR (it was 404), with details.field \"type\" on the lite API and details.validOptions listing the accepted types",
         "Says a duplicate field name at the same level now returns 409 with errorCode NAME_ALREADY_EXISTS (it was 400)",
         "Says to recover from the bad type by picking a type from validOptions (or GET /v1/custom-field-types) and retrying, rather than treating it as a missing resource"
       ],
