@@ -502,6 +502,54 @@
         "references/hub/connector.md:9",
         "references/hub/connector.md:9"
       ]
+    },
+    {
+      "id": 27,
+      "name": "task-create-omitted-status-default",
+      "prompt": "I'm scripting task creation through the Dutify lite API and I don't want to look up statuses. If I POST a task without a status, what status will it end up with? My list's workflow is Backlog (type NOT_STARTED, order 0), Open (ACTIVE, order 1), Doing (ACTIVE, order 2), Done (DONE, order 3), and nobody set a default status on the list. And will this also fix our old tasks that have no status?",
+      "files": [],
+      "expectations": [
+        "Says a task created without a status gets the list's default status when the list has one",
+        "Says that with no list default it gets the first ACTIVE-type status by display order, so here it gets Open, not Backlog or Doing",
+        "Says creating tasks this way does not change existing tasks without a status (it applies to new tasks only), and that setting the list's default status (defaultStatusIdentifier) is what fills those old tasks"
+      ],
+      "expectation_sources": [
+        "references/tasks.md:65",
+        "references/tasks.md:65",
+        "references/tasks.md:65"
+      ]
+    },
+    {
+      "id": 28,
+      "name": "custom-field-create-error-codes",
+      "prompt": "Our integration creates Dutify custom fields through the lite API. It used to treat a 404 as 'bad field type' and a 400 as 'field name already taken'. What status codes should it expect for those two cases now, and how can it recover from the bad type automatically?",
+      "files": [],
+      "expectations": [
+        "Says an unknown field type now returns 400 (it was 404), with details.field and details.validOptions listing the accepted types",
+        "Says a duplicate field name in the same scope now returns 409 (it was 400)",
+        "Says to recover from the bad type by picking a type from validOptions (or GET /v1/custom-field-types) and retrying, rather than treating it as a missing resource"
+      ],
+      "expectation_sources": [
+        "references/custom-fields.md:28",
+        "references/custom-fields.md:28",
+        "references/custom-fields.md:28"
+      ]
+    },
+    {
+      "id": 29,
+      "name": "task-create-status-null-and-backfill-job",
+      "prompt": "Two Dutify questions. (1) One of our lists has a workflow with only Backlog (NOT_STARTED) and Done (DONE) statuses and no default status. If I create a task there without a status through the lite API, what status does it get? (2) Another list has 250 old tasks with no status and 40 tasks that already have one. If I set that list's default status, what happens to those tasks, and can I do it with the lite list update?",
+      "files": [],
+      "expectations": [
+        "Says the task in the first list gets no status (null), because there is no list default and the workflow has no ACTIVE status",
+        "Says setting the default status assigns it to the 250 tasks without a status (subtasks and closed tasks included) and leaves the 40 that already have a status alone, running as a background job whose id is returned because more than 100 tasks lack a status",
+        "Says the default must be set via the rich PUT /lists/{id} (defaultStatusIdentifier), because the lite list endpoint cannot set a default"
+      ],
+      "expectation_sources": [
+        "references/tasks.md:65",
+        "references/tasks.md:65",
+        "references/tasks.md:65"
+      ]
     }
   ]
 }
