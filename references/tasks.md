@@ -62,6 +62,8 @@ Content-Type: application/json
 
 Returns the new task as a flat `LiteTaskResponse` including its short key (`PROJ-7`) and stable `identifier`. Use the short key in any subsequent reference (comments, relationships, status updates).
 
+**Omitting `status`:** a new task gets the list's default status (`defaultStatusIdentifier` on the list). If the list has no default, it gets the first status of type `ACTIVE` in the list's workflow by display order. In a list whose status field was removed it gets no status (`null`). This applies to new tasks only; existing tasks without a status keep `null`. To fill those, set the list's `defaultStatusIdentifier` (tag **Lists**): that save also gives the default to existing tasks and subtasks without a status, keeps assigned statuses, and returns `defaultStatusBackfillJobId` when the backfill runs in the background. Read the assigned status from the response instead of assuming one.
+
 > ⚠️ **Mandatory custom fields.** A list can mark custom fields *required*. Populate every field with `isMandatory=true` (surfaced per-field in Context Lite) — the API rejects a create or update that leaves one empty with **HTTP 400 `errorCode: "VALIDATION_ERROR"`**, `details.field` = the field's display name, and a `message` that also names it (e.g. `Mandatory custom field 'Priority' requires a value`). PATCH is validated against the *resulting* task state; non-interactive paths (import/automation/recurring/templates) are exempt. Full detail: [custom-fields.md](custom-fields.md) → "Setting field values on a task".
 
 ### Retry-safety: the `Idempotency-Key` header
