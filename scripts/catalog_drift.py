@@ -92,6 +92,11 @@ def load_catalogs():
     return ops, tags, counts
 
 
+def rel(path, root):
+    """A path relative to root, always with forward slashes, so locations and hashes match on every OS."""
+    return path.relative_to(root).as_posix()
+
+
 def scan(skills):
     mentions, tag_names = [], set()
     for root in skills:
@@ -103,7 +108,7 @@ def scan(skills):
             if not doc.is_file():
                 continue
             for number, line in enumerate(doc.read_text(encoding="utf-8").splitlines(), 1):
-                scan_line(line, f"{root.name}/{doc.relative_to(root)}:{number}", mentions, tag_names)
+                scan_line(line, f"{root.name}/{rel(doc, root)}:{number}", mentions, tag_names)
         # Eval expectations state which endpoint a correct answer calls; a wrong path there
         # would grade answers against an endpoint that does not exist.
         evals = root / "evals" / "evals.json"
@@ -277,7 +282,7 @@ def scan_mcp(root):
                  if not any(start <= m.start() < end for start, end in call_spans)]
         is_hub = "hub" in source.relative_to(root / "src").parts
         for call, obj in calls:
-            where = f"{root.name}/{source.relative_to(root)}:{text.count(chr(10), 0, call.start()) + 1}"
+            where = f"{root.name}/{rel(source, root)}:{text.count(chr(10), 0, call.start()) + 1}"
             if text[call.end():call.end() + 1] != "{":
                 unresolved.append(f"{where} (request options are not an object literal)")
                 continue

@@ -353,6 +353,20 @@ export const tools = [
                               r"and is now also mentioned in \(dutify-mcp [0-9a-f]{8}\)")
         self.assertNotIn("wiki.ts", out.split("is now also mentioned in")[1].splitlines()[0])
 
+    def test_two_calls_in_one_mcp_file_are_one_baseline_entry(self):
+        # T3kvMcBQmt-126: the same file always gives one hash, however many calls it has.
+        pm = self.mcp / "src" / "tools" / "pm.ts"
+        pm.write_text(self.TOOLS + self.TOOLS)
+        self.assertEqual(self.f.run("--mcp", str(self.mcp), "--write-baseline")[0], 0)
+        where = json.loads(self.f.baseline.read_text())["mentions"]["PUT /mp/api/v1/tasks/*/votes"]["where"]
+        self.assertEqual(len(where), 1, where)
+
+    def test_paths_use_forward_slashes_on_every_os(self):
+        # T3kvMcBQmt-126: a Windows path gives the same location, and so the same hash.
+        from pathlib import PureWindowsPath
+        self.assertEqual(drift.rel(PureWindowsPath(r"C:\x\dutify-mcp\src\tools\pm.ts"),
+                                   PureWindowsPath(r"C:\x\dutify-mcp")), "src/tools/pm.ts")
+
     def test_run_without_the_baselines_mcp_is_an_error_not_drift(self):
         code, out = self.f.run()
         self.assertEqual(code, 2, out)
