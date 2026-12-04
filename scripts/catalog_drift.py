@@ -22,7 +22,8 @@ evaluated is listed as "not watched" (info), never silently dropped.
 Public catalogs only; no credentials. Exit 0 when nothing changed, 1 on
 drift, 2 (never reported as drift) when a catalog cannot be fetched, a catalog
 lists no operations, a tag detail lacks operations or schemas or is empty while
-the index lists operations for it, a --skill path has no SKILL.md, an --mcp path has
+the index lists operations for it, a --skill path has no SKILL.md or has a malformed
+evals/evals.json, an --mcp path has
 no src/, the baseline is missing without --write-baseline, or the --skill and
 --mcp checkouts differ from the ones the baseline was written with.
 """
@@ -70,6 +71,10 @@ class CatalogError(Exception):
     """A catalog response too incomplete to compare; reported as exit 2, never as drift."""
 
 
+class SkillFileError(Exception):
+    """A skill file the check cannot read, such as malformed evals.json; exit 2, never drift."""
+
+
 def load_catalogs():
     ops, tags, counts = {}, {}, {}
     for service, base in CATALOGS.items():
@@ -102,9 +107,14 @@ def scan(skills):
         # would grade answers against an endpoint that does not exist.
         evals = root / "evals" / "evals.json"
         if evals.is_file():
-            for case in json.loads(evals.read_text(encoding="utf-8"))["evals"]:
-                for number, expectation in enumerate(case.get("expectations", []), 1):
-                    where = f"{root.name}/evals/evals.json:eval {case['id']} expectation {number}"
+            try:
+                cases = [(case["id"], case.get("expectations", []))
+                         for case in json.loads(evals.read_text(encoding="utf-8"))["evals"]]
+            except (ValueError, KeyError, TypeError, AttributeError) as error:
+                raise SkillFileError(f"{evals} is not a valid evals file: {error!r}") from error
+            for case_id, expectations in cases:
+                for number, expectation in enumerate(expectations, 1):
+                    where = f"{root.name}/evals/evals.json:eval {case_id} expectation {number}"
                     scan_line(expectation, where, mentions, tag_names)
     return mentions, tag_names
 
@@ -393,7 +403,7 @@ def main():
     unresolved = []
     try:
         current = snapshot([path.resolve() for path in args.skill], [path.resolve() for path in args.mcp], unresolved)
-    except FileNotFoundError as error:
+    except (FileNotFoundError, SkillFileError) as error:
         print(error)
         return 2
     except CatalogError as error:

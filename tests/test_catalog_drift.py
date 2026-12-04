@@ -347,9 +347,22 @@ class ScanScopeTests(unittest.TestCase):
         (f.skill / "evals").mkdir()
         (f.skill / "evals" / "evals.json").write_text(json.dumps({"evals": [{
             "id": 4, "prompt": "Maybe call DELETE /mp/api/v1/nope?",
-            "expectations": ["Says nothing about endpoints", "Creates it with POST https://dutify.ai/mp/api/v1/tasks/lite"]}]}))
-        mentions, _ = drift.scan([f.skill])
+            "expectations": ["Looks it up in the **Tasks (Lite)** tag",
+                             "Creates it with POST https://dutify.ai/mp/api/v1/tasks/lite"]}]}))
+        mentions, tags = drift.scan([f.skill])
         self.assertEqual(mentions, [("skill/evals/evals.json:eval 4 expectation 2", "POST", "/mp/api/v1/tasks/lite")])
+        self.assertEqual(tags, {"Tasks (Lite)"})
+
+    def test_malformed_evals_file_is_an_error_naming_it(self):
+        f = Fixture(self, DOC, catalog())
+        self.assertEqual(f.run("--write-baseline")[0], 0)
+        (f.skill / "evals").mkdir()
+        for bad in ("{not json", json.dumps({"cases": []}), json.dumps({"evals": [{"expectations": []}]})):
+            (f.skill / "evals" / "evals.json").write_text(bad)
+            code, out = f.run()
+            self.assertEqual(code, 2, out)
+            self.assertIn("evals.json is not a valid evals file", out)
+            self.assertNotIn("catalog fetch failed", out)
 
     def test_wrong_path_in_an_eval_expectation_is_drift(self):
         f = Fixture(self, DOC, catalog())
