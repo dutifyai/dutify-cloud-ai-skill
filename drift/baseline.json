@@ -3,25 +3,25 @@
   "DELETE /api/roadmarq/v1/bugs/lite/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 8d833b70)"
    ]
   },
   "DELETE /api/roadmarq/v1/requests/lite/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 2dc9c643)"
    ]
   },
   "DELETE /api/usercall/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 6455a16d)"
    ]
   },
   "DELETE /api/usercall/*/custom-prompt": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 63db6685)"
    ]
   },
   "DELETE /api/usercall/{}": {
@@ -43,7 +43,7 @@
   "DELETE /api/v1/calendar/events/*/custom-prompt": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 63db6685)"
    ]
   },
   "DELETE /api/v1/calendar/events/{}/custom-prompt": {
@@ -56,7 +56,7 @@
   "DELETE /api/v1/calendar/series/*/custom-prompt": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 63db6685)"
    ]
   },
   "DELETE /api/v1/calendar/series/{}/custom-prompt": {
@@ -69,25 +69,25 @@
   "DELETE /api/wiki/v1/pages/*/attachments/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp dd94f629)"
    ]
   },
   "DELETE /api/wiki/v1/workspaces/*/wiki/spaces/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 08b899df)"
    ]
   },
   "DELETE /api/wiki/v1/workspaces/*/wiki/spaces/*/pages/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp b17fb169)"
    ]
   },
   "DELETE /api/wiki/v1/workspaces/*/wiki/spaces/*/pages/*/share": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp b17fb169)"
    ]
   },
   "DELETE /api/wiki/v1/workspaces/{}/wiki/spaces/{}/pages/{}/share": {
@@ -99,25 +99,25 @@
   "DELETE /mp/api/teams/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 2f212353)"
    ]
   },
   "DELETE /mp/api/teams/*/members/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 2f212353)"
    ]
   },
   "DELETE /mp/api/v1/automations/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 0e72803c)"
    ]
   },
   "DELETE /mp/api/v1/custom-fields/lite/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 119268e7)"
    ]
   },
   "DELETE /mp/api/v1/custom-fields/lite/{}": {
@@ -129,19 +129,19 @@
   "DELETE /mp/api/v1/folders/lite/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 119268e7)"
    ]
   },
   "DELETE /mp/api/v1/lists/*/filters/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp bd566859)"
    ]
   },
   "DELETE /mp/api/v1/lists/lite/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 119268e7)"
    ]
   },
   "DELETE /mp/api/v1/lists/{}/filters/{}": {
@@ -153,49 +153,49 @@
   "DELETE /mp/api/v1/sprints/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 6f7a3bea)"
    ]
   },
   "DELETE /mp/api/v1/tags/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp bcfbfa79)"
    ]
   },
   "DELETE /mp/api/v1/tasks/*/comments/*/reactions/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp bd566859)"
    ]
   },
   "DELETE /mp/api/v1/tasks/*/time-entries/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp bd566859)"
    ]
   },
   "DELETE /mp/api/v1/tasks/lite/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 42cc349c)"
    ]
   },
   "DELETE /mp/api/v1/tasks/lite/*/comments/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 42cc349c)"
    ]
   },
   "DELETE /mp/api/v1/tasks/lite/*/relationships/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 42cc349c)"
    ]
   },
   "DELETE /mp/api/v1/views/lite/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp e852fa0f)"
    ]
   },
   "DELETE /mp/api/v1/views/lite/{}": {
@@ -207,19 +207,19 @@
   "DELETE /mp/api/v1/workspaces/*/invitations/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 54f84ea8)"
    ]
   },
   "DELETE /mp/api/v1/workspaces/*/users": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 54f84ea8)"
    ]
   },
   "DELETE /mp/api/v1/workspaces/*/webhooks/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 95f00192)"
    ]
   },
   "DELETE /teams/{}": {
@@ -342,25 +342,25 @@
   "GET /api/recording/*/audio-url": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp ed4b2ea4)"
    ]
   },
   "GET /api/recording/*/media-url": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp ed4b2ea4)"
    ]
   },
   "GET /api/recording/*/preview-url": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp ed4b2ea4)"
    ]
   },
   "GET /api/recording/*/progress": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp ed4b2ea4)"
    ]
   },
   "GET /api/recording/{}/audio-url": {
@@ -394,25 +394,25 @@
   "GET /api/roadmarq/v1/boards/*/bugs/lite": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 8d833b70)"
    ]
   },
   "GET /api/roadmarq/v1/boards/*/requests/lite": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 2dc9c643)"
    ]
   },
   "GET /api/roadmarq/v1/boards/lite": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 12698a93)"
    ]
   },
   "GET /api/roadmarq/v1/bugs/lite/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 8d833b70)"
    ]
   },
   "GET /api/roadmarq/v1/bugs/lite/BG-99": {
@@ -424,7 +424,7 @@
   "GET /api/roadmarq/v1/requests/lite/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 2dc9c643)"
    ]
   },
   "GET /api/roadmarq/v1/requests/lite/FR-42": {
@@ -438,13 +438,13 @@
    "where": [
     "dutify-cloud-ai-skill/references/hub/settings.md:127",
     "dutify-hub-ai-skill/references/settings.md:127",
-    "(dutify-mcp)"
+    "(dutify-mcp 9fa7cecd)"
    ]
   },
   "GET /api/usercall/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 6455a16d)"
    ]
   },
   "GET /api/usercall/all": {
@@ -455,7 +455,7 @@
     "dutify-hub-ai-skill/references/calls.md:68",
     "dutify-hub-ai-skill/references/prompts.md:101",
     "dutify-hub-ai-skill/evals/evals.json:eval 0 expectation 1",
-    "(dutify-mcp)"
+    "(dutify-mcp 6455a16d)"
    ]
   },
   "GET /api/usercall/all/count": {
@@ -463,7 +463,7 @@
    "where": [
     "dutify-cloud-ai-skill/references/hub/calls.md:76",
     "dutify-hub-ai-skill/references/calls.md:76",
-    "(dutify-mcp)"
+    "(dutify-mcp 6455a16d)"
    ]
   },
   "GET /api/usercall/search": {
@@ -472,7 +472,7 @@
     "dutify-cloud-ai-skill/references/hub/calls.md:84",
     "dutify-hub-ai-skill/SKILL.md:160",
     "dutify-hub-ai-skill/references/calls.md:84",
-    "(dutify-mcp)"
+    "(dutify-mcp 6455a16d)"
    ]
   },
   "GET /api/usercall/search/count": {
@@ -480,7 +480,7 @@
    "where": [
     "dutify-cloud-ai-skill/references/hub/calls.md:92",
     "dutify-hub-ai-skill/references/calls.md:92",
-    "(dutify-mcp)"
+    "(dutify-mcp 6455a16d)"
    ]
   },
   "GET /api/usercall/{}": {
@@ -512,7 +512,8 @@
     "dutify-cloud-ai-skill/references/routing.md:7",
     "dutify-hub-ai-skill/references/integration-keys.md:5",
     "dutify-hub-ai-skill/references/personal-keys.md:7",
-    "(dutify-mcp)"
+    "(dutify-mcp 0ec61e11)",
+    "(dutify-mcp f96706bb)"
    ]
   },
   "GET /api/v1/calendar/events": {
@@ -520,7 +521,7 @@
    "where": [
     "dutify-cloud-ai-skill/references/hub/prompts.md:91",
     "dutify-hub-ai-skill/references/prompts.md:91",
-    "(dutify-mcp)"
+    "(dutify-mcp 63db6685)"
    ]
   },
   "GET /api/v1/lens/credits/by-workspace/{}": {
@@ -541,7 +542,7 @@
     "dutify-hub-ai-skill/SKILL.md:103",
     "dutify-hub-ai-skill/references/personal-keys.md:8",
     "dutify-hub-ai-skill/references/workspace.md:21",
-    "(dutify-mcp)"
+    "(dutify-mcp 0ec61e11)"
    ]
   },
   "GET /api/v1/workspaces": {
@@ -554,31 +555,32 @@
     "dutify-hub-ai-skill/references/auth.md:27",
     "dutify-hub-ai-skill/references/auth.md:27",
     "dutify-hub-ai-skill/references/workspace.md:6",
-    "(dutify-mcp)"
+    "(dutify-mcp 0ec61e11)",
+    "(dutify-mcp 95fab279)"
    ]
   },
   "GET /api/v1/workspaces/*/integrations": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 34b8b0cb)"
    ]
   },
   "GET /api/v1/workspaces/*/members": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 95fab279)"
    ]
   },
   "GET /api/v1/workspaces/*/settings/custom-prompt": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 06974016)"
    ]
   },
   "GET /api/v1/workspaces/*/settings/preferred-integration": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 06974016)"
    ]
   },
   "GET /api/v1/workspaces/{}/integrations": {
@@ -622,67 +624,67 @@
   "GET /api/wiki/v1/pages/*/attachments": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp dd94f629)"
    ]
   },
   "GET /api/wiki/v1/workspaces/*/wiki/search/lite": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp b17fb169)"
    ]
   },
   "GET /api/wiki/v1/workspaces/*/wiki/spaces": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 08b899df)"
    ]
   },
   "GET /api/wiki/v1/workspaces/*/wiki/spaces/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 08b899df)"
    ]
   },
   "GET /api/wiki/v1/workspaces/*/wiki/spaces/*/full": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 08b899df)"
    ]
   },
   "GET /api/wiki/v1/workspaces/*/wiki/spaces/*/pages/*/share": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp b17fb169)"
    ]
   },
   "GET /api/wiki/v1/workspaces/*/wiki/spaces/*/pages/lite": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp b17fb169)"
    ]
   },
   "GET /api/wiki/v1/workspaces/*/wiki/spaces/*/pages/lite/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp b17fb169)"
    ]
   },
   "GET /api/wiki/v1/workspaces/*/wiki/spaces/*/public-settings": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 08b899df)"
    ]
   },
   "GET /api/wiki/v1/workspaces/*/wiki/spaces/*/public-settings/check-slug": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 08b899df)"
    ]
   },
   "GET /api/wiki/v1/workspaces/*/wiki/spaces/lite": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 12698a93)"
    ]
   },
   "GET /api/wiki/v1/workspaces/{}/wiki/search/lite": {
@@ -750,38 +752,38 @@
   "GET /mp/api/teams/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 2f212353)"
    ]
   },
   "GET /mp/api/v1/access-levels": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 0741833e)"
    ]
   },
   "GET /mp/api/v1/activity-log/*/*/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp bd566859)"
    ]
   },
   "GET /mp/api/v1/activity-types": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 0741833e)"
    ]
   },
   "GET /mp/api/v1/api-catalog": {
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/suite-guide.md:60",
-    "(dutify-mcp)"
+    "(dutify-mcp c7915bc9)"
    ]
   },
   "GET /mp/api/v1/api-catalog/*/examples": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 43cf7957)"
    ]
   },
   "GET /mp/api/v1/api-catalog/{}": {
@@ -801,55 +803,56 @@
     "dutify-cloud-ai-skill/references/routing.md:8",
     "dutify-cloud-ai-skill/evals/evals.json:eval 0 expectation 2",
     "dutify-hub-ai-skill/references/integration-keys.md:5",
-    "(dutify-mcp)"
+    "(dutify-mcp 0d2f46f3)",
+    "(dutify-mcp c7915bc9)"
    ]
   },
   "GET /mp/api/v1/automation/public/action-type": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 0741833e)"
    ]
   },
   "GET /mp/api/v1/automation/public/condition-type": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 0741833e)"
    ]
   },
   "GET /mp/api/v1/automation/public/field-operator": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 0741833e)"
    ]
   },
   "GET /mp/api/v1/automations/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 0e72803c)"
    ]
   },
   "GET /mp/api/v1/automations/*/audit": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 0e72803c)"
    ]
   },
   "GET /mp/api/v1/automations/folder/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 0e72803c)"
    ]
   },
   "GET /mp/api/v1/automations/list/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 0e72803c)"
    ]
   },
   "GET /mp/api/v1/automations/space/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 0e72803c)"
    ]
   },
   "GET /mp/api/v1/custom-field-icon-options": {
@@ -858,20 +861,20 @@
     "dutify-cloud-ai-skill/references/custom-fields.md:41",
     "dutify-cloud-ai-skill/references/suite-guide.md:120",
     "dutify-cloud-ai-skill/references/wiki.md:43",
-    "(dutify-mcp)"
+    "(dutify-mcp 0741833e)"
    ]
   },
   "GET /mp/api/v1/custom-field-types": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 0741833e)"
    ]
   },
   "GET /mp/api/v1/dashboard/lite": {
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/dashboards-forms.md:8",
-    "(dutify-mcp)"
+    "(dutify-mcp a028a9c5)"
    ]
   },
   "GET /mp/api/v1/forms/{}/submissions": {
@@ -891,25 +894,25 @@
    "where": [
     "dutify-cloud-ai-skill/references/hub/catalog.md:3",
     "dutify-hub-ai-skill/references/catalog.md:3",
-    "(dutify-mcp)"
+    "(dutify-mcp c7915bc9)"
    ]
   },
   "GET /mp/api/v1/integration-catalog/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp c7915bc9)"
    ]
   },
   "GET /mp/api/v1/integration-catalog/*/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp c7915bc9)"
    ]
   },
   "GET /mp/api/v1/lists/*/filters": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp bd566859)"
    ]
   },
   "GET /mp/api/v1/lists/{}/filters": {
@@ -927,13 +930,13 @@
   "GET /mp/api/v1/notifications/workspace/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp bd566859)"
    ]
   },
   "GET /mp/api/v1/notifications/workspace/*/unread-count": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp bd566859)"
    ]
   },
   "GET /mp/api/v1/notifications/workspace/{}": {
@@ -950,7 +953,8 @@
     "dutify-cloud-ai-skill/references/suite-guide.md:82",
     "dutify-cloud-ai-skill/evals/evals.json:eval 6 expectation 1",
     "dutify-cloud-ai-skill/evals/evals.json:eval 7 expectation 2",
-    "(dutify-mcp)"
+    "(dutify-mcp 0d2f46f3)",
+    "(dutify-mcp c7915bc9)"
    ]
   },
   "GET /mp/api/v1/public/forms/{}": {
@@ -962,13 +966,13 @@
   "GET /mp/api/v1/resource-view-types": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 0741833e)"
    ]
   },
   "GET /mp/api/v1/spaces/*/sprint-groups": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 6f7a3bea)"
    ]
   },
   "GET /mp/api/v1/spaces/{}/sprint-groups": {
@@ -980,73 +984,73 @@
   "GET /mp/api/v1/sprints/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 6f7a3bea)"
    ]
   },
   "GET /mp/api/v1/sprints/*/burndown": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 6f7a3bea)"
    ]
   },
   "GET /mp/api/v1/sprints/*/tasks": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 6f7a3bea)"
    ]
   },
   "GET /mp/api/v1/status-types": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 0741833e)"
    ]
   },
   "GET /mp/api/v1/tags/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp bcfbfa79)"
    ]
   },
   "GET /mp/api/v1/tasks/*/comments/*/reactions": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp bd566859)"
    ]
   },
   "GET /mp/api/v1/tasks/*/sharing": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp aa9b14cf)"
    ]
   },
   "GET /mp/api/v1/tasks/*/time-entries": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp bd566859)"
    ]
   },
   "GET /mp/api/v1/tasks/lite/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 42cc349c)"
    ]
   },
   "GET /mp/api/v1/tasks/lite/*/comments": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 42cc349c)"
    ]
   },
   "GET /mp/api/v1/tasks/lite/*/relationships": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 42cc349c)"
    ]
   },
   "GET /mp/api/v1/tasks/lite/*/subtasks": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 42cc349c)"
    ]
   },
   "GET /mp/api/v1/tasks/lite/search": {
@@ -1056,7 +1060,7 @@
     "dutify-cloud-ai-skill/references/tasks.md:34",
     "dutify-cloud-ai-skill/evals/evals.json:eval 3 expectation 2",
     "dutify-cloud-ai-skill/evals/evals.json:eval 4 expectation 1",
-    "(dutify-mcp)"
+    "(dutify-mcp 42cc349c)"
    ]
   },
   "GET /mp/api/v1/tasks/lite/{}": {
@@ -1068,32 +1072,33 @@
   "GET /mp/api/v1/users/current": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp aeed6863)"
    ]
   },
   "GET /mp/api/v1/users/current/workspaces": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 0d2f46f3)",
+    "(dutify-mcp 12698a93)"
    ]
   },
   "GET /mp/api/v1/users/settings/notifications/all": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp aeed6863)"
    ]
   },
   "GET /mp/api/v1/views/lite": {
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/views.md:8",
-    "(dutify-mcp)"
+    "(dutify-mcp e852fa0f)"
    ]
   },
   "GET /mp/api/v1/views/lite/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp e852fa0f)"
    ]
   },
   "GET /mp/api/v1/views/lite/{}": {
@@ -1105,85 +1110,85 @@
   "GET /mp/api/v1/workspace-access-level-permissions": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 0741833e)"
    ]
   },
   "GET /mp/api/v1/workspaces/*/import": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 54f84ea8)"
    ]
   },
   "GET /mp/api/v1/workspaces/*/import/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 54f84ea8)"
    ]
   },
   "GET /mp/api/v1/workspaces/*/invitations": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 54f84ea8)"
    ]
   },
   "GET /mp/api/v1/workspaces/*/lite/context": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp a028a9c5)"
    ]
   },
   "GET /mp/api/v1/workspaces/*/task-types": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 42cc349c)"
    ]
   },
   "GET /mp/api/v1/workspaces/*/teams": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 2f212353)"
    ]
   },
   "GET /mp/api/v1/workspaces/*/users": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 54f84ea8)"
    ]
   },
   "GET /mp/api/v1/workspaces/*/users/*/avatar/url": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp aeed6863)"
    ]
   },
   "GET /mp/api/v1/workspaces/*/webhooks": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 95f00192)"
    ]
   },
   "GET /mp/api/v1/workspaces/*/webhooks/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 95f00192)"
    ]
   },
   "GET /mp/api/v1/workspaces/*/webhooks/*/deliveries": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 95f00192)"
    ]
   },
   "GET /mp/api/v1/workspaces/*/webhooks/event-types": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 95f00192)"
    ]
   },
   "GET /mp/api/v1/workspaces/*/webhooks/usage": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 95f00192)"
    ]
   },
   "GET /mp/api/v1/workspaces/{}/api-keys": {
@@ -1584,37 +1589,37 @@
   "PATCH /api/roadmarq/v1/bugs/lite/*/assignee": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 8d833b70)"
    ]
   },
   "PATCH /api/roadmarq/v1/bugs/lite/*/moderation": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 8d833b70)"
    ]
   },
   "PATCH /api/roadmarq/v1/bugs/lite/*/status": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 8d833b70)"
    ]
   },
   "PATCH /api/roadmarq/v1/bugs/lite/*/visibility": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 8d833b70)"
    ]
   },
   "PATCH /api/roadmarq/v1/requests/lite/*/moderation": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 2dc9c643)"
    ]
   },
   "PATCH /api/roadmarq/v1/requests/lite/*/status": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 2dc9c643)"
    ]
   },
   "PATCH /api/roadmarq/v1/requests/lite/FR-42/status": {
@@ -1633,7 +1638,7 @@
   "PATCH /mp/api/v1/tasks/lite/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 42cc349c)"
    ]
   },
   "PATCH /mp/api/v1/tasks/lite/PROJ-7": {
@@ -1681,19 +1686,19 @@
     "dutify-hub-ai-skill/references/errors.md:15",
     "dutify-hub-ai-skill/references/lens-chat.md:3",
     "dutify-hub-ai-skill/references/lens-chat.md:19",
-    "(dutify-mcp)"
+    "(dutify-mcp d36ba118)"
    ]
   },
   "POST /api/recording/*/regenerate-summary": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp ed4b2ea4)"
    ]
   },
   "POST /api/recording/*/reprocess": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp ed4b2ea4)"
    ]
   },
   "POST /api/recording/{}/regenerate-summary": {
@@ -1715,37 +1720,37 @@
   "POST /api/roadmarq/v1/boards/*/bugs/lite": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 8d833b70)"
    ]
   },
   "POST /api/roadmarq/v1/boards/*/requests/lite": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 2dc9c643)"
    ]
   },
   "POST /api/roadmarq/v1/bugs/lite/*/affected": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 8d833b70)"
    ]
   },
   "POST /api/roadmarq/v1/bugs/lite/*/comments": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 8d833b70)"
    ]
   },
   "POST /api/roadmarq/v1/requests/lite/*/comments": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 2dc9c643)"
    ]
   },
   "POST /api/roadmarq/v1/requests/lite/*/votes": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 2dc9c643)"
    ]
   },
   "POST /api/roadmarq/v1/requests/lite/FR-42/comments": {
@@ -1766,7 +1771,7 @@
    "where": [
     "dutify-cloud-ai-skill/references/hub/calls.md:176",
     "dutify-hub-ai-skill/references/calls.md:176",
-    "(dutify-mcp)"
+    "(dutify-mcp 6455a16d)"
    ]
   },
   "POST /api/usercall/selection/clickup": {
@@ -1774,7 +1779,7 @@
    "where": [
     "dutify-cloud-ai-skill/references/hub/calls.md:162",
     "dutify-hub-ai-skill/references/calls.md:162",
-    "(dutify-mcp)"
+    "(dutify-mcp 6455a16d)"
    ]
   },
   "POST /api/usercall/selection/jira": {
@@ -1783,7 +1788,7 @@
     "dutify-cloud-ai-skill/references/hub/calls.md:141",
     "dutify-hub-ai-skill/SKILL.md:163",
     "dutify-hub-ai-skill/references/calls.md:141",
-    "(dutify-mcp)"
+    "(dutify-mcp 6455a16d)"
    ]
   },
   "POST /api/v1/workspaces": {
@@ -1796,13 +1801,13 @@
   "POST /api/wiki/v1/pages/*/attachments/*/confirm": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp dd94f629)"
    ]
   },
   "POST /api/wiki/v1/pages/*/attachments/upload-url": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp dd94f629)"
    ]
   },
   "POST /api/wiki/v1/pages/{}/attachments/upload-url": {
@@ -1820,31 +1825,31 @@
   "POST /api/wiki/v1/workspaces/*/wiki/search/retrieve/lite": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp b17fb169)"
    ]
   },
   "POST /api/wiki/v1/workspaces/*/wiki/spaces": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 08b899df)"
    ]
   },
   "POST /api/wiki/v1/workspaces/*/wiki/spaces/*/pages/*/share": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp b17fb169)"
    ]
   },
   "POST /api/wiki/v1/workspaces/*/wiki/spaces/*/pages/lite": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp b17fb169)"
    ]
   },
   "POST /api/wiki/v1/workspaces/*/wiki/spaces/*/pages/lite/*/move": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp b17fb169)"
    ]
   },
   "POST /api/wiki/v1/workspaces/{}/wiki/search/reindex": {
@@ -1907,26 +1912,26 @@
   "POST /mp/api/teams/*/members": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 2f212353)"
    ]
   },
   "POST /mp/api/v1/automations": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 0e72803c)"
    ]
   },
   "POST /mp/api/v1/custom-fields/lite": {
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/custom-fields.md:8",
-    "(dutify-mcp)"
+    "(dutify-mcp 119268e7)"
    ]
   },
   "POST /mp/api/v1/folders/lite": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 119268e7)"
    ]
   },
   "POST /mp/api/v1/forms/{}/submissions/export": {
@@ -1939,13 +1944,13 @@
   "POST /mp/api/v1/lists/*/filters": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp bd566859)"
    ]
   },
   "POST /mp/api/v1/lists/lite": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 119268e7)"
    ]
   },
   "POST /mp/api/v1/lists/{}/filters": {
@@ -1964,13 +1969,13 @@
   "POST /mp/api/v1/spaces/*/sprint-groups": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 6f7a3bea)"
    ]
   },
   "POST /mp/api/v1/spaces/lite": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 119268e7)"
    ]
   },
   "POST /mp/api/v1/spaces/{}/statuses": {
@@ -1982,55 +1987,55 @@
   "POST /mp/api/v1/sprint-groups/*/sprints": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 6f7a3bea)"
    ]
   },
   "POST /mp/api/v1/sprints/*/complete": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 6f7a3bea)"
    ]
   },
   "POST /mp/api/v1/sprints/*/start": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 6f7a3bea)"
    ]
   },
   "POST /mp/api/v1/sprints/*/tasks/add": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 6f7a3bea)"
    ]
   },
   "POST /mp/api/v1/sprints/*/tasks/remove": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 6f7a3bea)"
    ]
   },
   "POST /mp/api/v1/tags/space/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp bcfbfa79)"
    ]
   },
   "POST /mp/api/v1/tasks/*/comments/*/reactions": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp bd566859)"
    ]
   },
   "POST /mp/api/v1/tasks/*/sharing": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp aa9b14cf)"
    ]
   },
   "POST /mp/api/v1/tasks/*/time-entries": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp bd566859)"
    ]
   },
   "POST /mp/api/v1/tasks/bulk/change-type": {
@@ -2039,7 +2044,7 @@
     "dutify-cloud-ai-skill/references/task-types.md:79",
     "dutify-cloud-ai-skill/references/task-types.md:104",
     "dutify-cloud-ai-skill/evals/evals.json:eval 3 expectation 3",
-    "(dutify-mcp)"
+    "(dutify-mcp 42cc349c)"
    ]
   },
   "POST /mp/api/v1/tasks/lite": {
@@ -2049,19 +2054,19 @@
     "dutify-cloud-ai-skill/references/tasks.md:49",
     "dutify-cloud-ai-skill/references/tasks.md:82",
     "dutify-cloud-ai-skill/evals/evals.json:eval 0 expectation 3",
-    "(dutify-mcp)"
+    "(dutify-mcp 42cc349c)"
    ]
   },
   "POST /mp/api/v1/tasks/lite/*/comments": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 42cc349c)"
    ]
   },
   "POST /mp/api/v1/tasks/lite/*/relationships": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 42cc349c)"
    ]
   },
   "POST /mp/api/v1/tasks/lite/PROJ-7/comments": {
@@ -2085,20 +2090,20 @@
   "POST /mp/api/v1/users/current": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp aeed6863)"
    ]
   },
   "POST /mp/api/v1/views/lite": {
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/views.md:10",
-    "(dutify-mcp)"
+    "(dutify-mcp e852fa0f)"
    ]
   },
   "POST /mp/api/v1/views/lite/*/clone": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp e852fa0f)"
    ]
   },
   "POST /mp/api/v1/views/lite/{}/clone": {
@@ -2110,49 +2115,49 @@
   "POST /mp/api/v1/workspaces/*/import/*/confirm": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 54f84ea8)"
    ]
   },
   "POST /mp/api/v1/workspaces/*/invitations": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 54f84ea8)"
    ]
   },
   "POST /mp/api/v1/workspaces/*/teams": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 2f212353)"
    ]
   },
   "POST /mp/api/v1/workspaces/*/users/leave": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 54f84ea8)"
    ]
   },
   "POST /mp/api/v1/workspaces/*/users/transfer-ownership": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 54f84ea8)"
    ]
   },
   "POST /mp/api/v1/workspaces/*/webhooks": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 95f00192)"
    ]
   },
   "POST /mp/api/v1/workspaces/*/webhooks/*/deliveries/*/replay": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 95f00192)"
    ]
   },
   "POST /mp/api/v1/workspaces/*/webhooks/*/test": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 95f00192)"
    ]
   },
   "POST /mp/api/v1/workspaces/{}/import/csv": {
@@ -2445,13 +2450,13 @@
    "where": [
     "dutify-cloud-ai-skill/references/hub/settings.md:135",
     "dutify-hub-ai-skill/references/settings.md:135",
-    "(dutify-mcp)"
+    "(dutify-mcp 9fa7cecd)"
    ]
   },
   "PUT /api/usercall/*/custom-prompt": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 63db6685)"
    ]
   },
   "PUT /api/usercall/{}/custom-prompt": {
@@ -2468,7 +2473,7 @@
   "PUT /api/v1/calendar/events/*/custom-prompt": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 63db6685)"
    ]
   },
   "PUT /api/v1/calendar/events/{}/custom-prompt": {
@@ -2481,7 +2486,7 @@
   "PUT /api/v1/calendar/series/*/custom-prompt": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 63db6685)"
    ]
   },
   "PUT /api/v1/calendar/series/{}/custom-prompt": {
@@ -2496,13 +2501,13 @@
   "PUT /api/v1/workspaces/*/settings/custom-prompt": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 06974016)"
    ]
   },
   "PUT /api/v1/workspaces/*/settings/preferred-integration": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 06974016)"
    ]
   },
   "PUT /api/v1/workspaces/{}/settings/custom-prompt": {
@@ -2526,19 +2531,19 @@
   "PUT /api/wiki/v1/workspaces/*/wiki/spaces/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 08b899df)"
    ]
   },
   "PUT /api/wiki/v1/workspaces/*/wiki/spaces/*/pages/lite/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp b17fb169)"
    ]
   },
   "PUT /api/wiki/v1/workspaces/*/wiki/spaces/*/public-settings": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 08b899df)"
    ]
   },
   "PUT /api/wiki/v1/workspaces/{}/wiki/spaces/{}/pages/lite/{}": {
@@ -2562,25 +2567,25 @@
   "PUT /mp/api/teams/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 2f212353)"
    ]
   },
   "PUT /mp/api/v1/*/*/default-task-type": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 42cc349c)"
    ]
   },
   "PUT /mp/api/v1/automations/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 0e72803c)"
    ]
   },
   "PUT /mp/api/v1/custom-fields/lite/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 119268e7)"
    ]
   },
   "PUT /mp/api/v1/custom-fields/lite/{}": {
@@ -2592,7 +2597,7 @@
   "PUT /mp/api/v1/folders/lite/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 119268e7)"
    ]
   },
   "PUT /mp/api/v1/folders/{}/default-task-type": {
@@ -2610,7 +2615,7 @@
   "PUT /mp/api/v1/lists/lite/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 119268e7)"
    ]
   },
   "PUT /mp/api/v1/lists/{}": {
@@ -2629,13 +2634,13 @@
   "PUT /mp/api/v1/notifications/*/read": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp bd566859)"
    ]
   },
   "PUT /mp/api/v1/notifications/workspace/*/read-all": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp bd566859)"
    ]
   },
   "PUT /mp/api/v1/spaces/{}/default-task-type": {
@@ -2653,31 +2658,31 @@
   "PUT /mp/api/v1/sprints/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 6f7a3bea)"
    ]
   },
   "PUT /mp/api/v1/tags/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp bcfbfa79)"
    ]
   },
   "PUT /mp/api/v1/tasks/lite/*/comments/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 42cc349c)"
    ]
   },
   "PUT /mp/api/v1/users/settings/notifications/*/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp aeed6863)"
    ]
   },
   "PUT /mp/api/v1/views/lite/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp e852fa0f)"
    ]
   },
   "PUT /mp/api/v1/views/lite/{}": {
@@ -2689,13 +2694,13 @@
   "PUT /mp/api/v1/workspaces/*/users": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 54f84ea8)"
    ]
   },
   "PUT /mp/api/v1/workspaces/*/webhooks/*": {
    "status": "OK",
    "where": [
-    "(dutify-mcp)"
+    "(dutify-mcp 95f00192)"
    ]
   },
   "PUT /teams/{}": {

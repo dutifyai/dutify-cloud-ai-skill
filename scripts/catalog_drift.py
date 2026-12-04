@@ -28,6 +28,7 @@ no src/, the baseline is missing without --write-baseline, or the --skill and
 --mcp checkouts differ from the ones the baseline was written with.
 """
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -370,9 +371,24 @@ def place(where):
 
 
 def published(where, mcp_names):
-    """Locations as the baseline stores them: private MCP file paths become one "(dutify-mcp)" entry."""
-    kept = [w for w in where if not any(w.startswith(name) for name in mcp_names)]
-    return kept if len(kept) == len(where) else kept + ["(dutify-mcp)"]
+    """Locations as the baseline stores them.
+
+    The baseline is public and the MCP repo is private, so an MCP file path becomes
+    "(dutify-mcp <hash>)": a short hash of the file's path, without the line number.
+    Different files stay apart, so a new MCP file calling a known-broken endpoint
+    is still seen as a new place (T3kvMcBQmt-124).
+    """
+    out = []
+    for w in where:
+        name = next((n for n in mcp_names if w.startswith(n)), None)
+        if name is None:
+            out.append(w)
+            continue
+        path = re.sub(r":\d+$", "", w[len(name):])
+        entry = f"({name.rstrip('/')} {hashlib.sha256(path.encode()).hexdigest()[:8]})"
+        if entry not in out:
+            out.append(entry)
+    return out
 
 
 def diff(old, new, mcp_names=()):

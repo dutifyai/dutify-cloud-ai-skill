@@ -312,7 +312,9 @@ export const tools = [
         baseline = json.loads(self.f.baseline.read_text())
         entry = baseline["mentions"]["PUT /mp/api/v1/tasks/*/votes"]
         self.assertEqual(entry["status"], "OK")
-        self.assertEqual(entry["where"], ["(dutify-mcp)"])  # no private file paths in the published baseline
+        # No private file paths in the published baseline: a short hash of the file stands in for it.
+        self.assertRegex(entry["where"][0], r"^\(dutify-mcp [0-9a-f]{8}\)$")
+        self.assertNotIn("src/", json.dumps(baseline))
 
     def test_endpoint_only_the_mcp_calls_going_away_is_drift(self):
         self.f.serve(catalog(tasks_ops=[("POST", "/mp/api/v1/tasks/lite"), ("DELETE", "/mp/api/v1/tasks/{identifier}/votes")]))
@@ -334,6 +336,22 @@ export const tools = [
         self.assertEqual(code, 1, out)
         self.assertIn("DRIFT new mention PUT /mp/api/v1/tasks/{}/votes is WRONG_METHOD(DELETE) "
                       "(skill/references/votes.md:1)", out)
+
+    def test_new_mcp_file_calling_a_known_broken_endpoint_is_drift(self):
+        # T3kvMcBQmt-124: a second MCP file calling an already-broken endpoint is a new place that breaks.
+        self.f.serve(catalog(tasks_ops=[("POST", "/mp/api/v1/tasks/lite"), ("DELETE", "/mp/api/v1/tasks/{identifier}/votes")]))
+        self.assertEqual(self.f.run("--mcp", str(self.mcp), "--write-baseline")[0], 0)
+        # The same call moved to another line of the same file is not drift.
+        pm = self.mcp / "src" / "tools" / "pm.ts"
+        pm.write_text("\n\n" + pm.read_text())
+        code, out = self.f.run("--mcp", str(self.mcp))
+        self.assertEqual(code, 0, out)
+        (self.mcp / "src" / "tools" / "wiki.ts").write_text(self.TOOLS)
+        code, out = self.f.run("--mcp", str(self.mcp))
+        self.assertEqual(code, 1, out)
+        self.assertRegex(out, r"endpoint PUT /mp/api/v1/tasks/\*/votes is still WRONG_METHOD\(DELETE\) "
+                              r"and is now also mentioned in \(dutify-mcp [0-9a-f]{8}\)")
+        self.assertNotIn("wiki.ts", out.split("is now also mentioned in")[1].splitlines()[0])
 
     def test_run_without_the_baselines_mcp_is_an_error_not_drift(self):
         code, out = self.f.run()
@@ -435,6 +453,14 @@ class ScanScopeTests(unittest.TestCase):
         code, out = f.run()
         self.assertEqual(code, 1, out)
         self.assertIn("endpoint GET /mp/api/v1/nowhere is still MISSING and is now also mentioned in skill/references/views.md", out)
+
+    def test_new_file_mentioning_a_working_endpoint_is_not_drift(self):
+        # T3kvMcBQmt-125: only endpoints already known to be broken are checked for new places.
+        f = Fixture(self, DOC, catalog())
+        self.assertEqual(f.run("--write-baseline")[0], 0)
+        (f.skill / "references" / "views.md").write_text("POST https://dutify.ai/mp/api/v1/tasks/lite\n")
+        code, out = f.run()
+        self.assertEqual(code, 0, out)
 
     def test_place_drops_line_and_expectation_numbers(self):
         self.assertEqual(drift.place("s/references/a.md:12"), "s/references/a.md")
