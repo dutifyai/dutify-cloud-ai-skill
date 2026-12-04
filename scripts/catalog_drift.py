@@ -113,6 +113,11 @@ def scan(skills):
             except (ValueError, KeyError, TypeError, AttributeError) as error:
                 raise SkillFileError(f"{evals} is not a valid evals file: {error!r}") from error
             for case_id, expectations in cases:
+                # Anything else would be skipped or scanned letter by letter, hiding a wrong path.
+                if not isinstance(expectations, list) or not all(isinstance(e, str) for e in expectations):
+                    raise SkillFileError(f"{evals} is not a valid evals file: "
+                                         f"eval {case_id} expectations must be a list of strings")
+            for case_id, expectations in cases:
                 for number, expectation in enumerate(expectations, 1):
                     where = f"{root.name}/evals/evals.json:eval {case_id} expectation {number}"
                     scan_line(expectation, where, mentions, tag_names)
@@ -356,12 +361,33 @@ def snapshot(skills, mcps=(), unresolved=None):
     }
 
 
-def diff(old, new):
+def place(where):
+    """A mention's file, or file and eval id, without the line or expectation number that moves with edits."""
+    match = re.fullmatch(r"(.+?):(?:\d+|(eval \S+) expectation \d+)", where)
+    if not match:
+        return where
+    return f"{match.group(1)}:{match.group(2)}" if match.group(2) else match.group(1)
+
+
+def published(where, mcp_names):
+    """Locations as the baseline stores them: private MCP file paths become one "(dutify-mcp)" entry."""
+    kept = [w for w in where if not any(w.startswith(name) for name in mcp_names)]
+    return kept if len(kept) == len(where) else kept + ["(dutify-mcp)"]
+
+
+def diff(old, new, mcp_names=()):
     changes = []
     for key in sorted(set(old["mentions"]) | set(new["mentions"])):
         before = old["mentions"].get(key, {}).get("status")
         after = new["mentions"].get(key, {}).get("status")
-        if before != after and after is not None and before is not None:
+        if before == after and after not in ("OK", None):
+            # Already known to be wrong, but a new file or eval repeats it: that is new drift.
+            known = {place(w) for w in old["mentions"][key]["where"]}
+            # Compare like with like: the baseline never holds MCP file paths.
+            added = sorted({place(w) for w in published(new["mentions"][key]["where"], mcp_names)} - known)
+            if added:
+                changes.append(f"endpoint {key} is still {after} and is now also mentioned in {', '.join(added[:3])}")
+        elif before != after and after is not None and before is not None:
             # A documented endpoint that now resolves is good news, not drift.
             note = " (info)" if after == "OK" else ""
             changes.append(f"endpoint {key}: {before} -> {after}{note} ({', '.join(new['mentions'][key]['where'][:3])})")
@@ -412,12 +438,11 @@ def main():
     except Exception as error:  # network or catalog shape; never reported as drift
         print(f"catalog fetch failed: {error}")
         return 2
+    mcp_names = {f"{path.resolve().name}/" for path in args.mcp}
     if args.write_baseline:
         # The baseline is published with the skill; keep private MCP file locations out of it.
-        mcp_names = {f"{path.resolve().name}/" for path in args.mcp}
         for entry in current["mentions"].values():
-            kept = [w for w in entry["where"] if not any(w.startswith(name) for name in mcp_names)]
-            entry["where"] = kept if len(kept) == len(entry["where"]) else kept + ["(dutify-mcp)"]
+            entry["where"] = published(entry["where"], mcp_names)
         args.baseline.parent.mkdir(parents=True, exist_ok=True)
         args.baseline.write_text(json.dumps(current, indent=1, sort_keys=True) + "\n")
         print(f"baseline written: {len(current['mentions'])} endpoints, {len(current['tags'])} tags")
@@ -428,7 +453,7 @@ def main():
         print(f"sources {current['sources']} differ from the baseline's {baseline['sources']}; "
               "pass the same --skill/--mcp checkouts or refresh the baseline")
         return 2
-    changes = diff(baseline, current)
+    changes = diff(baseline, current, mcp_names)
     blocking = [c for c in changes if "(info)" not in c]
     summary = {
         "endpoints": len(current["mentions"]),

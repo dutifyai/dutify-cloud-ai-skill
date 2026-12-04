@@ -320,6 +320,21 @@ export const tools = [
         self.assertEqual(code, 1, out)
         self.assertIn("DRIFT endpoint PUT /mp/api/v1/tasks/*/votes: OK -> WRONG_METHOD(DELETE)", out)
 
+    def test_accepted_wrong_mcp_endpoint_is_not_drift_until_repeated(self):
+        # Code Reviewer on #27: once the baseline accepts an endpoint the MCP calls as not OK,
+        # the next run with the same MCP must be clean, not drift forever.
+        self.f.serve(catalog(tasks_ops=[("POST", "/mp/api/v1/tasks/lite"), ("DELETE", "/mp/api/v1/tasks/{identifier}/votes")]))
+        self.assertEqual(self.f.run("--mcp", str(self.mcp), "--write-baseline")[0], 0)
+        code, out = self.f.run("--mcp", str(self.mcp))
+        self.assertEqual(code, 0, out)
+        # A skill file that repeats that endpoint is still new drift. (The skill's {id} and the
+        # MCP's runtime segment are different keys, so it shows as a new mention.)
+        (self.f.skill / "references" / "votes.md").write_text("PUT /mp/api/v1/tasks/{id}/votes\n")
+        code, out = self.f.run("--mcp", str(self.mcp))
+        self.assertEqual(code, 1, out)
+        self.assertIn("DRIFT new mention PUT /mp/api/v1/tasks/{}/votes is WRONG_METHOD(DELETE) "
+                      "(skill/references/votes.md:1)", out)
+
     def test_run_without_the_baselines_mcp_is_an_error_not_drift(self):
         code, out = self.f.run()
         self.assertEqual(code, 2, out)
@@ -374,6 +389,57 @@ class ScanScopeTests(unittest.TestCase):
         self.assertEqual(code, 1, out)
         self.assertIn("new mention PUT /mp/api/v1/tasks/lite/{} is WRONG_METHOD(PATCH) "
                       "(skill/evals/evals.json:eval 7 expectation 1)", out)
+
+    def test_eval_expectations_must_be_a_list_of_strings(self):
+        # T3kvMcBQmt-114
+        f = Fixture(self, DOC, catalog())
+        self.assertEqual(f.run("--write-baseline")[0], 0)
+        (f.skill / "evals").mkdir()
+        for bad in ("Calls PUT /mp/api/v1/tasks/lite/{ref}", ["ok", 3], {"a": "b"}):
+            (f.skill / "evals" / "evals.json").write_text(json.dumps({"evals": [{"id": 5, "expectations": bad}]}))
+            code, out = f.run()
+            self.assertEqual(code, 2, out)
+            self.assertIn("evals.json is not a valid evals file: eval 5 expectations must be a list of strings", out)
+
+    def test_eval_case_without_expectations_is_accepted(self):
+        # T3kvMcBQmt-115
+        f = Fixture(self, "", catalog())
+        (f.skill / "evals").mkdir()
+        (f.skill / "evals" / "evals.json").write_text(json.dumps({"evals": [
+            {"id": 1, "prompt": "Calls DELETE /mp/api/v1/nope"}]}))
+        self.assertEqual(drift.scan([f.skill]), ([], set()))
+
+    def test_new_file_repeating_a_known_wrong_endpoint_is_drift(self):
+        # T3kvMcBQmt-113
+        f = Fixture(self, DOC + "PUT /mp/api/v1/tasks/lite/{ref}\n", catalog())
+        self.assertEqual(f.run("--write-baseline")[0], 0)
+        # Moving the known mention to another line of the same file is not drift.
+        (f.skill / "references" / "tasks.md").write_text("\n\n" + DOC + "PUT /mp/api/v1/tasks/lite/{ref}\n")
+        code, out = f.run()
+        self.assertEqual(code, 0, out)
+        # The same wrong endpoint in a new file, or in a new eval, is.
+        (f.skill / "references" / "views.md").write_text("PUT /mp/api/v1/tasks/lite/{ref}\n")
+        (f.skill / "evals").mkdir()
+        (f.skill / "evals" / "evals.json").write_text(json.dumps({"evals": [{
+            "id": 9, "expectations": ["Calls PUT /mp/api/v1/tasks/lite/{ref}"]}]}))
+        code, out = f.run()
+        self.assertEqual(code, 1, out)
+        self.assertIn("endpoint PUT /mp/api/v1/tasks/lite/{} is still WRONG_METHOD(PATCH) and is now also mentioned in "
+                      "skill/evals/evals.json:eval 9, skill/references/views.md", out)
+
+    def test_new_file_repeating_a_missing_endpoint_is_drift(self):
+        f = Fixture(self, DOC + "GET /mp/api/v1/nowhere\n", catalog())
+        self.assertEqual(f.run("--write-baseline")[0], 0)
+        self.assertEqual(f.run()[0], 0)
+        (f.skill / "references" / "views.md").write_text("GET /mp/api/v1/nowhere\n")
+        code, out = f.run()
+        self.assertEqual(code, 1, out)
+        self.assertIn("endpoint GET /mp/api/v1/nowhere is still MISSING and is now also mentioned in skill/references/views.md", out)
+
+    def test_place_drops_line_and_expectation_numbers(self):
+        self.assertEqual(drift.place("s/references/a.md:12"), "s/references/a.md")
+        self.assertEqual(drift.place("s/evals/evals.json:eval 18 expectation 2"), "s/evals/evals.json:eval 18")
+        self.assertEqual(drift.place("(dutify-mcp)"), "(dutify-mcp)")
 
     def test_every_skill_passed_is_scanned(self):
         f = Fixture(self, "POST https://dutify.ai/mp/api/v1/tasks/lite\n", catalog())
