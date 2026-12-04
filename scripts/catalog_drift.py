@@ -113,6 +113,11 @@ def scan(skills):
             except (ValueError, KeyError, TypeError, AttributeError) as error:
                 raise SkillFileError(f"{evals} is not a valid evals file: {error!r}") from error
             for case_id, expectations in cases:
+                # Anything else would be skipped or scanned letter by letter, hiding a wrong path.
+                if not isinstance(expectations, list) or not all(isinstance(e, str) for e in expectations):
+                    raise SkillFileError(f"{evals} is not a valid evals file: "
+                                         f"eval {case_id} expectations must be a list of strings")
+            for case_id, expectations in cases:
                 for number, expectation in enumerate(expectations, 1):
                     where = f"{root.name}/evals/evals.json:eval {case_id} expectation {number}"
                     scan_line(expectation, where, mentions, tag_names)
@@ -356,12 +361,26 @@ def snapshot(skills, mcps=(), unresolved=None):
     }
 
 
+def place(where):
+    """A mention's file, or file and eval id, without the line or expectation number that moves with edits."""
+    match = re.fullmatch(r"(.+?):(?:\d+|(eval \S+) expectation \d+)", where)
+    if not match:
+        return where
+    return f"{match.group(1)}:{match.group(2)}" if match.group(2) else match.group(1)
+
+
 def diff(old, new):
     changes = []
     for key in sorted(set(old["mentions"]) | set(new["mentions"])):
         before = old["mentions"].get(key, {}).get("status")
         after = new["mentions"].get(key, {}).get("status")
-        if before != after and after is not None and before is not None:
+        if before == after and after not in ("OK", None):
+            # Already known to be wrong, but a new file or eval repeats it: that is new drift.
+            known = {place(w) for w in old["mentions"][key]["where"]}
+            added = sorted({place(w) for w in new["mentions"][key]["where"]} - known)
+            if added:
+                changes.append(f"endpoint {key} is still {after} and is now also mentioned in {', '.join(added[:3])}")
+        elif before != after and after is not None and before is not None:
             # A documented endpoint that now resolves is good news, not drift.
             note = " (info)" if after == "OK" else ""
             changes.append(f"endpoint {key}: {before} -> {after}{note} ({', '.join(new['mentions'][key]['where'][:3])})")
