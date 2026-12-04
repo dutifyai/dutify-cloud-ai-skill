@@ -5,7 +5,8 @@ live public API catalogs, and report what changed since the last baseline.
     python3 scripts/catalog_drift.py --skill . --skill ../dutify-hub-ai-skill \
         --mcp ../dutify-mcp --baseline drift/baseline.json [--write-baseline] [--report out.json]
 
-For every `METHOD /path` mention and every catalog tag the skills name, it
+For every `METHOD /path` mention and every catalog tag the skills name (in
+SKILL.md, README.md, references/ and the evals/evals.json expectations), it
 records whether the live catalog still has it: OK, WRONG_METHOD (the path
 exists under other methods) or MISSING. For each tag the skills use it also
 records the operations and schema field names. Against the baseline it reports
@@ -91,21 +92,32 @@ def scan(skills):
         # A missing or misspelled checkout would otherwise drop out of monitoring silently.
         if not (root / "SKILL.md").is_file():
             raise FileNotFoundError(f"--skill {root} has no SKILL.md")
-        # Only what an agent reads: tooling docs (drift/, tests/) must not count.
+        # Only what an agent reads, plus eval expectations: tooling docs (drift/, tests/) must not count.
         for doc in [root / "SKILL.md", root / "README.md", *sorted((root / "references").rglob("*.md"))]:
             if not doc.is_file():
                 continue
             for number, line in enumerate(doc.read_text(encoding="utf-8").splitlines(), 1):
-                where = f"{root.name}/{doc.relative_to(root)}:{number}"
-                for match in MENTION.finditer(line):
-                    mentions.append((where, match.group(1), match.group(2)))
-                    chained = CHAINED.search(line[:match.start()])
-                    for method in re.findall(r"GET|POST|PUT|PATCH|DELETE", chained.group(1) if chained else ""):
-                        mentions.append((where, method, match.group(2)))
-                for pattern in TAG_MENTIONS:
-                    for match in pattern.finditer(line):
-                        tag_names.add(urllib.parse.unquote(match.group(1)).strip())
+                scan_line(line, f"{root.name}/{doc.relative_to(root)}:{number}", mentions, tag_names)
+        # Eval expectations state which endpoint a correct answer calls; a wrong path there
+        # would grade answers against an endpoint that does not exist.
+        evals = root / "evals" / "evals.json"
+        if evals.is_file():
+            for case in json.loads(evals.read_text(encoding="utf-8"))["evals"]:
+                for number, expectation in enumerate(case.get("expectations", []), 1):
+                    where = f"{root.name}/evals/evals.json:eval {case['id']} expectation {number}"
+                    scan_line(expectation, where, mentions, tag_names)
     return mentions, tag_names
+
+
+def scan_line(line, where, mentions, tag_names):
+    for match in MENTION.finditer(line):
+        mentions.append((where, match.group(1), match.group(2)))
+        chained = CHAINED.search(line[:match.start()])
+        for method in re.findall(r"GET|POST|PUT|PATCH|DELETE", chained.group(1) if chained else ""):
+            mentions.append((where, method, match.group(2)))
+    for pattern in TAG_MENTIONS:
+        for match in pattern.finditer(line):
+            tag_names.add(urllib.parse.unquote(match.group(1)).strip())
 
 
 # dutify-mcp: where each HttpClient backend is mounted; Hub paths sit under /api.
