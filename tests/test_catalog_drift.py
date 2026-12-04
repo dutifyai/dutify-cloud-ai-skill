@@ -320,6 +320,21 @@ export const tools = [
         self.assertEqual(code, 1, out)
         self.assertIn("DRIFT endpoint PUT /mp/api/v1/tasks/*/votes: OK -> WRONG_METHOD(DELETE)", out)
 
+    def test_accepted_wrong_mcp_endpoint_is_not_drift_until_repeated(self):
+        # Code Reviewer on #27: once the baseline accepts an endpoint the MCP calls as not OK,
+        # the next run with the same MCP must be clean, not drift forever.
+        self.f.serve(catalog(tasks_ops=[("POST", "/mp/api/v1/tasks/lite"), ("DELETE", "/mp/api/v1/tasks/{identifier}/votes")]))
+        self.assertEqual(self.f.run("--mcp", str(self.mcp), "--write-baseline")[0], 0)
+        code, out = self.f.run("--mcp", str(self.mcp))
+        self.assertEqual(code, 0, out)
+        # A skill file that repeats that endpoint is still new drift. (The skill's {id} and the
+        # MCP's runtime segment are different keys, so it shows as a new mention.)
+        (self.f.skill / "references" / "votes.md").write_text("PUT /mp/api/v1/tasks/{id}/votes\n")
+        code, out = self.f.run("--mcp", str(self.mcp))
+        self.assertEqual(code, 1, out)
+        self.assertIn("DRIFT new mention PUT /mp/api/v1/tasks/{}/votes is WRONG_METHOD(DELETE) "
+                      "(skill/references/votes.md:1)", out)
+
     def test_run_without_the_baselines_mcp_is_an_error_not_drift(self):
         code, out = self.f.run()
         self.assertEqual(code, 2, out)
@@ -411,6 +426,15 @@ class ScanScopeTests(unittest.TestCase):
         self.assertEqual(code, 1, out)
         self.assertIn("endpoint PUT /mp/api/v1/tasks/lite/{} is still WRONG_METHOD(PATCH) and is now also mentioned in "
                       "skill/evals/evals.json:eval 9, skill/references/views.md", out)
+
+    def test_new_file_repeating_a_missing_endpoint_is_drift(self):
+        f = Fixture(self, DOC + "GET /mp/api/v1/nowhere\n", catalog())
+        self.assertEqual(f.run("--write-baseline")[0], 0)
+        self.assertEqual(f.run()[0], 0)
+        (f.skill / "references" / "views.md").write_text("GET /mp/api/v1/nowhere\n")
+        code, out = f.run()
+        self.assertEqual(code, 1, out)
+        self.assertIn("endpoint GET /mp/api/v1/nowhere is still MISSING and is now also mentioned in skill/references/views.md", out)
 
     def test_place_drops_line_and_expectation_numbers(self):
         self.assertEqual(drift.place("s/references/a.md:12"), "s/references/a.md")

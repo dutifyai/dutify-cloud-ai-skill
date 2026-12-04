@@ -369,7 +369,13 @@ def place(where):
     return f"{match.group(1)}:{match.group(2)}" if match.group(2) else match.group(1)
 
 
-def diff(old, new):
+def published(where, mcp_names):
+    """Locations as the baseline stores them: private MCP file paths become one "(dutify-mcp)" entry."""
+    kept = [w for w in where if not any(w.startswith(name) for name in mcp_names)]
+    return kept if len(kept) == len(where) else kept + ["(dutify-mcp)"]
+
+
+def diff(old, new, mcp_names=()):
     changes = []
     for key in sorted(set(old["mentions"]) | set(new["mentions"])):
         before = old["mentions"].get(key, {}).get("status")
@@ -377,7 +383,8 @@ def diff(old, new):
         if before == after and after not in ("OK", None):
             # Already known to be wrong, but a new file or eval repeats it: that is new drift.
             known = {place(w) for w in old["mentions"][key]["where"]}
-            added = sorted({place(w) for w in new["mentions"][key]["where"]} - known)
+            # Compare like with like: the baseline never holds MCP file paths.
+            added = sorted({place(w) for w in published(new["mentions"][key]["where"], mcp_names)} - known)
             if added:
                 changes.append(f"endpoint {key} is still {after} and is now also mentioned in {', '.join(added[:3])}")
         elif before != after and after is not None and before is not None:
@@ -431,12 +438,11 @@ def main():
     except Exception as error:  # network or catalog shape; never reported as drift
         print(f"catalog fetch failed: {error}")
         return 2
+    mcp_names = {f"{path.resolve().name}/" for path in args.mcp}
     if args.write_baseline:
         # The baseline is published with the skill; keep private MCP file locations out of it.
-        mcp_names = {f"{path.resolve().name}/" for path in args.mcp}
         for entry in current["mentions"].values():
-            kept = [w for w in entry["where"] if not any(w.startswith(name) for name in mcp_names)]
-            entry["where"] = kept if len(kept) == len(entry["where"]) else kept + ["(dutify-mcp)"]
+            entry["where"] = published(entry["where"], mcp_names)
         args.baseline.parent.mkdir(parents=True, exist_ok=True)
         args.baseline.write_text(json.dumps(current, indent=1, sort_keys=True) + "\n")
         print(f"baseline written: {len(current['mentions'])} endpoints, {len(current['tags'])} tags")
@@ -447,7 +453,7 @@ def main():
         print(f"sources {current['sources']} differ from the baseline's {baseline['sources']}; "
               "pass the same --skill/--mcp checkouts or refresh the baseline")
         return 2
-    changes = diff(baseline, current)
+    changes = diff(baseline, current, mcp_names)
     blocking = [c for c in changes if "(info)" not in c]
     summary = {
         "endpoints": len(current["mentions"]),
