@@ -39,7 +39,9 @@ if [ -n "${SIBLING_SKILL:-}" ]; then
     exit 1
   fi
 else
-  SIBLING_SKILL="$(mktemp -d)/$sibling"
+  clone_dir="$(mktemp -d)"
+  trap 'rm -rf "$clone_dir"' EXIT
+  SIBLING_SKILL="$clone_dir/$sibling"
   for try in 1 2 3; do
     if git clone --quiet --depth 1 --branch "$branch" "https://github.com/dutifyai/$sibling.git" "$SIBLING_SKILL"; then
       break
@@ -65,9 +67,12 @@ done
 
 if [ -f scripts/sync_hub_references.py ]; then
   echo "== Hub references"
+  # Drift is exit 1 with a "Hub reference drift:" line. A crash is also exit 1,
+  # so the line, not the exit code alone, tells them apart.
   status=0
-  python3 -B scripts/sync_hub_references.py --hub-skill "$SIBLING_SKILL" || status=$?
-  if [ "$status" = 1 ]; then
+  output="$(python3 -B scripts/sync_hub_references.py --hub-skill "$SIBLING_SKILL" 2>&1)" || status=$?
+  echo "$output"
+  if [ "$status" = 1 ] && [[ "$output" == "Hub reference drift:"* ]]; then
     warn "Hub references differ from $sibling $branch; see scripts/sync_hub_references.py"
   elif [ "$status" != 0 ]; then
     echo "FAIL Hub reference check could not run (exit $status)"
