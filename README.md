@@ -91,3 +91,7 @@ Internal Dutify documentation. Use of the API requires a valid Dutify API key.
 ## Maintaining the Hub compatibility distribution
 
 Canonical Hub references live in `references/hub`. Check copies with `python scripts/sync_hub_references.py --hub-skill <hub-repo>`; use `--write` to export manifest files. The Hub distribution ships complete references and never requires the all-product skill at runtime. Update both distributions and their version files together when shared behavior changes.
+
+## Checks
+
+Run `bash scripts/ci.sh` before opening a PR. It runs `scripts/check_skill.py` and the unit tests, which must pass, and warns if a file shared with the other skill repo (`scripts/ci.sh`, `scripts/check_skill.py`, `tests/test_check_skill.py`) differs from that repo's default branch. It clones the other repo read-only; set `SIBLING_SKILL=<path>` to use a local checkout. The same file is in both skill repos.
