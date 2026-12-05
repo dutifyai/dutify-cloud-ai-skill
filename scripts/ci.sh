@@ -6,14 +6,18 @@
 #   bash scripts/ci.sh                                         # clones the other skill from GitHub
 #   SIBLING_SKILL=../dutify-hub-ai-skill bash scripts/ci.sh    # or uses a local checkout
 #
-# Fails on: a skill check problem or a unit test failure.
-# Warns only (a change lands in one repo before the other):
+# Fails on: a skill check problem, a unit test failure, a SIBLING_SKILL that is
+# not a skill directory, or a Hub reference check that cannot run.
+# Warns only (a change lands in one repo before the other, or GitHub is down):
 #   - shared files that differ from the other repo's default branch;
-#   - in the cloud repo, Hub references that differ from the Hub skill.
+#   - in the cloud repo, Hub references that differ from the Hub skill;
+#   - the other repo could not be cloned after 3 tries (comparisons skipped).
+# Tests: tests/test_ci.py runs this script on a throwaway skill tree.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 warn() { echo "::warning::$1"; }
+SHARED_FILES="scripts/ci.sh scripts/check_skill.py tests/test_check_skill.py tests/test_ci.py"
 
 python3 --version
 
@@ -28,13 +32,30 @@ if [ -f scripts/sync_hub_references.py ]; then
 else
   sibling=dutify-cloud-ai-skill branch=main
 fi
-if [ -z "${SIBLING_SKILL:-}" ]; then
+
+if [ -n "${SIBLING_SKILL:-}" ]; then
+  if [ ! -f "$SIBLING_SKILL/SKILL.md" ]; then
+    echo "FAIL SIBLING_SKILL=$SIBLING_SKILL is not a skill directory (no SKILL.md)"
+    exit 1
+  fi
+else
   SIBLING_SKILL="$(mktemp -d)/$sibling"
-  git clone --quiet --depth 1 --branch "$branch" "https://github.com/dutifyai/$sibling.git" "$SIBLING_SKILL"
+  for try in 1 2 3; do
+    if git clone --quiet --depth 1 --branch "$branch" "https://github.com/dutifyai/$sibling.git" "$SIBLING_SKILL"; then
+      break
+    fi
+    rm -rf "$SIBLING_SKILL"
+    [ "$try" = 3 ] || sleep "$((try * ${CI_CLONE_BACKOFF:-5}))"
+  done
+  if [ ! -f "$SIBLING_SKILL/SKILL.md" ]; then
+    warn "could not clone $sibling after 3 tries; shared-file and Hub reference comparisons skipped"
+    echo "skill CI: OK (comparisons skipped)"
+    exit 0
+  fi
 fi
 
 echo "== shared files vs $sibling"
-for file in scripts/ci.sh scripts/check_skill.py tests/test_check_skill.py; do
+for file in $SHARED_FILES; do
   if cmp -s "$file" "$SIBLING_SKILL/$file"; then
     echo "same: $file"
   else
@@ -44,8 +65,14 @@ done
 
 if [ -f scripts/sync_hub_references.py ]; then
   echo "== Hub references"
-  python3 -B scripts/sync_hub_references.py --hub-skill "$SIBLING_SKILL" ||
+  status=0
+  python3 -B scripts/sync_hub_references.py --hub-skill "$SIBLING_SKILL" || status=$?
+  if [ "$status" = 1 ]; then
     warn "Hub references differ from $sibling $branch; see scripts/sync_hub_references.py"
+  elif [ "$status" != 0 ]; then
+    echo "FAIL Hub reference check could not run (exit $status)"
+    exit 1
+  fi
 fi
 
 echo "skill CI: OK"
