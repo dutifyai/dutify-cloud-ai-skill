@@ -219,12 +219,27 @@ H   = {"X-API-Key": KEY}
 ws_list = requests.get("https://dutify.ai/api/v1/workspaces", headers=H).json()
 WS = ws_list["workspaces"][0]["id"]
 
-# 2. Find the call
-calls = requests.get(
-    "https://dutify.ai/api/usercall/search",
-    headers=H, params={"query": "acme renewal"},
-).json()
-call = calls[0]   # most-recent match
+# 2. Find the call. With a query the order is unspecified and pages can repeat or
+#    skip rows, so read every page, de-duplicate, and never treat calls[0] as newest.
+def search_all(query, size=50):
+    total = requests.get("https://dutify.ai/api/usercall/search/count",
+                         headers=H, params={"query": query}).json()
+    found, page = {}, 0
+    while len(found) < total and page * size < total + size:
+        rows = requests.get("https://dutify.ai/api/usercall/search", headers=H,
+                            params={"query": query, "page": page, "size": size}).json()
+        if not rows:
+            break
+        found.update({row["id"]: row for row in rows})
+        page += 1
+    return list(found.values())
+
+calls = search_all("acme renewal")
+calls.sort(key=lambda c: c["call"]["startTime"], reverse=True)  # filter by date here too
+if len(calls) != 1:
+    # Recurring meetings share a name: list name + call.startTime and ask which one.
+    raise SystemExit([(c["id"], c["name"], c["call"]["startTime"]) for c in calls])
+call = calls[0]
 
 # 3. Resolve cloudId — this DTO doesn't expose vendor-specific fields anymore,
 #    so the user has to provide it or you have to look it up out of band.

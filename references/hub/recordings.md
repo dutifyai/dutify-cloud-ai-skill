@@ -86,13 +86,14 @@ Returns the updated `RecordingDTO` synchronously, but the actual processing is a
 
 ## Patterns
 
-### Get audio for the most recent Acme call
+### Get audio for an Acme call
 
 ```python
-calls = requests.get("https://dutify.ai/api/usercall/search?query=Acme",
-                     headers={"X-API-Key": key}).json()
-call = calls[0]
-recording_id = call["recordings"][0]["id"]   # integer
+# search_all: see calls.md. Search order is unspecified, so calls[0] is not the newest;
+# with several matches, list name + call.startTime and ask the user which one.
+calls = search_all("Acme")
+call = max(calls, key=lambda c: c["call"]["startTime"])  # only once the user means "the latest"
+recording_id = call["call"]["recordings"][0]["id"]   # integer
 
 audio_url = requests.get(
     f"https://dutify.ai/api/recording/{recording_id}/audio-url",

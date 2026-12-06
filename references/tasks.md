@@ -39,7 +39,7 @@ X-API-Key: dk_live_…
 
 Repeatable filters (pass the same key multiple times for OR semantics): `status`, `priority`, `tag`, `taskType`, `assignee`. Other filters: `parent` (key/identifier), `q` (free text over title+description), `space` (name), `listIdentifier` (identifier; alias `list`), `includeClosed` (default `false`), `includeArchived` (alias for `includeClosed`), `includeSubtasks` (default `true`), `limit` (default 50, max 200), `cursor`.
 
-Status, priority, tag and taskType values are **exact, case-sensitive names**: take them from `GET /v1/workspaces/{wsRef}/lite/context`. An unknown value (a mis-cased status, a list name, a guessed identifier) is a **400 `VALIDATION_ERROR`** whose `details.validOptions` lists the accepted names; `details.field` names the parameter. `listIdentifier` is the list's identifier from the same context, never its name. Identifiers are opaque strings with no fixed prefix: pass them exactly as returned, and never add one.
+Status, priority, tag and taskType values are **exact, case-sensitive names**: take them from `GET /v1/workspaces/{wsRef}/lite/context`. An unknown value (a mis-cased status, a list name, a guessed identifier) is a **400 `VALIDATION_ERROR`** whose `details.validOptions` lists the accepted names (empty for `list` and `parent`; get list identifiers from `lite/context`); `details.field` names the parameter. `listIdentifier` is the list's identifier from the same context, never its name. Identifiers are opaque strings with no fixed prefix: pass them exactly as returned, and never add one.
 
 Response is a `LitePageResponse<LiteTaskResponse>` — `{items: [...], nextCursor: "..."}`. Each item has the short key (`PROJ-42`) and stable `identifier` (an opaque string with no fixed prefix) — use the short key for further lite calls, the stable identifier when an endpoint requires it (e.g. bulk change-type).
 
@@ -95,7 +95,7 @@ If you need cross-session idempotency (across the 5-min window), derive the key 
 
 ## Update a task by short key
 
-PATCH is partial — only send fields you want to change. **When `{ref}` is a short key (e.g. `PROJ-7`), the `?workspace=` query parameter is REQUIRED** (the resolver needs it to disambiguate the workspace-scoped key). When `{ref}` is the stable `tsk_…` identifier, the query param can be omitted.
+PATCH is partial — only send fields you want to change. **When `{ref}` is a short key (e.g. `PROJ-7`), the `?workspace=` query parameter is REQUIRED** (the resolver needs it to disambiguate the workspace-scoped key). When `{ref}` is the stable identifier (opaque, no fixed prefix), the query param can be omitted.
 
 ```http
 PATCH https://dutify.ai/mp/api/v1/tasks/lite/PROJ-7?workspace={wsId}
@@ -105,7 +105,7 @@ Content-Type: application/json
 { "status": "In Progress", "priority": "Critical" }
 ```
 
-The same `?workspace=` rule applies to GET / PUT / DELETE on `/v1/tasks/lite/{ref}` AND to all sub-resources rooted at it — `/v1/tasks/lite/{ref}/comments`, `/v1/tasks/lite/{ref}/relationships`, `/v1/tasks/lite/{ref}/subtasks` — whenever `{ref}` is a short key. With the stable `tsk_…` identifier the query is optional everywhere.
+The same `?workspace=` rule applies to GET / PUT / DELETE on `/v1/tasks/lite/{ref}` AND to all sub-resources rooted at it — `/v1/tasks/lite/{ref}/comments`, `/v1/tasks/lite/{ref}/relationships`, `/v1/tasks/lite/{ref}/subtasks` — whenever `{ref}` is a short key. With the stable identifier (opaque, no fixed prefix) the query is optional everywhere.
 
 ## Comment on a task
 
