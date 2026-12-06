@@ -89,10 +89,13 @@ Returns the updated `RecordingDTO` synchronously, but the actual processing is a
 ### Get audio for an Acme call
 
 ```python
-# search_all: see calls.md. Search order is unspecified, so calls[0] is not the newest;
-# with several matches, list name + call.startTime and ask the user which one.
-calls = search_all("Acme")
-call = max(calls, key=lambda c: c["call"]["startTime"])  # only once the user means "the latest"
+# search_all: see calls.md. Search order is unspecified, so calls[0] is not the newest.
+# If the search is incomplete or several calls match, show call.name + call.startTime
+# and ask the user which one.
+calls, complete = search_all("Acme")
+if not complete:
+    raise SystemExit("incomplete search: ask the user which call")
+call = max(calls, key=lambda c: c["call"]["startTime"])  # only when the user means "the latest"
 recording_id = call["call"]["recordings"][0]["id"]   # integer
 
 audio_url = requests.get(

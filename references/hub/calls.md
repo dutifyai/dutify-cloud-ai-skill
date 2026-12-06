@@ -95,7 +95,7 @@ Searches across call name, description, attendees, AND recording transcript cont
 
 - **Order:** with a non-empty `query` the order is unspecified (not by date, not by relevance), so the first hit is not the newest or the best match, and pages can repeat or skip rows. Only an empty query is sorted (by `call.startTime`, newest first).
 - **No date filter:** the only parameters are `query`, `page`, `size` and `view`. Match dates against `call.startTime` yourself.
-- **Names repeat:** recurring meetings share a title. When more than one result could be the call the user means, list them with name and `call.startTime` and ask which one before reading or acting on any of them.
+- **Names repeat:** recurring meetings share a title. When more than one result could be the call the user means, list them with `call.name` and `call.startTime` and ask which one before reading or acting on any of them.
 
 ### Search count
 
@@ -220,25 +220,26 @@ ws_list = requests.get("https://dutify.ai/api/v1/workspaces", headers=H).json()
 WS = ws_list["workspaces"][0]["id"]
 
 # 2. Find the call. With a query the order is unspecified and pages can repeat or
-#    skip rows, so read every page, de-duplicate, and never treat calls[0] as newest.
+#    skip rows, so read every page and de-duplicate. If that still finds fewer calls
+#    than /search/count, the set is incomplete: never act on it automatically.
 def search_all(query, size=50):
+    """(calls, complete): every distinct call the search served, and whether that is all of them."""
     total = requests.get("https://dutify.ai/api/usercall/search/count",
                          headers=H, params={"query": query}).json()
-    found, page = {}, 0
-    while len(found) < total and page * size < total + size:
+    found = {}
+    for page in range(-(-total // size)):  # ceil(total / size) pages
         rows = requests.get("https://dutify.ai/api/usercall/search", headers=H,
                             params={"query": query, "page": page, "size": size}).json()
-        if not rows:
-            break
         found.update({row["id"]: row for row in rows})
-        page += 1
-    return list(found.values())
+    return list(found.values()), len(found) >= total
 
-calls = search_all("acme renewal")
-calls.sort(key=lambda c: c["call"]["startTime"], reverse=True)  # filter by date here too
-if len(calls) != 1:
-    # Recurring meetings share a name: list name + call.startTime and ask which one.
-    raise SystemExit([(c["id"], c["name"], c["call"]["startTime"]) for c in calls])
+calls, complete = search_all("acme renewal")
+calls = [c for c in calls if c["call"]["startTime"].startswith("2026-12-05")]  # the day the user means
+if not complete or len(calls) != 1:
+    # Incomplete results, or several calls (recurring meetings share a name): show
+    # call.name + call.startTime and ask the user which one. Never pick one yourself.
+    raise SystemExit(("incomplete search" if not complete else f"{len(calls)} matches",
+                      [(c["id"], c["call"]["name"], c["call"]["startTime"]) for c in calls]))
 call = calls[0]
 
 # 3. Resolve cloudId — this DTO doesn't expose vendor-specific fields anymore,
