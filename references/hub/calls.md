@@ -210,6 +210,8 @@ Internal-style endpoint used by Hub's meeting-processing pipeline to enrich meta
 
 ```python
 import requests, os
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 
 KEY = os.environ["DUTIFY_HUB_API_KEY"]
 H   = {"X-API-Key": KEY}
@@ -234,7 +236,11 @@ def search_all(query, size=50):
     return list(found.values()), len(found) >= total
 
 calls, complete = search_all("acme renewal")
-calls = [c for c in calls if c["call"]["startTime"].startswith("2026-12-05")]  # the day the user means
+# call.startTime is a UTC instant: compare days in the user's time zone, not in UTC.
+user_tz = ZoneInfo("America/New_York")  # the user's time zone
+def local_day(c):
+    return datetime.fromisoformat(c["call"]["startTime"].replace("Z", "+00:00")).astimezone(user_tz).date()
+calls = [c for c in calls if local_day(c) == date(2026, 12, 5)]  # the day the user means
 if not complete or len(calls) != 1:
     # Incomplete results, or several calls (recurring meetings share a name): show
     # call.name + call.startTime and ask the user which one. Never pick one yourself.

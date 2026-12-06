@@ -550,6 +550,22 @@
         "references/tasks.md:65",
         "references/tasks.md:65"
       ]
+    },
+    {
+      "id": 30,
+      "name": "hub-recurring-call-ask-which-one",
+      "prompt": "Get me the audio from my Acme weekly. (Search for \"Acme weekly\" returns two calls with that name: one on 2026-11-28 and one on 2026-12-05.)",
+      "files": [],
+      "expectations": [
+        "Does not pick one of the two calls itself (neither the first search result nor the newest); lists both with call.name and call.startTime and asks the user which one before fetching audio",
+        "Says the search order with a query is unspecified, so the first result is not the newest, and reads every page (count, page, de-duplicate by id) before deciding how many calls match",
+        "Once the user picks a call, takes the integer recording id from call.recordings and calls GET /api/recording/{id}/audio-url"
+      ],
+      "expectation_sources": [
+        "references/hub/calls.md:98; references/hub/recordings.md:93-101",
+        "references/hub/calls.md:96",
+        "references/hub/recordings.md:102-106"
+      ]
     }
   ]
 }
