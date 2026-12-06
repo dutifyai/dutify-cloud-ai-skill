@@ -22,6 +22,8 @@ The lifecycle pattern is `{base}/v1/{collection}/lite/{shortId}/{action}` and `w
 - **Feature requests** (`/v1/requests/lite/{shortId}/...`): `comments`, `votes` (plural), `status`, `moderation`. DELETE on `/{shortId}` itself.
 - **Bug reports** (`/v1/bugs/lite/{shortId}/...`): `comments`, `status`, `assignee`, `visibility`, `affected`, `moderation`. DELETE on `/{shortId}` itself.
 
+DELETE on a request or a bug is permanent. Irreversible: never send it in the same turn as the request. First tell the user what will be deleted and wait for an explicit yes. To get rid of spam, use `moderation` with `spam` instead.
+
 Watch out for two common verb mistakes: it's `/votes` (not `/vote`) and `/moderation` (not `/moderate`). Confirm any other verb against the catalog tag detail before calling.
 
 ## Per-method rate limits
@@ -39,3 +41,5 @@ DELETE on `/v1/requests/lite/{id}` and `/v1/bugs/lite/{id}` carries its own `@Ra
 - `feedback:settings:*`, `feedback:notifications:*`, `feedback:attachments:*`
 
 Keys without the `feedback:*` scopes 403 every Roadmarq call regardless of workspace match.
+
+Roadmarq accepts only Suite keys: `dk_live_…`, `du_live_…` and `dw_live_…` (in `X-API-Key` or as a Bearer token). A key that is invalid, revoked or expired, or any other key such as a Hub `dh_live_…` key, gets `401 UNAUTHORIZED`. Report it rather than retrying.

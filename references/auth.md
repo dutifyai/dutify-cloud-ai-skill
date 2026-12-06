@@ -25,7 +25,7 @@ A `dk_live_…` workspace key is bound to exactly one workspace at provisioning 
 
 Implications:
 
-- You can't operate across multiple workspaces with one key. To act on a different workspace, provision a separate key.
+- You can't operate across multiple workspaces with one key. To act on a different workspace, provision a separate key. Never pass another workspace's identifier with a workspace key (in the path, `?workspace=` or `?workspaceIdentifier=`): tell the user the key does not reach that workspace.
 - The filter does a strict identifier equality check **before** name resolution. So passing a workspace **name** in a path slot that takes the bound workspace will 403, even if the name is correct — you must pass the canonical identifier.
 - Some path params (e.g. `/v1/workspaces/{wsRef}/lite/context`) accept names *for resolution* but the scope filter still runs first. In practice: just always use the identifier.
 
