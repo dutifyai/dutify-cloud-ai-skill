@@ -21,7 +21,7 @@ Bean-validation failures (e.g. missing required fields) return RestEasy's defaul
 | Status | Meaning | Typical fix |
 |---|---|---|
 | 400 | Bad request — malformed body, validation failure, missing query param | Read the message; fix the input |
-| 401 | API key missing or wrong format (supports `dh_live_` workspace keys and `du_live_` personal keys), or key revoked | Check expiry/revocation; reissue from workspace or account settings as appropriate |
+| 401 | API key missing or wrong format (supports `dh_live_` workspace keys, `du_live_` personal keys and `dw_live_` integration keys), or key revoked | Check expiry/revocation; reissue from workspace or account settings as appropriate |
 | 402 | `AI_COWORKER_USAGE_EXHAUSTED`: Lens has no AI Coworker usage left | Read `GET /api/v1/lens/credits/by-workspace/{workspaceId}`; retry only once `total` is above 0. An owner top-up restores Lens once it brings `total` above 0; a plan change applies at the next `cycleResetsAt`; with a monthly allowance of 0 the reset alone never helps |
 | 403 | Scope or workspace boundary violation | See [auth.md](auth.md) — message tells you which |
 | 404 | Endpoint not exposed to API keys, or referenced resource doesn't exist | If "Endpoint is not exposed to API keys" — the path isn't in the API-key allowlist; this can't be fixed without provisioning a different scope/auth |

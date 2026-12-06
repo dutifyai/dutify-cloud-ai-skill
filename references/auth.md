@@ -135,7 +135,7 @@ A few endpoints are **hard-denied for API keys regardless of scopes** — `/v1/e
 | Status | PM code | What it means | Fix |
 |---|---|---|---|
 | 401 | (often empty body — Quarkus auth layer) or `AUTHENTICATION_FAILED` | Missing, malformed, or revoked key | Check the header, regenerate the key |
-| 401 | as above | Key starts with neither `dk_live_` nor `du_live_` | Wrong environment or typo |
+| 401 | as above | Key starts with none of `dk_live_`, `du_live_` or `dw_live_` | Wrong environment or typo |
 | 403 | `ACCESS_DENIED` | Key is valid but the path differs from the selected workspace or workspace-key binding | Use the bound workspace identifier (see `/v1/users/current/workspaces`) |
 | 403 | `ACCESS_DENIED` | Key is valid and workspace matches, but the key's scopes don't cover this endpoint, OR the user lacks the required permission level | Check the key's scopes; the user may need higher access (VIEW/EDIT/ADMIN) on that resource |
 
