@@ -58,6 +58,13 @@ When iterating search results: `outer.id` for the path, `outer.call.callUuid` fo
 
 `attendees` is also a string (often empty).
 
+### Transcript fields — quote from these
+
+- `call.recordings[i].transcription` (string): the transcript as plain text, with no guaranteed speaker labels or timestamps.
+- `call.recordings[i].detailedTranscription.Parts[]`: each part has `SpeakerName`, `Start`, `End` (time strings; `End` can be missing) and `Text`. Use it for who said what, and when.
+
+For a verbatim quote, quote from these fields, not from Lens (`/lens/chat` synthesizes and may paraphrase). If the words are not there, say so rather than reconstruct them.
+
 ## Listing + searching (read)
 
 All require `recordings:read` scope.
@@ -84,7 +91,11 @@ Returns a bare integer (e.g. `123`). Pair with `/all` for paginated UIs.
 GET /api/usercall/search?query=acme&page=0&size=20
 ```
 
-Searches across call name, description, attendees, AND recording transcript content. Returns `[]` of matching calls. Empty `query=` returns all calls (same as `/all`).
+Searches across call name, description, attendees, AND recording transcript content. Returns `[]` of matching calls. Empty `query=` returns all calls (same as `/all`), newest first.
+
+- **Order:** with a non-empty `query` the order is unspecified (not by date, not by relevance), so the first hit is not the newest or the best match, and pages can repeat or skip rows. Only an empty query is sorted (by `call.startTime`, newest first).
+- **No date filter:** the only parameters are `query`, `page`, `size` and `view`. Match dates against `call.startTime` yourself.
+- **Names repeat:** recurring meetings share a title. When more than one result could be the call the user means, list them with `call.name` and `call.startTime` and ask which one before reading or acting on any of them.
 
 ### Search count
 
@@ -199,6 +210,8 @@ Internal-style endpoint used by Hub's meeting-processing pipeline to enrich meta
 
 ```python
 import requests, os
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 
 KEY = os.environ["DUTIFY_HUB_API_KEY"]
 H   = {"X-API-Key": KEY}
@@ -208,12 +221,32 @@ H   = {"X-API-Key": KEY}
 ws_list = requests.get("https://dutify.ai/api/v1/workspaces", headers=H).json()
 WS = ws_list["workspaces"][0]["id"]
 
-# 2. Find the call
-calls = requests.get(
-    "https://dutify.ai/api/usercall/search",
-    headers=H, params={"query": "acme renewal"},
-).json()
-call = calls[0]   # most-recent match
+# 2. Find the call. With a query the order is unspecified and pages can repeat or
+#    skip rows, so read every page and de-duplicate. If that still finds fewer calls
+#    than /search/count, the set is incomplete: never act on it automatically.
+def search_all(query, size=50):
+    """(calls, complete): every distinct call the search served, and whether that is all of them."""
+    total = requests.get("https://dutify.ai/api/usercall/search/count",
+                         headers=H, params={"query": query}).json()
+    found = {}
+    for page in range(-(-total // size)):  # ceil(total / size) pages
+        rows = requests.get("https://dutify.ai/api/usercall/search", headers=H,
+                            params={"query": query, "page": page, "size": size}).json()
+        found.update({row["id"]: row for row in rows})
+    return list(found.values()), len(found) >= total
+
+calls, complete = search_all("acme renewal")
+# call.startTime is a UTC instant: compare days in the user's time zone, not in UTC.
+user_tz = ZoneInfo("America/New_York")  # the user's time zone
+def local_day(c):
+    return datetime.fromisoformat(c["call"]["startTime"].replace("Z", "+00:00")).astimezone(user_tz).date()
+calls = [c for c in calls if local_day(c) == date(2026, 12, 5)]  # the day the user means
+if not complete or len(calls) != 1:
+    # Incomplete results, or several calls (recurring meetings share a name): show
+    # call.name + call.startTime and ask the user which one. Never pick one yourself.
+    raise SystemExit(("incomplete search" if not complete else f"{len(calls)} matches",
+                      [(c["id"], c["call"]["name"], c["call"]["startTime"]) for c in calls]))
+call = calls[0]
 
 # 3. Resolve cloudId — this DTO doesn't expose vendor-specific fields anymore,
 #    so the user has to provide it or you have to look it up out of band.

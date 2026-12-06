@@ -14,7 +14,7 @@ Create body:
 
 ```json
 {
-  "workspace": "ws_abc",
+  "workspace": "<workspace identifier>",
   "name": "Severity",
   "type": "dropdown",
   "emoji": "Flag",
@@ -87,7 +87,7 @@ Lite create/update accept a `customFields: {fieldName: value}` map:
 POST https://dutify.ai/mp/api/v1/tasks/lite
 {
   "title": "...",
-  "list": "lst_abc",
+  "list": "<list identifier>",
   "customFields": {
     "Severity": "P1",
     "Sprint": "2026-Q2-W3"
@@ -151,8 +151,8 @@ Rollup is the sibling of formula — it pulls values from a different list and a
 
 ```json
 {
-  "sourceListIdentifier": "lst_abc123",
-  "rollupFieldIdentifier": "cf_severity",   // OR "rollupTaskField": "estimatedTime" — mutually exclusive
+  "sourceListIdentifier": "<list identifier>",
+  "rollupFieldIdentifier": "<custom-field identifier>",   // OR "rollupTaskField": "estimatedTime" — mutually exclusive
   "calculation": "sum"
 }
 ```

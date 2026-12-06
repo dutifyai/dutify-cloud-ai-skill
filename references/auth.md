@@ -42,9 +42,9 @@ Response (200):
 
 ```json
 {
-  "keyIdentifier": "key_…",
+  "keyIdentifier": "<key identifier>",
   "keyName": "MCP key for Cursor",
-  "workspaceIdentifier": "ws_…",
+  "workspaceIdentifier": "<workspace identifier>",
   "workspaceName": "Acme Corp",
   "scopes": ["tasks:read", "tasks:write", "spaces:read"],
   "createdByUuid": "…"

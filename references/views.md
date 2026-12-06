@@ -5,7 +5,7 @@ Tag: **Views (Lite)**. Views are scoped to `workspace`, `space`, `folder`, or `l
 ## Endpoints
 
 ```text
-GET    https://dutify.ai/mp/api/v1/views/lite?scope=list&scopeIdentifier=lst_...
+GET    https://dutify.ai/mp/api/v1/views/lite?scope=list&scopeIdentifier={listIdentifier}
 GET    https://dutify.ai/mp/api/v1/views/lite/{viewIdentifier}
 POST   https://dutify.ai/mp/api/v1/views/lite
 PUT    https://dutify.ai/mp/api/v1/views/lite/{viewIdentifier}
@@ -22,7 +22,7 @@ Types accepted by Lite create: `list`, `board`, `table`, `dashboard`, `gantt`, `
 ```json
 {
   "scope": "list",
-  "scopeIdentifier": "lst_abc",
+  "scopeIdentifier": "<list identifier>",
   "name": "Sprint Board",
   "type": "board",
   "isPrivate": false,

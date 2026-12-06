@@ -13,7 +13,7 @@ Content-Type: multipart/form-data
 
 # form parts:
 #   file=<binary CSV, max 10 MiB, must end in .csv>
-#   taskListIdentifier=<lst_…>   (required — target list identifier, not name)
+#   taskListIdentifier=<list identifier>   (required — target list identifier, not name)
 ```
 
 Returns `ImportPreviewDTO` with:
@@ -59,7 +59,7 @@ POST https://dutify.ai/mp/api/v1/workspaces/{workspaceIdentifier}/import/csv
 X-API-Key: dk_live_…
 Content-Type: multipart/form-data
 
-# form parts:  file=<binary>, taskListIdentifier=<lst_…>
+# form parts:  file=<binary>, taskListIdentifier=<list identifier>
 ```
 
 Returns the `ImportJobDTO` immediately. Behind the scenes the server applies its default mapping based on the header row. Best used when you control the CSV format end-to-end.

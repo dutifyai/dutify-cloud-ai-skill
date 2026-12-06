@@ -108,6 +108,24 @@ cp -R {self.sibling} "${{@: -1}}"
         self.assertEqual(sleeps.read_text().split(), ["5", "10"])  # no sleep after the last try
         self.assertIn("::warning::could not clone", out)
         self.assertEqual(count.read_text().strip(), "3")
+        # T3kvMcBQmt-162: ci.sh stops after the warning; nothing is compared against a missing clone.
+        after = out.split("could not clone", 1)[1]
+        for line in ("== shared files", "same:", "differs", "== Hub references"):
+            self.assertNotIn(line, after)
+
+    def test_the_clone_directory_is_removed(self):
+        # T3kvMcBQmt-162: the EXIT trap removes the mktemp clone directory, on success and after a failure.
+        # A fake mktemp hands out a known directory (BSD mktemp ignores TMPDIR).
+        self.fake_git(failures=0)
+        clone = self.tmp / "clone"
+        write(self.bin / "mktemp", f'#!/usr/bin/env bash\nmkdir -p {clone} && echo {clone}\n', executable=True)
+        for broken in (False, True):
+            if broken:  # fails after the clone
+                write(self.skill / "scripts/sync_hub_references.py", "raise RuntimeError('probe')\n")
+            code, out = self.run_ci(sibling=False)
+            self.assertEqual(code, 1 if broken else 0, out)
+            self.assertIn("same: scripts/ci.sh", out)  # the clone was used
+            self.assertFalse(clone.exists(), out)
 
     def test_a_clone_is_retried(self):
         count = self.fake_git(failures=2)
@@ -124,6 +142,24 @@ cp -R {self.sibling} "${{@: -1}}"
         write(self.skill / "scripts/sync_hub_references.py", "import sys\nsys.exit('Hub reference drift: a.md')\n")
         code, out = self.run_ci()
         self.assertEqual(code, 0, out)
+        self.assertIn("::warning::Hub references differ", out)
+
+    @unittest.skipUnless((REPO / "scripts/sync_hub_references.py").is_file(), "the Hub reference check is in the cloud repo only")
+    def test_the_real_hub_reference_check_warns_on_drift(self):
+        # T3kvMcBQmt-162: the stub tests above fix the message; this runs the real script, so
+        # renaming its "Hub reference drift:" line fails here.
+        write(self.skill / "scripts/sync_hub_references.py", (REPO / "scripts/sync_hub_references.py").read_text())
+        write(self.skill / "scripts/hub-references.json", '["calls.md"]\n')
+        write(self.skill / "references/hub/calls.md", "canonical\n")
+        write(self.sibling / "references/calls.md", "canonical\n")
+        code, out = self.run_ci()
+        self.assertEqual(code, 0, out)
+        self.assertIn("1 Hub references verified", out)
+        self.assertNotIn("::warning::", out)
+        write(self.sibling / "references/calls.md", "edited in the Hub repo\n")
+        code, out = self.run_ci()
+        self.assertEqual(code, 0, out)
+        self.assertIn("Hub reference drift: calls.md", out)
         self.assertIn("::warning::Hub references differ", out)
 
     def test_a_hub_reference_check_that_crashes_fails(self):

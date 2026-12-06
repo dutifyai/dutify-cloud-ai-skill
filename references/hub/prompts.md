@@ -99,8 +99,10 @@ either is a 400, not an empty list. Each event carries:
 - `subject`, `startDateTime`, `endDateTime`, `isSubscribed`, `callId`, `workspaceId`
 
 For the call level, use `GET /api/usercall/all` or `/api/usercall/search` and take
-the outer integer `id`. The prompt comes back as `callSpecificCustomPrompt` on the
-`UserCallDTO`.
+the outer integer `id`. If several calls could be the one the user means (recurring
+meetings share a name), list `call.name` and `call.startTime` and ask which one before
+writing (see [calls.md](calls.md)). The prompt comes back as `callSpecificCustomPrompt`
+on the `UserCallDTO`.
 
 These calendar routes are **actor-scoped, not workspace-scoped**: they act on the
 calendar of the user who owns the key, which is why they live at
