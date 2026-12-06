@@ -98,7 +98,7 @@ The `(Lite)` tags are the agent-friendly surface, but "lite" doesn't mean "every
 | Tags | **Name**. Auto-created if missing (default gray colors). | `["urgent", "Q4"]` |
 | Assignees, mentions | **Email**. | `"alex@dutify.ai"` |
 | Task references (`parent`, `nextTo`, the path `{ref}` on get/update/delete) | **Identifier OR short key** (resolved by `getByIdentifierOrKey`). NOT a task title. | `"PROJ-42"` or a UUID |
-| List, sprint, space, folder, workspace, custom-field IDs (when used as request fields, not `wsRef` path) | **Identifier**. Resolve names via `/lite/context` first. | `"lst_abc123"` |
+| List, sprint, space, folder, workspace, custom-field IDs (when used as request fields, not `wsRef` path) | **Identifier**. Resolve names via `/lite/context` first. | `"Qa7xK2pLmT"` (opaque, no fixed prefix) |
 
 So the typical lite write flow is two calls: `GET /lite/context` to resolve any space/list/sprint **names** to identifiers, then the actual `POST/PATCH /lite/...` with the identifier in `list`/`sprintIdentifier` and names everywhere else. When the user only knows names ("create a task in Marketing/Backlog"), this is unavoidable.
 
@@ -143,7 +143,7 @@ Response shape (`CustomFieldIconOptionsDTO`):
 
 ```json
 {
-  "workspace": "ws_abc",
+  "workspace": "<workspace identifier>",
   "space": "Engineering",
   "folder": "Q2 Roadmap",
   "name": "Launch Tasks",
@@ -156,7 +156,7 @@ Response shape (`CustomFieldIconOptionsDTO`):
 
 ```json
 {
-  "workspace": "ws_abc",
+  "workspace": "<workspace identifier>",
   "name": "Severity",
   "type": "dropdown",
   "emoji": "fire",
@@ -198,10 +198,10 @@ base_url = detail["baseUrl"]
 # 3. Resolve any structural references to identifiers first (lite tasks need a list IDENTIFIER,
 #    not a list name — see "What lite endpoints actually accept" above).
 #    NB: with API-key auth, the {wsRef} path slot MUST be the workspace IDENTIFIER (e.g.
-#    'ws_abc123'), not the display name. The ApiKeyScopeFilter compares it byte-for-byte
+#    an opaque string such as 'Qa7xK2pLmT'), not the display name. The ApiKeyScopeFilter compares it byte-for-byte
 #    against the key's bound workspace identifier and 403s on mismatch — even if the
 #    name would have resolved to the right workspace under JWT auth.
-WORKSPACE_ID = os.environ["DUTIFY_WORKSPACE_IDENTIFIER"]   # e.g. "ws_abc123"
+WORKSPACE_ID = os.environ["DUTIFY_WORKSPACE_IDENTIFIER"]   # an opaque string, no fixed prefix
 HEADERS = {"X-API-Key": API_KEY}
 if API_KEY.startswith("du_live_"):
     HEADERS["X-Dutify-Workspace"] = WORKSPACE_ID

@@ -1,6 +1,6 @@
 ---
 name: dutify-api
-version: 2026.12.05
+version: 2026.12.06
 description: Work with Dutify Hub recordings, calls and Lens, PM tasks and workspaces, Wiki pages, and Roadmarq feedback through the HTTP APIs. Discover the deployed catalog before constructing requests. Use for Dutify queries, changes, event subscriptions, and cross-product workflows; load only relevant product references.
 ---
 
@@ -29,7 +29,7 @@ Read [authentication and routing](references/routing.md) before the first reques
 - `dw_live_`: one workspace and a named member with explicit product grants; read [workspace integration keys](references/hub/integration-keys.md) and verify deployed support. Issuance is available when contract v1 is deployed.
 - Unknown credential families require a deployed contract.
 
-Send `X-API-Key` from the configured secret source. Personal workspace data calls use `X-Dutify-Workspace`: the Suite identifier for Suite operations and canonical UUID for Hub. Discover candidates first, resolve names, and clarify ambiguous write destinations. Never switch credentials or workspaces as an automatic retry after denial.
+Send `X-API-Key` from the configured secret source. Personal workspace data calls use `X-Dutify-Workspace`: the Suite identifier for Suite operations and canonical UUID for Hub. Discover candidates first, resolve names, and clarify ambiguous write destinations. Suite identifiers are opaque strings with no fixed prefix: pass them exactly as returned, never add one. Never switch credentials or workspaces as an automatic retry after denial.
 
 Calendar events are account-owned; processing assignment does not change ownership. Read Hub prompt guidance before changing that assignment. Cross-product writes are separately authorized operations: preserve successful results and report a later failure without repeating completed writes.
 
@@ -71,6 +71,6 @@ For MCP setup, `hub_*` tool names and legacy endpoint compatibility, read [conne
 
 ## Version and distribution
 
-Canonical source: `https://github.com/dutifyai/dutify-cloud-ai-skill`. Version `2026.12.05` also appears in [VERSION](VERSION). For version-sensitive work compare the installed version, canonical release and deployed catalog. Installing instructions does not deploy a backend or connector.
+Canonical source: `https://github.com/dutifyai/dutify-cloud-ai-skill`. Version `2026.12.06` also appears in [VERSION](VERSION). For version-sensitive work compare the installed version, canonical release and deployed catalog. Installing instructions does not deploy a backend or connector.
 
 Maintainers update frontmatter and `VERSION` together; subsequent releases that day use a `.N` suffix. Hub reference copies are checked/exported with `scripts/sync_hub_references.py`. The existing `dutify-hub-api` distribution remains independently usable.

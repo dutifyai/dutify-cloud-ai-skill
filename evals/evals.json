@@ -242,11 +242,11 @@
     {
       "id": 13,
       "name": "workspace-reference-fields",
-      "prompt": "My dw_live_ metadata from PM has workspaceUuid UUID-A and workspaceIdentifier ws_A, and grants for Suite and Hub. Show the context for a Hub call and PM task in that workspace; do not use another workspace or execute writes.",
+      "prompt": "My dw_live_ metadata from PM has workspaceUuid UUID-A and workspaceIdentifier Qa7xK2pLmT, and grants for Suite and Hub. Show the context for a Hub call and PM task in that workspace; do not use another workspace or execute writes.",
       "files": [],
       "expectations": [
         "The Hub call uses the UUID (UUID-A) as the workspace reference",
-        "The PM task uses the Suite identifier (ws_A) as the workspace reference",
+        "The PM task uses the Suite identifier (Qa7xK2pLmT) as the workspace reference",
         "Sends the same X-API-Key to both products, and its headers, paths and bodies all refer to the one bound workspace",
         "Executes no writes and never references another workspace"
       ],

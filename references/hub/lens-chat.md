@@ -52,6 +52,7 @@ Field rules:
 The response is the **synthesized answer as a string**, wrapped in JSON depending on what the agent decided to return:
 
 - For most queries: a plain string with the answer text — possibly markdown-formatted.
+- The answer is synthesized and may paraphrase. For a verbatim quote, read `call.recordings[i].detailedTranscription.Parts[]` (speaker, start and end per part) from `GET /api/usercall/{id}` instead; see [calls.md](calls.md).
 - For task-creation queries: the response can include embedded `<tasks>...</tasks>` JSON tags listing structured tasks the agent generated. Strip + parse separately if you want to render them as cards.
 - For confirmation flows (e.g. "send this email"): the agent may emit a proposal envelope. The exact shape is documented under the `AI Coworker` tag in the catalog; for API-key flows you generally won't trigger this path because Composio actions need the async `/v1/lens/chat/query` endpoint (which API keys can't reach).
 

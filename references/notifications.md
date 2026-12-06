@@ -23,7 +23,7 @@ Returns `NotificationDTO[]`:
 
 ```json
 {
-  "identifier": "ntf_abc123",
+  "identifier": "<notification identifier>",
   "type": "TASK_ASSIGNED",
   "data": { "...activity-specific JSON..." },   // arbitrary nested object, NOT a stringified JSON like ActivityLogDTO
   "createdAt": "2026-05-08T12:00:00Z",
@@ -48,7 +48,7 @@ PUT /v1/notifications/{identifier}/read                              # one notif
 PUT /v1/notifications/workspace/{workspaceIdentifier}/read-all       # everything in this workspace
 ```
 
-`/read` takes the notification's stable identifier (`ntf_…`). The `/read-all` endpoint flips every unread notification in the named workspace at once — useful for "clear inbox" affordances.
+`/read` takes the notification's stable identifier (opaque, no fixed prefix). The `/read-all` endpoint flips every unread notification in the named workspace at once — useful for "clear inbox" affordances.
 
 ## Scope
 

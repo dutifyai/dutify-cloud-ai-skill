@@ -39,7 +39,9 @@ X-API-Key: dk_live_…
 
 Repeatable filters (pass the same key multiple times for OR semantics): `status`, `priority`, `tag`, `taskType`, `assignee`. Other filters: `parent` (key/identifier), `q` (free text over title+description), `space` (name), `listIdentifier` (identifier; alias `list`), `includeClosed` (default `false`), `includeArchived` (alias for `includeClosed`), `includeSubtasks` (default `true`), `limit` (default 50, max 200), `cursor`.
 
-Response is a `LitePageResponse<LiteTaskResponse>` — `{items: [...], nextCursor: "..."}`. Each item has the short key (`PROJ-42`) and stable `identifier` (`tsk_…`) — use the short key for further lite calls, the stable identifier when an endpoint requires it (e.g. bulk change-type).
+Status, priority, tag and taskType values are **exact, case-sensitive names**: take them from `GET /v1/workspaces/{wsRef}/lite/context`. An unknown value (a mis-cased status, a list name, a guessed identifier) is a **400 `VALIDATION_ERROR`** whose `details.validOptions` lists the accepted names; `details.field` names the parameter. `listIdentifier` is the list's identifier from the same context, never its name. Identifiers are opaque strings with no fixed prefix: pass them exactly as returned, and never add one.
+
+Response is a `LitePageResponse<LiteTaskResponse>` — `{items: [...], nextCursor: "..."}`. Each item has the short key (`PROJ-42`) and stable `identifier` (an opaque string with no fixed prefix) — use the short key for further lite calls, the stable identifier when an endpoint requires it (e.g. bulk change-type).
 
 ## Create a task
 
@@ -52,7 +54,7 @@ Content-Type: application/json
 
 {
   "title": "Write Q4 plan",
-  "list": "lst_abc123",
+  "list": "<list identifier>",
   "status": "To Do",
   "priority": "High",
   "assignees": ["alex@dutify.ai"],
@@ -84,7 +86,7 @@ X-API-Key: dk_live_…
 Idempotency-Key: 9a1d3e7c-2c14-4d6a-9b91-1f5b3d2a8a01
 Content-Type: application/json
 
-{ "title": "Q4 plan", "list": "lst_abc123", "status": "To Do" }
+{ "title": "Q4 plan", "list": "<list identifier>", "status": "To Do" }
 ```
 
 The right way to use it: when you retry on a network/timeout error, send the same `Idempotency-Key`. If the first attempt actually landed, the retry gets 409 — that's your signal to **query by name/identifier** to find what was created (don't assume failure on 409). If the first attempt never landed, the retry succeeds normally. Generate a fresh UUID per logical operation; never reuse one across distinct operations.
@@ -117,7 +119,7 @@ Content-Type: application/json
 {
   "text": "Heads up @alex@dutify.ai — moving this up the queue.",
   "mentions": ["alex@dutify.ai"],
-  "replyTo": "cmt_abc"
+  "replyTo": "<comment identifier>"
 }
 ```
 
@@ -144,7 +146,7 @@ Content-Type: multipart/form-data; boundary=----…
 Content-Disposition: form-data; name="task"
 Content-Type: application/json
 
-{ "title": "Bug repro", "taskList": {"identifier": "lst_abc"}, "status": {"identifier": "st_abc"}, "priority": {"identifier": "pr_abc"} }
+{ "title": "Bug repro", "taskList": {"identifier": "<list identifier>"}, "status": {"identifier": "<status identifier>"}, "priority": {"identifier": "<priority identifier>"} }
 ------…
 Content-Disposition: form-data; name="files"; filename="screenshot.png"
 Content-Type: image/png
@@ -196,7 +198,7 @@ Examples that work:
 
 `/v1/tasks/{taskIdentifier}/time-entries` (non-lite, identifier required). Two quirks:
 
-- `{timeEntryId}` on `DELETE` and the response body's `id` field are **numeric `Long`** — NOT a stable `te_…`-style identifier. Other Dutify resources moved to slug-style identifiers; time-entries stayed numeric. Pull the id from the GET response.
+- `{timeEntryId}` on `DELETE` and the response body's `id` field are **numeric `Long`** — NOT a stable string identifier. Other Dutify resources moved to slug-style identifiers; time-entries stayed numeric. Pull the id from the GET response.
 - Body fields on `POST` are `timeSpent` (minutes, 0–10080 / max 7 days), `startedAt` (ISO instant), and optional `notes` (max 10000 chars). `userUuid` on the response is the user who logged the entry.
 
 Scope: `time:read` / `time:write`.
@@ -213,12 +215,12 @@ The multipart attachment endpoint takes the **non-lite** request shape inside it
 {
   "title": "Bug repro",
   "description": "<rich-text>",
-  "taskList": { "identifier": "lst_abc" },
-  "status":   { "identifier": "st_open" },
-  "priority": { "identifier": "pr_med" },
-  "level":    { "identifier": "lvl_l2" },
-  "taskType": { "identifier": "tt_bug" },
-  "tags":     [ { "identifier": "tg_urgent" } ],
+  "taskList": { "identifier": "<list identifier>" },
+  "status":   { "identifier": "<status identifier>" },
+  "priority": { "identifier": "<priority identifier>" },
+  "level":    { "identifier": "<level identifier>" },
+  "taskType": { "identifier": "<task type identifier>" },
+  "tags":     [ { "identifier": "<tag identifier>" } ],
   "assigneesUuids": [ "<user-uuid>" ],
   "startDate": "2026-05-08T09:00:00Z",
   "dueDate":   "2026-05-15T17:00:00Z"

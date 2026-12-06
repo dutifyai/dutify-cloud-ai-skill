@@ -58,6 +58,13 @@ When iterating search results: `outer.id` for the path, `outer.call.callUuid` fo
 
 `attendees` is also a string (often empty).
 
+### Transcript fields — quote from these
+
+- `call.recordings[i].transcription` (string): the transcript as plain text, with no guaranteed speaker labels or timestamps.
+- `call.recordings[i].detailedTranscription.Parts[]`: each part has `SpeakerName`, `Start`, `End` (time strings; `End` can be missing) and `Text`. Use it for who said what, and when.
+
+For a verbatim quote, quote from these fields, not from Lens (`/lens/chat` synthesizes and may paraphrase). If the words are not there, say so rather than reconstruct them.
+
 ## Listing + searching (read)
 
 All require `recordings:read` scope.
@@ -84,7 +91,11 @@ Returns a bare integer (e.g. `123`). Pair with `/all` for paginated UIs.
 GET /api/usercall/search?query=acme&page=0&size=20
 ```
 
-Searches across call name, description, attendees, AND recording transcript content. Returns `[]` of matching calls. Empty `query=` returns all calls (same as `/all`).
+Searches across call name, description, attendees, AND recording transcript content. Returns `[]` of matching calls. Empty `query=` returns all calls (same as `/all`), newest first.
+
+- **Order:** with a non-empty `query` the order is unspecified (not by date, not by relevance), so the first hit is not the newest or the best match, and pages can repeat or skip rows. Only an empty query is sorted (by `call.startTime`, newest first).
+- **No date filter:** the only parameters are `query`, `page`, `size` and `view`. Match dates against `call.startTime` yourself.
+- **Names repeat:** recurring meetings share a title. When more than one result could be the call the user means, list them with name and `call.startTime` and ask which one before reading or acting on any of them.
 
 ### Search count
 

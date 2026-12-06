@@ -28,7 +28,7 @@ Subscription body:
   "name": "task lifecycle into Slack relay",
   "eventTypes": ["task-created", "task-deleted", "task-status-changed", "comment-added"],
   "scopeType": "TASK",            // optional, narrows the events to one entity (see below)
-  "scopeEntityIdentifier": "tsk_…" // required when scopeType is set
+  "scopeEntityIdentifier": "<task identifier>" // required when scopeType is set
 }
 ```
 
@@ -58,7 +58,7 @@ When a subscribed event fires, your URL receives a `POST` with `Content-Type: ap
   "id": "wd_<delivery-identifier>",
   "type": "task-created",
   "timestamp": "2026-05-08T12:00:00Z",
-  "workspaceIdentifier": "ws_abc",
+  "workspaceIdentifier": "<workspace identifier>",
   "data": { "...event-specific payload..." }
 }
 ```
@@ -97,7 +97,7 @@ Each entry from the `/v1/activity-log/...` endpoints is an `ActivityLogDTO`:
   "id": 12345,
   "activityType": "TASK_STATUS_CHANGED",
   "activityLevel": "TASK",
-  "entityIdentifier": "tsk_abc",
+  "entityIdentifier": "<task identifier>",
   "fullPath": "Acme/Engineering/Sprint Backlog/Fix login bug",
   "userIdentifier": "<uuid>",
   "userName": "Alice Example",

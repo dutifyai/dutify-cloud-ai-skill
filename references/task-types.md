@@ -81,13 +81,13 @@ X-API-Key: dk_live_…
 Content-Type: application/json
 
 {
-  "taskIdentifiers": ["tsk_…", "tsk_…"],
+  "taskIdentifiers": ["<task identifier>", "<task identifier>"],
   "targetTaskTypeIdentifier": "<identifier of the Bug row>",   // or null to clear
-  "workspaceIdentifier": "ws_…"
+  "workspaceIdentifier": "<workspace identifier>"
 }
 ```
 
-`taskIdentifiers` are **stable identifiers** (`tsk_…`), NOT short keys (`PROJ-42`). The endpoint does not resolve type names — pass the type's generated **identifier** from the catalogue, or `null` to clear. Sync threshold is 500 (configurable per deployment).
+`taskIdentifiers` are **stable identifiers** (opaque, no fixed prefix), NOT short keys (`PROJ-42`). The endpoint does not resolve type names — pass the type's generated **identifier** from the catalogue, or `null` to clear. Sync threshold is 500 (configurable per deployment).
 
 - **Sync 200 response** (`taskIdentifiers.length` ≤ 500): `{processedCount, skippedCount, skippedIdentifiers, targetTaskType, batchId, jobId: null, totalCount: null, statusUrl: null}`. `skippedIdentifiers` is the list of task IDs the user lacked EDIT on; they're counted in `skippedCount` and skipped silently. `batchId` is a UUID matching the audit-log row.
 - **Async 202 response** (>500): `{processedCount: 0, skippedCount, skippedIdentifiers, targetTaskType: null, batchId, jobId, totalCount, statusUrl: "/v1/bulk-jobs/{jobId}"}`. The upfront permission filter still runs synchronously (so `skippedCount` and `skippedIdentifiers` reflect tasks the user can't edit), but `processedCount` only goes up as the async worker finishes — poll `statusUrl` for live counts and terminal status.
@@ -95,14 +95,14 @@ Content-Type: application/json
 ## Two-step bulk recipe
 
 ```http
-GET https://dutify.ai/mp/api/v1/tasks/lite/search?workspace={wsId}&list=lst_abc&limit=200
+GET https://dutify.ai/mp/api/v1/tasks/lite/search?workspace={wsId}&list={listIdentifier}&limit=200
 # → response.items[].identifier — collect stable identifiers, not short keys
 
 GET https://dutify.ai/mp/api/v1/workspaces/{wsId}/task-types
 # → find the row with name="Bug" and read its identifier
 
 POST https://dutify.ai/mp/api/v1/tasks/bulk/change-type
-{ "taskIdentifiers": [...], "targetTaskTypeIdentifier": "<identifier of the Bug row>", "workspaceIdentifier": "ws_acme" }
+{ "taskIdentifiers": [...], "targetTaskTypeIdentifier": "<identifier of the Bug row>", "workspaceIdentifier": "<workspace identifier>" }
 ```
 
 ## Deleting a custom task type triggers reassignment, not a hard delete

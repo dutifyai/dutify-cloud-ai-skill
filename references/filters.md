@@ -10,7 +10,7 @@ POST   https://dutify.ai/mp/api/v1/lists/{listIdentifier}/filters
 DELETE https://dutify.ai/mp/api/v1/lists/{listIdentifier}/filters/{id}
 ```
 
-`{listIdentifier}` is the stable list identifier (`lst_…`). `{id}` is a **numeric `Long`**, NOT a stable identifier — same quirk as time-entries (see `tasks.md`). Pull the id from the GET response. There is no PATCH/PUT — to change a saved filter, DELETE then POST.
+`{listIdentifier}` is the stable list identifier (opaque, no fixed prefix). `{id}` is a **numeric `Long`**, NOT a stable identifier — same quirk as time-entries (see `tasks.md`). Pull the id from the GET response. There is no PATCH/PUT — to change a saved filter, DELETE then POST.
 
 ## Save a filter
 

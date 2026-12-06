@@ -9,7 +9,7 @@ GET https://dutify.ai/mp/api/v1/dashboard/lite?scope={workspace|space|folder|lis
 X-API-Key: dk_live_…
 ```
 
-Returns `DashboardAggregationDTO` — totals, per-status / per-priority / per-assignee counts, custom-field summaries — for the requested scope. `scopeIdentifier` is the parent's stable identifier (`ws_…`, `sp_…`, `fld_…`, `lst_…`). For `workspace` you need workspace membership; for `space` / `folder` / `list` you need VIEW access. Scope: `dashboards:read`.
+Returns `DashboardAggregationDTO` — totals, per-status / per-priority / per-assignee counts, custom-field summaries — for the requested scope. `scopeIdentifier` is the parent's stable identifier (an opaque string with no fixed prefix). For `workspace` you need workspace membership; for `space` / `folder` / `list` you need VIEW access. Scope: `dashboards:read`.
 
 ## Form admin (authenticated)
 
