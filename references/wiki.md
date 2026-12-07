@@ -24,7 +24,7 @@ PUT  https://dutify.ai/api/wiki/v1/workspaces/{wsId}/wiki/spaces/{spaceKey}/page
 POST https://dutify.ai/api/wiki/v1/workspaces/{wsId}/wiki/spaces/{spaceKey}/pages/lite/{slug}/move # move within / between spaces
 ```
 
-There is no DELETE endpoint on the lite tag — page deletion goes through the non-lite Wiki Pages API.
+There is no DELETE endpoint on the lite tag — page deletion goes through the non-lite Wiki Pages API. A plain DELETE archives the page; `?permanent=true` hard-deletes it, and deleting a space removes every page in it. Both of those are irreversible: never send it in the same turn as the request. First tell the user what will be deleted and wait for an explicit yes.
 
 ### Body format — Markdown vs TipTap JSON
 

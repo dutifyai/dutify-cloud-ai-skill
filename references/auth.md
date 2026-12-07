@@ -25,7 +25,7 @@ A `dk_live_…` workspace key is bound to exactly one workspace at provisioning 
 
 Implications:
 
-- You can't operate across multiple workspaces with one key. To act on a different workspace, provision a separate key.
+- You can't operate across multiple workspaces with one key. To act on a different workspace, provision a separate key. Never pass another workspace's identifier with a workspace key (in the path, `?workspace=` or `?workspaceIdentifier=`): tell the user the key does not reach that workspace.
 - The filter does a strict identifier equality check **before** name resolution. So passing a workspace **name** in a path slot that takes the bound workspace will 403, even if the name is correct — you must pass the canonical identifier.
 - Some path params (e.g. `/v1/workspaces/{wsRef}/lite/context`) accept names *for resolution* but the scope filter still runs first. In practice: just always use the identifier.
 
@@ -135,7 +135,7 @@ A few endpoints are **hard-denied for API keys regardless of scopes** — `/v1/e
 | Status | PM code | What it means | Fix |
 |---|---|---|---|
 | 401 | (often empty body — Quarkus auth layer) or `AUTHENTICATION_FAILED` | Missing, malformed, or revoked key | Check the header, regenerate the key |
-| 401 | as above | Key starts with neither `dk_live_` nor `du_live_` | Wrong environment or typo |
+| 401 | as above | Key starts with none of `dk_live_`, `du_live_` or `dw_live_` | Wrong environment or typo |
 | 403 | `ACCESS_DENIED` | Key is valid but the path differs from the selected workspace or workspace-key binding | Use the bound workspace identifier (see `/v1/users/current/workspaces`) |
 | 403 | `ACCESS_DENIED` | Key is valid and workspace matches, but the key's scopes don't cover this endpoint, OR the user lacks the required permission level | Check the key's scopes; the user may need higher access (VIEW/EDIT/ADMIN) on that resource |
 

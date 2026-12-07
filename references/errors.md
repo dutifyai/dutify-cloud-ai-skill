@@ -67,7 +67,7 @@ These are the actual `errorCode` enum values PM emits, not HTTP reason phrases. 
 |---|---|---|---|
 | 400 | `VALIDATION_ERROR` | Validation, bad enum, missing required field, bad input shape | Check `details.field` + `details.validOptions`, retry once |
 | 400 | `OPERATION_NOT_ALLOWED` | Business-logic refusal (e.g. can't delete SYSTEM type, can't move to closed list) | Read `message`; do not blind-retry |
-| 401 | `AUTHENTICATION_FAILED` | Bad / missing key, expired token | Stop — ask the user for a valid `dk_live_…` workspace key or `du_live_…` personal key |
+| 401 | `AUTHENTICATION_FAILED` | Bad / missing key, expired token | Stop — ask the user for a valid `dk_live_…` workspace key, `du_live_…` personal key or `dw_live_…` integration key. Don't retry or switch credentials |
 | 402 | `QUOTA_EXCEEDED` | Plan limit hit (seats, lists, automations, …) | Surface to user; cannot retry without upgrade |
 | 403 | `ACCESS_DENIED` | Workspace in path differs from the personal-key selection or workspace-key binding, or required scope/permission missing | Use the bound workspace identifier; check the key's scopes |
 | 404 | resource-specific (`TASK_NOT_FOUND`, `WORKSPACE_NOT_FOUND`, `TASK_TYPE_NOT_FOUND`, `LIST_NOT_FOUND`, …) | Resource doesn't exist or isn't visible to this key | Verify the identifier; list to confirm |
