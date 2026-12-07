@@ -62,6 +62,8 @@ POST https://dutify.ai/api/wiki/v1/pages/{pageId}/attachments/{attachmentId}/con
 # → WikiAttachmentDTO (activates the attachment)
 ```
 
+To remove an attachment, `DELETE https://dutify.ai/api/wiki/v1/pages/{pageId}/attachments/{attachmentId}` (204). It permanently deletes the stored file and is irreversible: never send it in the same turn as the request. First tell the user what will be deleted and wait for an explicit yes. Image nodes that still reference it stay in the page body, so update the content separately.
+
 `{pageId}` is the page's **UUID**, not its slug — the lite API only exposes slugs, so resolve it first (e.g. the non-lite pages list, or the page's `pageId` from a non-lite read). Max size 25 MB; system-executable extensions are blocked.
 
 **Reference the attachment from the page body** (TipTap/`content` JSON only — write via `PUT …/pages/lite/{slug}` with `content`). Use an image node with **no `src`**; the renderer presigns the URL from `attachmentId`:
