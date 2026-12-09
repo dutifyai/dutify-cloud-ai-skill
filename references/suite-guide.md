@@ -1,6 +1,6 @@
 # Dutify Light API
 
-Direct HTTP access to the Dutify suite (Project Management, Wiki, Feature Requests) via the "lite" APIs that take human-readable names instead of UUIDs.
+Direct HTTP access to the Dutify suite (Project Management, Wiki, Feature Requests) via the "lite" APIs, which take human-readable names for enum-like values (statuses, priorities, tags, people) but identifiers for structure: a task's `list` is always the list identifier, never its name (see "What lite endpoints actually accept" below).
 
 ## When to use this skill
 
