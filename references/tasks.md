@@ -105,6 +105,8 @@ Content-Type: application/json
 { "status": "In Progress", "priority": "Critical" }
 ```
 
+To move the task, send `"list": "<list identifier>"`, the destination list's identifier from `/lite/context`. A list **name** is a 400 `"List not found"` (the backend looks `list` up by identifier only, on create and on update).
+
 The same `?workspace=` rule applies to GET / PUT / DELETE on `/v1/tasks/lite/{ref}` AND to all sub-resources rooted at it — `/v1/tasks/lite/{ref}/comments`, `/v1/tasks/lite/{ref}/relationships`, `/v1/tasks/lite/{ref}/subtasks` — whenever `{ref}` is a short key. With the stable identifier (opaque, no fixed prefix) the query is optional everywhere.
 
 ## Comment on a task
