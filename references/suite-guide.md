@@ -152,6 +152,8 @@ Response shape (`CustomFieldIconOptionsDTO`):
 }
 ```
 
+⚠️ **Don't send `isPrivate` on `PUT /v1/lists/lite/{id}` or `PUT /v1/folders/lite/{id}` for now.** An update that includes `isPrivate` currently replaces the list's or folder's access grants with none, so every user and team grant is removed and you aren't kept either (T3kvMcBQmt-278, a Dutify Cloud fix is pending). Renaming, icon and color updates without `isPrivate` are safe. Change privacy in the Dutify app.
+
 **Custom fields** — `POST /v1/custom-fields/lite` takes `emoji` + `color`. **This is the one agents miss most.** A column without `emoji` set renders as a default-by-type icon — usually a circle. If you're scripting field creation from a list spec, map each field's semantic purpose to an icon key in the same loop where you set the name:
 
 ```json
