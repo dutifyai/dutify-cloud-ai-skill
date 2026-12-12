@@ -86,6 +86,10 @@ PM exposes a workspace-scoped real-time channel for live UI updates. Two-step ti
 
 Lose the ticket / take longer than 30 s? Just request a fresh one. Server pushes JSON messages typed by `WebsocketEventType` (`task_created`, `task_status_changed`, etc. — same event addresses as webhooks but **underscore-cased instead of dash-cased** on this channel). No client-to-server messages are accepted — read-only.
 
+**Frames are filtered per member.** Each connection only learns about things its member can see:
+- `task_moved_from_list` and `task_added_to_the_list` carry `listIdentifier: null` when the member can't view that list (e.g. a task moved out of, or into, a private list they have no access to). `task_added_to_the_list` also carries `nextToFollowTaskIdentifier: null` when the member can't view that neighbour task. Treat null as "not visible to you", not as "no list"; don't try to resolve it.
+- `task_deleted` reaches only the members who could view the task before it was deleted, so a viewer of the list may get no frame for a private task in it.
+
 Webhook vs WebSocket choice: webhooks for a server-to-server pipeline (durable, retried), WebSocket for a UI-style "connection that's always open" pattern.
 
 ## Activity log read shape
