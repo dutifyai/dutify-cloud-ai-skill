@@ -117,8 +117,8 @@ Each entry from the `/v1/activity-log/...` endpoints is an `ActivityLogDTO`:
 
 **Automation-triggered events.** When an automation rule causes a side-effect (e.g. SET_STATUS changes a status), the resulting activity entry has `userIdentifier: null` (no human actor) and the parsed `data` carries `"triggeredByAutomation": true` plus `"automationName": "<rule name>"`. Don't fall back to the task creator as the actor when `userIdentifier` is null — render the automation as the actor instead.
 
-**Feeds are filtered for the caller.** Every activity feed (and the query endpoint) is cut to what the member your key acts for can see:
-- A row whose `data` names a list, folder, task or custom field you can't view is **left out entirely**, not shown with the id blanked. For example, a task moved out of a private list you have no access to has no "moved from list" row for you. Expect a feed to have fewer rows than events happened, and page with the cursor rather than counting rows.
+**Feeds are filtered for the caller.** Every activity feed (and `POST /v1/activity-log/workspace/{workspaceIdentifier}/query`) is cut to what the member your key acts for can see:
+- A row whose `data` names a list, folder, task or custom field you can't view is **left out entirely**, not shown with the id blanked. For example, a task moved out of a private list you have no access to has no "moved from list" row for you. Expect a feed to have fewer rows than events happened, and page with the cursor rather than counting rows. Exception: references to items that have since been **deleted** are not checked (except a deleted private list, which stays hidden from everyone but the workspace owner and the member who performed that action), so a row can still name a deleted folder, task, field or public list in `data` and `fullPath`.
 - `fullPath` is a `/`-joined chain of identifiers (workspace, space, folders, list, entity). It leaves out folders and lists you can't view, so a path can skip a level. Don't parse it into a fixed depth; use it as a display hint.
 
 Endpoints:
@@ -132,9 +132,10 @@ GET /v1/activity-log/list/{listIdentifier}/full
 GET /v1/activity-log/list/{listIdentifier}/own
 GET /v1/activity-log/task/{taskIdentifier}/full
 GET /v1/activity-log/task/{taskIdentifier}/own
+POST /v1/activity-log/workspace/{workspaceIdentifier}/query
 ```
 
-`full` returns the whole feed at that scope; `own` filters to the current user's actions only. Cursor-paginated with `?size=` (1-100). Scope: `activity_log:read`.
+`full` returns activity on that entity and everything beneath it; `own` returns activity on that entity only (not "my actions": use `/v1/activity-log/user/own` for those). Cursor-paginated with `?size=` (1-100). Scope: `activity_log:read`.
 
 ## Choosing between the three
 
