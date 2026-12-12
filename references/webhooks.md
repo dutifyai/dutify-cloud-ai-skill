@@ -103,7 +103,7 @@ Each entry from the `/v1/activity-log/...` endpoints is an `ActivityLogDTO`:
   "activityType": "TASK_STATUS_CHANGED",
   "activityLevel": "TASK",
   "entityIdentifier": "<task identifier>",
-  "fullPath": "Acme/Engineering/Sprint Backlog/Fix login bug",
+  "fullPath": "<workspace id>/<space id>/<list id>/<task id>",
   "userIdentifier": "<uuid>",
   "userName": "Alice Example",
   "entityName": "Fix login bug",
@@ -116,6 +116,10 @@ Each entry from the `/v1/activity-log/...` endpoints is an `ActivityLogDTO`:
 **Watch out:** the `data` field is a **JSON-encoded string**, not a nested object. To use it programmatically you have to `JSON.parse(entry.data)` after receiving the response. The shape inside `data` varies by `activityType` — there's no single schema; consult the catalog or just inspect by activity type.
 
 **Automation-triggered events.** When an automation rule causes a side-effect (e.g. SET_STATUS changes a status), the resulting activity entry has `userIdentifier: null` (no human actor) and the parsed `data` carries `"triggeredByAutomation": true` plus `"automationName": "<rule name>"`. Don't fall back to the task creator as the actor when `userIdentifier` is null — render the automation as the actor instead.
+
+**Feeds are filtered for the caller.** Every activity feed (and the query endpoint) is cut to what the member your key acts for can see:
+- A row whose `data` names a list, folder, task or custom field you can't view is **left out entirely**, not shown with the id blanked. For example, a task moved out of a private list you have no access to has no "moved from list" row for you. Expect a feed to have fewer rows than events happened, and page with the cursor rather than counting rows.
+- `fullPath` is a `/`-joined chain of identifiers (workspace, space, folders, list, entity). It leaves out folders and lists you can't view, so a path can skip a level. Don't parse it into a fixed depth; use it as a display hint.
 
 Endpoints:
 
