@@ -77,6 +77,8 @@ Verify the signature with `HMAC-SHA256(secret, raw-request-body)` and compare ag
 
 **Retries:** failed deliveries are reattempted at +0s / +1min / +5min (3 attempts total). 2xx responses count as success; 4xx and 5xx both count as failures and trigger retry. After all 3 attempts fail, the delivery row stays in the log marked failed, and you can manually `POST .../deliveries/{deliveryId}/replay` to retry.
 
+**Deliveries follow the subscription creator's access.** For events about items that still exist (created, updated, moved, commented on and so on), a subscription only receives events about things the member who created it can view; events about a private list or task they can't see are skipped, not sent redacted.
+
 ## Real-time updates via WebSocket
 
 PM exposes a workspace-scoped real-time channel for live UI updates. Two-step ticket flow (no JWT in the WebSocket URL):
@@ -117,7 +119,7 @@ Each entry from the `/v1/activity-log/...` endpoints is an `ActivityLogDTO`:
 
 **Automation-triggered events.** When an automation rule causes a side-effect (e.g. SET_STATUS changes a status), the resulting activity entry has `userIdentifier: null` (no human actor) and the parsed `data` carries `"triggeredByAutomation": true` plus `"automationName": "<rule name>"`. Don't fall back to the task creator as the actor when `userIdentifier` is null — render the automation as the actor instead.
 
-**Feeds are filtered for the caller.** Every activity feed (and `POST /v1/activity-log/workspace/{workspaceIdentifier}/query`) is cut to what the member your key acts for can see:
+**Feeds are filtered for the caller.** Every activity feed (and `POST /v1/activity-log/workspace/{workspaceIdentifier}/query`) is cut to what the member your key acts for can see. A `dw_live_` integration key whose `actorMode` is `WORKSPACE` (no named member) is not filtered and sees the whole workspace:
 - A row whose `data` names a list, folder, task or custom field you can't view is **left out entirely**, not shown with the id blanked. For example, a task moved out of a private list you have no access to has no "moved from list" row for you. Expect a feed to have fewer rows than events happened, and page with the cursor rather than counting rows. Exception: references to items that have since been **deleted** are not checked (except a deleted private list, which stays hidden from everyone but the workspace owner and the member who performed that action), so a row can still name a deleted folder, task, field or public list in `data` and `fullPath`.
 - `fullPath` is a `/`-joined chain of identifiers (workspace, space, folders, list, entity). It leaves out folders and lists you can't view, so a path can skip a level. Don't parse it into a fixed depth; use it as a display hint.
 
@@ -128,14 +130,17 @@ GET /v1/activity-log/workspace/{workspaceIdentifier}/full
 GET /v1/activity-log/workspace/{workspaceIdentifier}/own
 GET /v1/activity-log/space/{spaceIdentifier}/full
 GET /v1/activity-log/space/{spaceIdentifier}/own
+GET /v1/activity-log/folder/{folderIdentifier}/full
+GET /v1/activity-log/folder/{folderIdentifier}/own
 GET /v1/activity-log/list/{listIdentifier}/full
 GET /v1/activity-log/list/{listIdentifier}/own
 GET /v1/activity-log/task/{taskIdentifier}/full
 GET /v1/activity-log/task/{taskIdentifier}/own
+GET /v1/activity-log/user/own
 POST /v1/activity-log/workspace/{workspaceIdentifier}/query
 ```
 
-`full` returns activity on that entity and everything beneath it; `own` returns activity on that entity only (not "my actions": use `/v1/activity-log/user/own` for those). Cursor-paginated with `?size=` (1-100). Scope: `activity_log:read`.
+`full` returns activity on that entity and everything beneath it; `own` returns activity on that entity only (not "my actions": use `/v1/activity-log/user/own` for those). The GET feeds are cursor-paginated with `?cursor=` and `?size=` (1-100). The query route takes everything in its JSON body instead: `{"activityTypes": [...], "userIdentifier": "...", "startDate": "...", "endDate": "...", "cursor": "...", "size": 50}`, all optional. Scope: `activity_log:read`.
 
 ## Choosing between the three
 
