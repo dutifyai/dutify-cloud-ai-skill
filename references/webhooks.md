@@ -77,7 +77,7 @@ Verify the signature with `HMAC-SHA256(secret, raw-request-body)` and compare ag
 
 **Retries:** failed deliveries are reattempted at +0s / +1min / +5min (3 attempts total). 2xx responses count as success; 4xx and 5xx both count as failures and trigger retry. After all 3 attempts fail, the delivery row stays in the log marked failed, and you can manually `POST .../deliveries/{deliveryId}/replay` to retry.
 
-**Deliveries follow the subscription creator's access.** A subscription only receives events about things the member who created it can view; events about a private list or task they can't see are skipped, not sent redacted. `task-deleted` is checked against who could view the task *before* it was deleted (the task no longer exists when the delivery is built), so a subscription whose creator could see the list but not the private task gets no delivery for it. Subtasks removed along with a deleted parent still follow the list rule.
+**Deliveries follow the subscription creator's access.** For events about items that still exist (created, updated, moved, commented on and so on), a subscription only receives events about things the member who created it can view; events about a private list or task they can't see are skipped, not sent redacted.
 
 ## Real-time updates via WebSocket
 
