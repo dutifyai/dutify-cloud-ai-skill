@@ -77,7 +77,7 @@ Verify the signature with `HMAC-SHA256(secret, raw-request-body)` and compare ag
 
 **Retries:** failed deliveries are reattempted at +0s / +1min / +5min (3 attempts total). 2xx responses count as success; 4xx and 5xx both count as failures and trigger retry. After all 3 attempts fail, the delivery row stays in the log marked failed, and you can manually `POST .../deliveries/{deliveryId}/replay` to retry.
 
-**Deliveries follow the subscription creator's access.** For Project Management events about items that still exist (created, updated, moved, commented on and so on), a subscription only receives events about things the member who created it can view; events about a private list or task they can't see are skipped, not sent redacted.
+**Deliveries follow the subscription creator's access.** A subscription created by a member (signed in, or with a key that acts for a named member) only receives events about things that member can view, in every product: Project Management, wiki and feature requests. Events about something they can't see are skipped, not sent redacted. Deletions follow the same rule, judged on access just before the delete: deleting a private list, folder, space, task, wiki page or bug only notifies subscriptions whose creator could see it.
 
 ## Real-time updates via WebSocket
 
@@ -91,7 +91,7 @@ Lose the ticket / take longer than 30 s? Just request a fresh one. Server pushes
 **Frames are filtered per member.** Each connection only learns about things its member can see:
 - `task_moved_from_list` and `task_added_to_the_list` carry `listIdentifier: null` when the member can't view that list (e.g. a task moved out of, or into, a private list they have no access to). Treat that null as "not visible to you", not as "no list"; don't try to resolve it.
 - `nextToFollowTaskIdentifier` on `task_added_to_the_list` is null in three cases: the task has no neighbour (e.g. it was moved to the end of the list), the neighbour has been deleted, or the member can't view the neighbour. The frame alone can't tell these apart, so on null, place the task by your own ordering (e.g. at the end) or re-fetch the list order.
-- `task_deleted` for a task deleted directly (single or bulk delete) reaches only the members who could view it before it was deleted, so a viewer of the list may get no frame for a private task in it. Exception: subtasks removed along with a bulk-deleted parent get a `task_deleted` with no title, sent to every member who can view the list.
+- `task_deleted` reaches only the members who could view the task before it was deleted, in a single or bulk delete, so a viewer of the list may get no frame for a private task in it. A single delete's frame lists in `descendantIdentifiers` only the subtasks that member could view. Subtasks removed along with a bulk-deleted parent each get their own `task_deleted` (with no title), sent only to members who could view that subtask.
 
 Webhook vs WebSocket choice: webhooks for a server-to-server pipeline (durable, retried), WebSocket for a UI-style "connection that's always open" pattern.
 
