@@ -77,7 +77,7 @@ Verify the signature with `HMAC-SHA256(secret, raw-request-body)` and compare ag
 
 **Retries:** failed deliveries are reattempted at +0s / +1min / +5min (3 attempts total). 2xx responses count as success; 4xx and 5xx both count as failures and trigger retry. After all 3 attempts fail, the delivery row stays in the log marked failed, and you can manually `POST .../deliveries/{deliveryId}/replay` to retry.
 
-**Deliveries follow the subscription creator's access.** A subscription created by a member (signed in, or with a key that acts for a named member) only receives events about things that member can view, in every product: Project Management, wiki and feature requests. Events about something they can't see are skipped, not sent redacted. Deletions follow the same rule, judged on access just before the delete: deleting a private list, folder, space, task, wiki page or bug only notifies subscriptions whose creator could see it.
+**Deliveries follow the subscription creator's access.** A subscription created by a member (signed in, or with a key that acts for a named member) only receives events about things that member can view, in every product: Project Management, wiki and feature requests. Events about something they can't see are skipped, not sent redacted. Deletions follow the same rule, judged on access just before the delete: deleting a private list, folder, space, task, wiki page or bug only notifies subscriptions whose creator could see it. A `task-deleted` body's `descendantIdentifiers` lists only the subtasks the creator could view.
 
 ## Real-time updates via WebSocket
 
