@@ -66,6 +66,8 @@ Body for `POST` is `CreateInvitationRequest`:
 
 **Watch out:** the field is `workspaceAccessLevelId` — a numeric `Long`, not a stable identifier. Resolve it by listing `/v1/workspaces/{ws}/access-levels` first and reading the `id` field.
 
+**Who can send:** the invitation goes out in the name of the calling member, and you can't grant a level above your own. A `dw_live_` key in workspace-actor mode (`actorMode: WORKSPACE`) has no member behind it, so `POST` returns **403 `ACCESS_DENIED`**. Send with a member-bound key instead (`actorMode: MEMBER`, or a personal key). A successful `POST` returns **201 with no body**: to cancel the invitation later, find its `identifier` with the `GET` above (scope `users:read`).
+
 ## Accept / decline (invitee side)
 
 The invitee uses a separate resource that's **path-prefixed `/invitations` without `/v1`**:
