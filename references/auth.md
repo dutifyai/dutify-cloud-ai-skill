@@ -106,8 +106,8 @@ The complete scope vocabulary (from `ApiKeyScope` enum):
 | Dashboards | `dashboards:read` | `dashboards:write` |
 | Notifications | `notifications:read` | `notifications:write` |
 | Activity log | `activity_log:read` | (no write) |
-| Users | `users:read` | (no write) |
-| Imports | (no read) | `imports:write` |
+| Users | `users:read` | `users:write` (only your own profile, `POST /v1/users/current`) |
+| Imports | `imports:read` (import jobs) | `imports:write` |
 | Lookup tables (`custom-field-types`, `custom-field-icon-options`, `status-types`, `access-levels`, …) | `metadata:read` | (no write) |
 | Wiki pages | `wiki:pages:read` | `wiki:pages:write` |
 | Wiki spaces | `wiki:spaces:read` | `wiki:spaces:write` |
@@ -127,6 +127,13 @@ The complete scope vocabulary (from `ApiKeyScope` enum):
 | Roadmarq settings | `feedback:settings:read` | `feedback:settings:write` |
 | Roadmarq notifications | `feedback:notifications:read` | `feedback:notifications:write` |
 | Roadmarq attachments | `feedback:attachments:read` | `feedback:attachments:write` |
+
+**Which scope a PM path needs:** Dutify checks the scope of the *last* resource word in the path, `:read` for GET and `:write` otherwise. So a nested route takes its innermost resource's scope, not its parent's:
+
+- `POST /v1/sprints/{id}/tasks/add` and `…/tasks/remove` need `tasks:write`, and `GET /v1/sprints/{id}/tasks` needs `tasks:read`, not `sprints:*`.
+- `/v1/tasks/lite/{ref}/relationships` needs `relationships:*`, not `tasks:*`.
+- `GET /v1/workspaces/{ws}/users` (members) needs `users:read`, and `GET /v1/workspaces/{ws}/access-levels` needs `metadata:read`.
+- `GET /v1/users/settings/notifications/all` needs `notifications:read`.
 
 A few endpoints are **hard-denied for API keys regardless of scopes** — `/v1/external-connections/*` and `/v1/internal/*` (which is gated by the separate `X-Internal-Token` shared secret). Don't try to call those with an API key; they always 403.
 
