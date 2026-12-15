@@ -12,7 +12,9 @@ POST   /v1/workspaces/{workspaceIdentifier}/users/transfer-ownership           #
 POST   /v1/workspaces/{workspaceIdentifier}/users/leave                        # the calling user leaves the workspace
 ```
 
-The PATCH body is `UpdateWorkspaceUserRequest` — typically `{userUuid, workspaceAccessLevelId}`. The DELETE path puts the target user's UUID in a query parameter, not the path. The `/leave` endpoint affects the *caller*, not someone you specify.
+The PUT body is `UpdateWorkspaceUserRequest` — typically `{userUuid, workspaceAccessLevelId}`. The DELETE path puts the target user's UUID in a query parameter, not the path. The `/leave` endpoint affects the *caller*, not someone you specify.
+
+> **Not available with an API key.** Dutify refuses API keys on the role change (PUT), removal (DELETE), `transfer-ownership` and `leave` calls above with **403 `ACCESS_DENIED`**. A workspace admin (or, for ownership transfer, the owner; for leaving, the member) does these in the Dutify app while signed in. Listing members (GET) works with a key.
 
 ### The GET returns a paginated ENVELOPE, not an array
 
