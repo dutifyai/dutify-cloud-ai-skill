@@ -14,7 +14,7 @@ Codes you will meet with an API key:
 - `403 WORKSPACE_OUT_OF_SCOPE` — e.g. setting the default workspace to one the key is not bound to.
 - `402 AI_COWORKER_USAGE_EXHAUSTED` — Lens (`POST /api/lens/chat`) when the workspace has no AI Coworker usage left. Not retryable until `total` is above 0: an owner adds usage (a top-up counts as soon as `total` is above 0) or changes the plan (applies at the next reset), or the monthly allowance resets. See [lens-chat.md](lens-chat.md) for the 0-allowance and negative-balance cases.
 
-Bean-validation failures (e.g. missing required fields) return RestEasy's default violation list — typically a JSON object with `parameterViolations` or a plain text body. Treat as `400 BAD_REQUEST`.
+Bean-validation failures are `400` with `errorCode: "BAD_REQUEST"` and `message: "Constraint Violation"`; the detail is in `violations: [{field, message}]`, where `field` is `method.argument.property` (for example `processConversationalRagChat.request.history`). Read `violations`: the message alone doesn't say what to fix. Example: `POST /api/lens/chat` with more than 20 `history` entries gives `History cannot exceed 20 messages`. The MCP adds each violation to its error message and sets `field` to the last path segment.
 
 ## Status code vocabulary
 
