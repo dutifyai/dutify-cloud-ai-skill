@@ -26,6 +26,16 @@ POST https://dutify.ai/api/wiki/v1/workspaces/{wsId}/wiki/spaces/{spaceKey}/page
 
 There is no DELETE endpoint on the lite tag — page deletion goes through the non-lite Wiki Pages API. A plain DELETE archives the page; `?permanent=true` hard-deletes it, and deleting a space removes every page in it. Both of those are irreversible: never send it in the same turn as the request. First tell the user what will be deleted and wait for an explicit yes.
 
+### Publishing an edit
+
+On a published page, a body change through `PUT …/pages/lite/{slug}` is saved as a draft (`hasUnpublishedChanges: true`), and readers keep seeing the published version until the page is published:
+
+```http
+POST https://dutify.ai/api/wiki/v1/workspaces/{wsId}/wiki/spaces/{spaceKey}/pages/{slug}/publish   # tag Wiki Pages (non-lite); body {} or {"changeSummary": "…"}
+```
+
+This is the app's Publish: it writes a version-history entry and fires `wiki.page.published`. A folder is a 400 and a caller without edit access gets a 403. API-key scope: `wiki:pages:write`. In the MCP this is `wiki_publish_page`.
+
 ### Body format — Markdown vs TipTap JSON
 
 **Reading** (`GET …/{slug}`):

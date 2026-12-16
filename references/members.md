@@ -43,7 +43,7 @@ Query parameters:
 
 Members whose underlying account no longer resolves are excluded **before** paging, so `totalCount` is an honest count of resolvable members and pages are a consistent size. (Previously they were dropped *after* the page cut, which produced variable-length pages.)
 
-Scope: `users:read` (no `users:write` scope — invitation/role-change writes flow through the workspace's own scope).
+Scope: `users:read`. Role changes and removals aren't available with a key (see above); invitations use `invitations:write` (see below).
 
 ## Sending and managing invitations
 
@@ -65,6 +65,8 @@ Body for `POST` is `CreateInvitationRequest`:
 ```
 
 **Watch out:** the field is `workspaceAccessLevelId` — a numeric `Long`, not a stable identifier. Resolve it by listing `/v1/workspaces/{ws}/access-levels` first and reading the `id` field.
+
+**Who can send:** the invitation goes out in the name of the calling member, and you can't grant a level above your own. Sending (`POST`) therefore needs a key that acts as a member, with scope `invitations:write`: a personal key (`du_live_`) or a `dw_live_` key in member mode (`actorMode: MEMBER`). A `dw_live_` key in workspace-actor mode (`actorMode: WORKSPACE`) gets **403 `ACCESS_DENIED`** on `POST`. Cancelling (`DELETE`) needs scope `invitations:write`. A workspace key (`dk_live_`) can neither send nor cancel: both get **403 `ACCESS_DENIED`**. With a member key, the member also needs the `MANAGE_USERS` workspace permission to list, send or cancel invitations. A successful `POST` returns **201 with no body**: to cancel the invitation later, find its `identifier` with the `GET` above (scope `users:read`).
 
 ## Accept / decline (invitee side)
 
