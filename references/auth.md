@@ -135,6 +135,14 @@ The complete scope vocabulary (from `ApiKeyScope` enum):
 - `GET /v1/workspaces/{ws}/users` (members) needs `users:read`, and `GET /v1/workspaces/{ws}/access-levels` needs `metadata:read`.
 - `GET /v1/users/settings/notifications/all` needs `notifications:read`.
 
+Exceptions to that rule:
+
+- **Views:** `/v1/views/…` and `/v1/resource-views/…` need `views:*`, even when `lists`, `spaces` or `folders` comes later in the path. `/v1/folders/{id}/views` keeps `folders:*`.
+- **Form submission export:** `POST /v1/forms/{id}/submissions/export` is a download, so it needs `forms:read`.
+- **Activity-log query:** `POST /v1/activity-log/workspace/{ws}/query` changes nothing, so it needs `activity_log:read`.
+- **Workspace roles:** creating, renaming or deleting a workspace's own access levels (`POST`/`PUT`/`DELETE` under `/v1/workspaces/{ws}/access-levels`) needs `workspaces:write`. Lookup tables have no write scope.
+- **Invitations with a member key:** sending or cancelling an invitation needs `invitations:write` ([members.md](members.md)).
+
 A few endpoints are **hard-denied for API keys regardless of scopes** — `/v1/external-connections/*` and `/v1/internal/*` (which is gated by the separate `X-Internal-Token` shared secret). Don't try to call those with an API key; they always 403.
 
 ## Common auth failures
