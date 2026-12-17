@@ -72,7 +72,7 @@ Returns the new task as a flat `LiteTaskResponse` including its short key (`PROJ
 
 - **Date-only vs timed:** a plain day makes a *date-only* date. It is stored as that day at midnight UTC and is overdue only from the next day. A timestamp is a timed date, even at midnight UTC.
 - **The flags:** `startDateIncludeTime` / `dueDateIncludeTime` (`false` = date-only, `true` = timed) set this explicitly on create and update. Omit them to follow the date you send. `false` with a date that isn't midnight UTC is a 400: send the plain day instead. Responses carry both flags.
-- **Numbers are refused:** numbers and digit strings (epoch seconds or milliseconds) get **HTTP 400 `VALIDATION_ERROR`**. The `message` names the field and the accepted forms, and the body carries `details.field` and `details.accepted`. The same applies on update and on the due-/start-date endpoints.
+- **Numbers and unreadable values are refused:** numbers, digit strings (epoch seconds or milliseconds) and values that aren't a readable date get **HTTP 400 `VALIDATION_ERROR`**. The `message` names the field and the accepted forms, and the body carries `details.field` and `details.accepted`. The same applies on update and on the due-/start-date endpoints.
 
 Custom-field `date` values follow their own rules: see [custom-fields.md](custom-fields.md).
 
