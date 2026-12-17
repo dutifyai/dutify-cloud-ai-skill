@@ -106,8 +106,8 @@ The complete scope vocabulary (from `ApiKeyScope` enum):
 | Dashboards | `dashboards:read` | `dashboards:write` |
 | Notifications | `notifications:read` | `notifications:write` |
 | Activity log | `activity_log:read` | (no write) |
-| Users | `users:read` | (no write) |
-| Imports | (no read) | `imports:write` |
+| Users | `users:read` | `users:write` (only your own profile, `POST /v1/users/current`; not with a `dw_live_` key) |
+| Imports | `imports:read` (import jobs) | `imports:write` |
 | Lookup tables (`custom-field-types`, `custom-field-icon-options`, `status-types`, `access-levels`, …) | `metadata:read` | (no write) |
 | Wiki pages | `wiki:pages:read` | `wiki:pages:write` |
 | Wiki spaces | `wiki:spaces:read` | `wiki:spaces:write` |
@@ -127,6 +127,22 @@ The complete scope vocabulary (from `ApiKeyScope` enum):
 | Roadmarq settings | `feedback:settings:read` | `feedback:settings:write` |
 | Roadmarq notifications | `feedback:notifications:read` | `feedback:notifications:write` |
 | Roadmarq attachments | `feedback:attachments:read` | `feedback:attachments:write` |
+
+**Which scope a PM path needs:** Dutify checks the scope of the *last* resource word in the path, `:read` for GET and `:write` otherwise. So a nested route takes its innermost resource's scope, not its parent's:
+
+- `POST /v1/sprints/{id}/tasks/add` and `…/tasks/remove` need `tasks:write`, and `GET /v1/sprints/{id}/tasks` needs `tasks:read`, not `sprints:*`.
+- `/v1/tasks/lite/{ref}/relationships` needs `relationships:*`, not `tasks:*`.
+- `GET /v1/workspaces/{ws}/users` (members) needs `users:read`, and `GET /v1/workspaces/{ws}/access-levels` needs `metadata:read`.
+- `GET /v1/users/settings/notifications/all` needs `notifications:read`, and `PUT /v1/users/settings/notifications/{module}/{channel}` needs `notifications:write`.
+
+Exceptions to that rule:
+
+- **Views:** `/v1/views/…` and `/v1/resource-views/…` need `views:*`, even when `lists`, `spaces` or `folders` comes later in the path. `/v1/folders/{id}/views` keeps `folders:*`.
+- **Form submission export:** `POST /v1/forms/{id}/submissions/export` is a download, so it needs `forms:read`.
+- **Activity-log query:** `POST /v1/activity-log/workspace/{ws}/query` changes nothing, so it needs `activity_log:read`.
+- **Workspace roles:** creating, renaming or deleting a workspace's own access levels (`POST`/`PUT`/`DELETE` under `/v1/workspaces/{ws}/access-levels`) needs `workspaces:write`. Lookup tables have no write scope.
+- **`dw_live_` keys and `/v1/users/…`:** a `dw_live_` key can't make any write request under `/v1/users/`, whatever its scopes. That includes profile and notification-setting updates.
+- **Invitations:** with a personal key (`du_live_`) or a `dw_live_` key in either mode, sending or cancelling an invitation (`POST`/`DELETE` under `/v1/workspaces/{ws}/invitations`) needs `invitations:write`. A workspace key (`dk_live_`) can do neither. Which of these keys may send is in [members.md](members.md).
 
 A few endpoints are **hard-denied for API keys regardless of scopes** — `/v1/external-connections/*` and `/v1/internal/*` (which is gated by the separate `X-Internal-Token` shared secret). Don't try to call those with an API key; they always 403.
 
