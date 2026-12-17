@@ -133,7 +133,7 @@ The complete scope vocabulary (from `ApiKeyScope` enum):
 - `POST /v1/sprints/{id}/tasks/add` and `…/tasks/remove` need `tasks:write`, and `GET /v1/sprints/{id}/tasks` needs `tasks:read`, not `sprints:*`.
 - `/v1/tasks/lite/{ref}/relationships` needs `relationships:*`, not `tasks:*`.
 - `GET /v1/workspaces/{ws}/users` (members) needs `users:read`, and `GET /v1/workspaces/{ws}/access-levels` needs `metadata:read`.
-- `GET /v1/users/settings/notifications/all` needs `notifications:read`.
+- `GET /v1/users/settings/notifications/all` needs `notifications:read`, and `PUT /v1/users/settings/notifications/{module}/{channel}` needs `notifications:write`.
 
 Exceptions to that rule:
 
@@ -141,6 +141,7 @@ Exceptions to that rule:
 - **Form submission export:** `POST /v1/forms/{id}/submissions/export` is a download, so it needs `forms:read`.
 - **Activity-log query:** `POST /v1/activity-log/workspace/{ws}/query` changes nothing, so it needs `activity_log:read`.
 - **Workspace roles:** creating, renaming or deleting a workspace's own access levels (`POST`/`PUT`/`DELETE` under `/v1/workspaces/{ws}/access-levels`) needs `workspaces:write`. Lookup tables have no write scope.
+- **`dw_live_` keys and `/v1/users/…`:** a `dw_live_` key can't make any write request under `/v1/users/`, whatever its scopes. That includes profile and notification-setting updates.
 - **Invitations:** with a personal key (`du_live_`) or a `dw_live_` key in either mode, sending or cancelling an invitation (`POST`/`DELETE` under `/v1/workspaces/{ws}/invitations`) needs `invitations:write`. A workspace key (`dk_live_`) can do neither. Which of these keys may send is in [members.md](members.md).
 
 A few endpoints are **hard-denied for API keys regardless of scopes** — `/v1/external-connections/*` and `/v1/internal/*` (which is gated by the separate `X-Internal-Token` shared secret). Don't try to call those with an API key; they always 403.
