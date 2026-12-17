@@ -68,7 +68,13 @@ Returns the new task as a flat `LiteTaskResponse` including its short key (`PROJ
 
 > ⚠️ **Mandatory custom fields.** A list can mark custom fields *required*. Populate every field with `isMandatory=true` (surfaced per-field in Context Lite) — the API rejects a create or update that leaves one empty with **HTTP 400 `errorCode: "VALIDATION_ERROR"`**, `details.field` = the field's display name, and a `message` that also names it (e.g. `Mandatory custom field 'Priority' requires a value`). PATCH is validated against the *resulting* task state; non-interactive paths (import/automation/recurring/templates) are exempt. Full detail: [custom-fields.md](custom-fields.md) → "Setting field values on a task".
 
-**Dates.** `startDate` and `dueDate` take an ISO-8601 date-time (`2026-12-17T09:00:00Z`) or a calendar day (`2026-12-17`). Numbers and digit strings (epoch seconds or milliseconds) are refused with **HTTP 400 `VALIDATION_ERROR`**: the `message` names the field and the accepted forms, and the body carries `details.field` and `details.accepted`. The same applies on update and on the due-/start-date endpoints. Custom-field `date` values follow their own rules: see [custom-fields.md](custom-fields.md).
+**Dates.** `startDate` and `dueDate` take an ISO-8601 date-time (`2026-12-17T09:00:00Z`) or a calendar day (`2026-12-17`).
+
+- **Date-only vs timed:** a plain day makes a *date-only* date. It is stored as that day at midnight UTC and is overdue only from the next day. A timestamp is a timed date, even at midnight UTC.
+- **The flags:** `startDateIncludeTime` / `dueDateIncludeTime` (`false` = date-only, `true` = timed) set this explicitly on create and update. Omit them to follow the date you send. `false` with a date that isn't midnight UTC is a 400: send the plain day instead. Responses carry both flags.
+- **Numbers are refused:** numbers and digit strings (epoch seconds or milliseconds) get **HTTP 400 `VALIDATION_ERROR`**. The `message` names the field and the accepted forms, and the body carries `details.field` and `details.accepted`. The same applies on update and on the due-/start-date endpoints.
+
+Custom-field `date` values follow their own rules: see [custom-fields.md](custom-fields.md).
 
 ### Retry-safety: the `Idempotency-Key` header
 
