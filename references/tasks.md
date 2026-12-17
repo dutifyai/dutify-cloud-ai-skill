@@ -68,6 +68,8 @@ Returns the new task as a flat `LiteTaskResponse` including its short key (`PROJ
 
 > ⚠️ **Mandatory custom fields.** A list can mark custom fields *required*. Populate every field with `isMandatory=true` (surfaced per-field in Context Lite) — the API rejects a create or update that leaves one empty with **HTTP 400 `errorCode: "VALIDATION_ERROR"`**, `details.field` = the field's display name, and a `message` that also names it (e.g. `Mandatory custom field 'Priority' requires a value`). PATCH is validated against the *resulting* task state; non-interactive paths (import/automation/recurring/templates) are exempt. Full detail: [custom-fields.md](custom-fields.md) → "Setting field values on a task".
 
+**Dates.** `startDate` and `dueDate` take an ISO-8601 date-time (`2026-12-17T09:00:00Z`) or a calendar day (`2026-12-17`). Numbers and digit strings (epoch seconds or milliseconds) are refused with **HTTP 400 `VALIDATION_ERROR`**: the `message` names the field and the accepted forms, and the body carries `details.field` and `details.accepted`. The same applies on update and on the due-/start-date endpoints. Custom-field `date` values follow their own rules: see [custom-fields.md](custom-fields.md).
+
 ### Retry-safety: the `Idempotency-Key` header
 
 `POST /v1/tasks/lite` (and a handful of other create endpoints — folders, spaces) is annotated `@Idempotent`. Pass an `Idempotency-Key: <opaque-string>` header to opt into deduplication.
