@@ -106,7 +106,7 @@ The complete scope vocabulary (from `ApiKeyScope` enum):
 | Dashboards | `dashboards:read` | `dashboards:write` |
 | Notifications | `notifications:read` | `notifications:write` |
 | Activity log | `activity_log:read` | (no write) |
-| Users | `users:read` | `users:write` (only your own profile, `POST /v1/users/current`) |
+| Users | `users:read` | `users:write` (only your own profile, `POST /v1/users/current`; not with a `dw_live_` key) |
 | Imports | `imports:read` (import jobs) | `imports:write` |
 | Lookup tables (`custom-field-types`, `custom-field-icon-options`, `status-types`, `access-levels`, …) | `metadata:read` | (no write) |
 | Wiki pages | `wiki:pages:read` | `wiki:pages:write` |
