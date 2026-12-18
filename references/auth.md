@@ -146,7 +146,7 @@ Exceptions to that rule:
 
 A few endpoints are **hard-denied for API keys regardless of scopes** — `/v1/external-connections/*` and `/v1/internal/*` (which is gated by the separate `X-Internal-Token` shared secret). Don't try to call those with an API key; they always 403.
 
-Two account actions are refused for every API key in the same way, whatever its scopes: changing the account password (`/v1/users/current/password`) and transferring workspace ownership (`POST /v1/workspaces/{ws}/users/transfer-ownership`). Both return `403 ACCESS_DENIED`; the user does them in the Dutify app while signed in.
+Two account actions are refused for every API key in the same way, whatever its scopes: changing the account password (`/v1/users/current/password`) and transferring workspace ownership (`POST /v1/workspaces/{ws}/users/transfer-ownership`). Both return `403 ACCESS_DENIED` (a personal key with no workspace selected gets `400 WORKSPACE_REQUIRED` first); the user does them in the Dutify app while signed in.
 
 ## Common auth failures
 
