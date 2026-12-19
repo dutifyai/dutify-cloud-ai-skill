@@ -65,11 +65,12 @@ These are the actual `errorCode` enum values PM emits, not HTTP reason phrases. 
 
 | Status | Typical PM `errorCode` | Meaning | What to do |
 |---|---|---|---|
-| 400 | `VALIDATION_ERROR` | Validation, bad enum, missing required field, bad input shape | Check `details.field` + `details.validOptions`, retry once |
+| 400 | `VALIDATION_ERROR` | Validation, bad enum, missing required field, bad input shape | Check `details.field` (and `details.validOptions` for a name that didn't match) when present; otherwise the `message` names the problem. Retry once |
 | 400 | `OPERATION_NOT_ALLOWED` | Business-logic refusal (e.g. can't delete SYSTEM type, can't move to closed list) | Read `message`; do not blind-retry |
 | 401 | `AUTHENTICATION_FAILED` | Bad / missing key, expired token | Stop — ask the user for a valid `dk_live_…` workspace key, `du_live_…` personal key or `dw_live_…` integration key. Don't retry or switch credentials |
 | 402 | `QUOTA_EXCEEDED` | Plan limit hit (seats, lists, automations, …) | Surface to user; cannot retry without upgrade |
-| 403 | `ACCESS_DENIED` | Workspace in path differs from the personal-key selection or workspace-key binding, or required scope/permission missing | Use the bound workspace identifier; check the key's scopes |
+| 403 | `WORKSPACE_OUT_OF_SCOPE` | The request named a workspace other than the personal-key selection or workspace-key binding | Use that workspace's identifier; don't retry with another |
+| 403 | `ACCESS_DENIED` | Required scope or permission missing, or an endpoint API keys can't use | Check the key's scopes; don't retry with other credentials |
 | 404 | resource-specific (`TASK_NOT_FOUND`, `WORKSPACE_NOT_FOUND`, `TASK_TYPE_NOT_FOUND`, `LIST_NOT_FOUND`, …) | Resource doesn't exist or isn't visible to this key | Verify the identifier; list to confirm |
 | 409 | `ALREADY_EXISTS` / `NAME_ALREADY_EXISTS` | Duplicate name, key, or unique constraint hit | User may want to update instead |
 | 409 | `CONCURRENT_MODIFICATION` | Someone else changed the resource between your fetch and write | Re-fetch and re-apply |
@@ -80,7 +81,7 @@ These are the actual `errorCode` enum values PM emits, not HTTP reason phrases. 
 
 **403 vs 404 on task routes:** some non-lite `/v1/tasks/{taskIdentifier}/…` routes need more than view access: COMMENT, EDIT or FULL. Examples are custom-field votes (COMMENT) and custom-field file uploads (EDIT). If the caller can view the task but has a lower access level than the route needs, the answer is `403 ACCESS_DENIED`. Don't retry; ask for a higher access level on the task. A `404` about the task itself means the task doesn't exist or the caller can't view it. A `404` whose `errorCode` names a nested resource, such as `CUSTOM_FIELD_VALUE_NOT_FOUND`, is about that resource, not the task. This rule doesn't cover the `/v1/tasks/lite/…` routes.
 
-There is **no** `BAD_REQUEST`, `UNAUTHORIZED`, `NOT_FOUND`, `CONFLICT`, `RATE_LIMITED`, `SERVER_ERROR`, or `AMBIGUOUS_WORKSPACE` code in PM. Workspace name collisions don't fail — `LiteWorkspaceContextService` silently picks the first match by `name`. To target a specific workspace deterministically, use the **identifier** in the path (and when a key is bound, the identifier MUST equal the bound one or you get `403 ACCESS_DENIED` from the API-key scope filter, before any name resolution happens).
+There is **no** `BAD_REQUEST`, `UNAUTHORIZED`, `NOT_FOUND`, `CONFLICT`, `RATE_LIMITED`, `SERVER_ERROR`, or `AMBIGUOUS_WORKSPACE` code in PM. Workspace name collisions don't fail — `LiteWorkspaceContextService` silently picks the first match by `name`. To target a specific workspace deterministically, use the **identifier** in the path (and when a key is bound, the identifier MUST equal the bound one or you get `403 WORKSPACE_OUT_OF_SCOPE` from the API-key scope filter, before any name resolution happens).
 
 ## Rate-limit response
 
