@@ -23,6 +23,8 @@ A `dk_live_…` workspace key is bound to exactly one workspace at provisioning 
 
 > A request whose path, query or JSON body names a workspace other than the key's bound one (for a personal key, the selected one) gets `403 WORKSPACE_OUT_OF_SCOPE`.
 
+A workspace in the path is checked before the key's scopes. One in the query or body is checked after them, so a key that also lacks the scope gets `403 ACCESS_DENIED` first.
+
 Implications:
 
 - You can't operate across multiple workspaces with one key. To act on a different workspace, provision a separate key. Never pass another workspace's identifier with a workspace key (in the path, `?workspace=` or `?workspaceIdentifier=`): tell the user the key does not reach that workspace.
