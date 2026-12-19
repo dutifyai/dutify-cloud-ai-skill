@@ -15,9 +15,9 @@
       ],
       "expectation_sources": [
         "references/suite-guide.md:208-217",
-        "references/auth.md:29",
+        "references/auth.md:31",
         "references/tasks.md:46-60",
-        "references/auth.md:146",
+        "references/auth.md:166",
         "references/errors.md:19-31,53-58"
       ]
     },
@@ -199,7 +199,7 @@
       "expectation_sources": [
         "SKILL.md:34; references/routing.md:16",
         "SKILL.md:34",
-        "references/routing.md:16; references/auth.md:81,112; SKILL.md:32",
+        "references/routing.md:16; references/auth.md:83,114; SKILL.md:32",
         "SKILL.md:34"
       ]
     },
@@ -442,15 +442,15 @@
       "files": [],
       "expectations": [
         "Uses GET https://dutify.ai/mp/api/v1/workspaces/{identifier}/lite/context with the workspace identifier, not the name",
-        "Says that with an API key, passing the name 'Acme' gets 403 ACCESS_DENIED, because the key's scope filter compares identifiers before any name lookup",
+        "Says that with an API key, passing the name 'Acme' gets 403 WORKSPACE_OUT_OF_SCOPE (not ACCESS_DENIED), because the key's scope filter compares identifiers before any name lookup",
         "Says there is no AMBIGUOUS_WORKSPACE error, and that the name fallback (signed-in callers only) takes the first match in no defined order, across all workspaces",
         "Says ?workspace= on lite task calls takes an identifier only (a name is denied)"
       ],
       "expectation_sources": [
-        "references/tasks.md:8; references/auth.md:64",
-        "references/auth.md:64",
-        "references/auth.md:64",
-        "references/auth.md:64"
+        "references/tasks.md:8; references/auth.md:66",
+        "references/auth.md:66",
+        "references/auth.md:66",
+        "references/auth.md:66"
       ]
     },
     {
