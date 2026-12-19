@@ -70,7 +70,7 @@ These are the actual `errorCode` enum values PM emits, not HTTP reason phrases. 
 | 401 | `AUTHENTICATION_FAILED` | Bad / missing key, expired token | Stop — ask the user for a valid `dk_live_…` workspace key, `du_live_…` personal key or `dw_live_…` integration key. Don't retry or switch credentials |
 | 402 | `QUOTA_EXCEEDED` | Plan limit hit (seats, lists, automations, …) | Surface to user; cannot retry without upgrade |
 | 403 | `WORKSPACE_OUT_OF_SCOPE` | The request named a workspace other than the personal-key selection or workspace-key binding | Use that workspace's identifier; don't retry with another |
-| 403 | `ACCESS_DENIED` | Required scope or permission missing, or an endpoint API keys can't use | Check the key's scopes; don't retry with other credentials |
+| 403 | `ACCESS_DENIED` | Required scope or permission missing, or an endpoint API keys can't use. On Wiki and Feature Requests, also a workspace other than the key's | Check the key's scopes; don't retry with other credentials |
 | 404 | resource-specific (`TASK_NOT_FOUND`, `WORKSPACE_NOT_FOUND`, `TASK_TYPE_NOT_FOUND`, `LIST_NOT_FOUND`, …) | Resource doesn't exist or isn't visible to this key | Verify the identifier; list to confirm |
 | 409 | `ALREADY_EXISTS` / `NAME_ALREADY_EXISTS` | Duplicate name, key, or unique constraint hit | User may want to update instead |
 | 409 | `CONCURRENT_MODIFICATION` | Someone else changed the resource between your fetch and write | Re-fetch and re-apply |
