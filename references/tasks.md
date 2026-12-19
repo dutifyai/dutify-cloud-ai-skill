@@ -73,7 +73,7 @@ Returns the new task as a flat `LiteTaskResponse` including its short key (`PROJ
 - **Date-only vs timed:** a plain day makes a *date-only* date. It is stored as that day at midnight UTC and is overdue only from the next day. A timestamp is a timed date, even at midnight UTC.
 - **The flags:** `startDateIncludeTime` / `dueDateIncludeTime` (`false` = date-only, `true` = timed) set this explicitly on create and update. Omit them to follow the date you send. `false` with a date that isn't midnight UTC is a 400: send the plain day instead. Responses carry both flags.
 - **Numbers and unreadable values are refused:** numbers, digit strings (epoch seconds or milliseconds) and values that aren't a readable date get **HTTP 400 `VALIDATION_ERROR`**. The `message` names the field and the accepted forms, and the body carries `details.field` and `details.accepted`. The same applies on update and on the due-/start-date endpoints.
-- **Leaving and clearing dates:** Omit a date to leave it as it is (unset on create); to clear one on update, pass null. Don't send an empty or blank string; it may be rejected.
+- **Leaving and clearing dates:** Omit a date to leave it as it is (unset on create); to clear one on update, pass null. Don't send an empty or blank string; it may be rejected. This holds for create and PATCH: a full `PUT` replaces the task, so it clears any date you leave out. Send back the dates you want to keep.
 
 Custom-field `date` values follow their own rules: see [custom-fields.md](custom-fields.md).
 
