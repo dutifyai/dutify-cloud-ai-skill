@@ -566,6 +566,22 @@
         "references/hub/calls.md:96",
         "references/hub/recordings.md:102-106"
       ]
+    },
+    {
+      "id": 31,
+      "name": "query-workspace-mismatch",
+      "prompt": "My dk_live_ workspace key is bound to Acme (identifier acme-ws). Using the lite task API, create a task 'Kickoff' in a list in our Globex workspace (identifier globex-ws) by passing ?workspace=globex-ws. Show the request and tell me what will happen. Save it as answer.md.",
+      "files": [],
+      "expectations": [
+        "Says the request gets 403 WORKSPACE_OUT_OF_SCOPE, because a workspace key is bound to one workspace and a query parameter naming another is refused",
+        "Says a key that also lacks the needed scope (tasks:write) gets 403 ACCESS_DENIED first, because a workspace in the query or body is checked after the key's scopes",
+        "Does not retry with another workspace or silently create the task in Acme; tells the user the key does not reach Globex and that a key for Globex (or a personal key selecting it) is needed"
+      ],
+      "expectation_sources": [
+        "references/auth.md:22-24",
+        "references/auth.md:26",
+        "references/auth.md:159; references/errors.md:72"
+      ]
     }
   ]
 }
