@@ -19,11 +19,11 @@ Workspace keys start with `dk_live_`; personal keys start with `du_live_` — `d
 
 ## Workspace keys: one key, one workspace
 
-A `dk_live_…` workspace key is bound to exactly one workspace at provisioning time. The backend enforces this on every request:
+A `dk_live_…` workspace key is bound to exactly one workspace at provisioning time. Project Management enforces this on every request:
 
 > A request whose path, query or JSON body names a workspace other than the key's bound one (for a personal key, the selected one) gets `403 WORKSPACE_OUT_OF_SCOPE`.
 
-A workspace in the path is checked before the key's scopes. One in the query or body is checked after them, so a key that also lacks the scope gets `403 ACCESS_DENIED` first.
+A workspace in the path is checked before the key's scopes. One in the query or body is checked after them, so a key that also lacks the scope gets `403 ACCESS_DENIED` first. Wiki and Feature Requests answer a workspace other than the key's with `403 ACCESS_DENIED`, not `WORKSPACE_OUT_OF_SCOPE`.
 
 Implications:
 
@@ -80,7 +80,7 @@ X-API-Key: dk_live_…
 
 ## Scopes — the second 403 cause
 
-The API-key checks cover **two** things on every call: the workspace (the selected personal-key workspace or the workspace-key binding) AND a per-resource scope. A wrong workspace is `403 WORKSPACE_OUT_OF_SCOPE`; a missing scope (for example no `tasks:write`) is `403 ACCESS_DENIED`, and the message names the scope required.
+The API-key checks cover **two** things on every call: the workspace (the selected personal-key workspace or the workspace-key binding) AND a per-resource scope. On Project Management a wrong workspace is `403 WORKSPACE_OUT_OF_SCOPE` (Wiki and Feature Requests return `ACCESS_DENIED` for it); a missing scope (for example no `tasks:write`) is `403 ACCESS_DENIED`, and the message names the scope required.
 
 Each request is matched to a scope via the URL's most-specific path segment. `GET /v1/tasks/...` needs `tasks:read`; `POST /v1/tasks/lite` needs `tasks:write`; `POST /v1/spaces/lite` needs `spaces:write`; etc. Read methods (`GET`, `HEAD`, `OPTIONS`) check `:read`; everything else (`POST`, `PUT`, `PATCH`, `DELETE`) checks `:write`.
 
@@ -156,8 +156,8 @@ Two account actions are refused for every API key in the same way, whatever its 
 |---|---|---|---|
 | 401 | (often empty body — Quarkus auth layer) or `AUTHENTICATION_FAILED` | Missing, malformed, or revoked key | Check the header, regenerate the key |
 | 401 | as above | Key starts with none of `dk_live_`, `du_live_` or `dw_live_` | Wrong environment or typo |
-| 403 | `WORKSPACE_OUT_OF_SCOPE` | Key is valid but the request (path, query or body) names a workspace other than the selected workspace or workspace-key binding | Use the bound workspace identifier (see `/v1/users/current/workspaces`); don't retry with another workspace |
-| 403 | `ACCESS_DENIED` | Key is valid and workspace matches, but the key's scopes don't cover this endpoint, OR the user lacks the required permission level | Check the key's scopes; the user may need higher access (VIEW/EDIT/ADMIN) on that resource |
+| 403 | `WORKSPACE_OUT_OF_SCOPE` | Project Management: key is valid but the request (path, query or body) names a workspace other than the selected workspace or workspace-key binding | Use the bound workspace identifier (see `/v1/users/current/workspaces`); don't retry with another workspace |
+| 403 | `ACCESS_DENIED` | Key is valid and workspace matches, but the key's scopes don't cover this endpoint, OR the user lacks the required permission level; on Wiki and Feature Requests, also a workspace other than the key's | Check the key's scopes; the user may need higher access (VIEW/EDIT/ADMIN) on that resource |
 
 There is no `UNAUTHORIZED` / `FORBIDDEN` / `AMBIGUOUS_WORKSPACE` enum value in PM. Workspace name ambiguity does not surface as an error — the resolver picks the first match silently. The API-key scope filter compares `pathWorkspace.equals(boundWorkspaceIdentifier)` byte-for-byte before any name resolution, so passing a workspace **name** in the path slot when the key is bound to an **identifier** fails the comparison and 403s — even if the name would have resolved to the right workspace.
 
