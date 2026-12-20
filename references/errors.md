@@ -52,6 +52,7 @@ def normalize_error(payload, status):
 
 When `validOptions` is present:
 
+0. If the `message` says the name is **ambiguous** (several names differ only in case), don't choose between them yourself: send the exact name from `lite/context`, or ask the user which one they meant.
 1. Look at `provided` vs. `validOptions`. The user (or the LLM that built the payload) typed something close to a real value.
 2. Pick the closest match (case-insensitive substring or smallest Levenshtein distance is usually obvious).
 3. Retry the call **once** with the corrected value.
