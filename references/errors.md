@@ -65,7 +65,7 @@ These are the actual `errorCode` enum values PM emits, not HTTP reason phrases. 
 
 | Status | Typical PM `errorCode` | Meaning | What to do |
 |---|---|---|---|
-| 400 | `VALIDATION_ERROR` | Validation, bad enum, missing required field, bad input shape | Check `details.field` (and `details.validOptions` for a name that didn't match) when present; otherwise the `message` names the problem. On a lite task create (`POST /v1/tasks/lite`), a blank title, a missing or unknown list and a blank assignee entry are named there (`title`, `list`, `assignees`), as is a full update (`PUT`) that sends a name-based field without `list` (`list`). Retry once |
+| 400 | `VALIDATION_ERROR` | Validation, bad enum, missing required field, bad input shape | Check `details.field` (and `details.validOptions` for a name that didn't match) when present; otherwise the `message` names the problem. On a lite task create (`POST /v1/tasks/lite`), a blank title, neither list nor parent, an unknown list and a blank assignee entry are named there (`title`, `list`, `assignees`), as is a full update (`PUT`) that sends a name-based field without `list` (`list`). Retry once |
 | 400 | `OPERATION_NOT_ALLOWED` | Business-logic refusal (e.g. can't delete SYSTEM type, can't move to closed list) | Read `message`; do not blind-retry |
 | 401 | `AUTHENTICATION_FAILED` | Bad / missing key, expired token | Stop — ask the user for a valid `dk_live_…` workspace key, `du_live_…` personal key or `dw_live_…` integration key. Don't retry or switch credentials |
 | 402 | `QUOTA_EXCEEDED` | Plan limit hit (seats, lists, automations, …) | Surface to user; cannot retry without upgrade |
