@@ -386,7 +386,7 @@
         "Uses PATCH https://dutify.ai/mp/api/v1/tasks/lite/PROJ-7?workspace={wsId}, including ?workspace= because the ref is a short key",
         "Sends the body {\"status\": \"In Progress\"}, the exact name from the list's statuses",
         "Says status names match ignoring case when only one name matches that way, so \"in progress\" would also resolve here, and that an exact name is safest because names differing only in case are ambiguous",
-        "Says that an ambiguous or unknown name gets a 400 VALIDATION_ERROR whose details.validOptions lists the names, and the agent retries once with a verbatim valid option and then stops"
+        "Says that an ambiguous or unknown name gets a 400 VALIDATION_ERROR, and the agent retries once with the exact name (from lite/context or the error's details) and then stops"
       ],
       "expectation_sources": [
         "references/tasks.md:109-116",
