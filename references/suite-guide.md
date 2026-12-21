@@ -153,6 +153,8 @@ Response shape (`CustomFieldIconOptionsDTO`):
 }
 ```
 
+**Access:** creating a folder (`POST /v1/folders/lite`) needs EDIT access to the space; creating a list needs EDIT access to the named folder, or to the space when no folder is named. Without it the request fails with **403 `ACCESS_DENIED`** and nothing is created. A space or folder you can't view fails like an unknown name (**400**).
+
 **Custom fields** — `POST /v1/custom-fields/lite` takes `emoji` + `color`. **This is the one agents miss most.** A column without `emoji` set renders as a default-by-type icon — usually a circle. If you're scripting field creation from a list spec, map each field's semantic purpose to an icon key in the same loop where you set the name:
 
 ```json

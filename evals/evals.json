@@ -14,7 +14,7 @@
         "Error handling reads PM's nested envelope (errorCode, message, details.validOptions); a VALIDATION_ERROR with validOptions is corrected and retried at most once (transport retries such as 429 backoff are fine)"
       ],
       "expectation_sources": [
-        "references/suite-guide.md:209-218",
+        "references/suite-guide.md:211-220",
         "references/auth.md:31",
         "references/tasks.md:46-60",
         "references/auth.md:166",
@@ -73,7 +73,7 @@
       ],
       "expectation_sources": [
         "references/task-types.md:101-102",
-        "references/task-types.md:98-99; references/suite-guide.md:179",
+        "references/task-types.md:98-99; references/suite-guide.md:181",
         "references/task-types.md:76-87",
         "references/task-types.md:92-93",
         "references/task-types.md:90"
@@ -93,7 +93,7 @@
       ],
       "expectation_sources": [
         "references/tasks.md:31,38",
-        "references/suite-guide.md:179; references/tasks.md:40",
+        "references/suite-guide.md:181; references/tasks.md:40",
         "references/task-types.md:38",
         "references/task-types.md:30-38",
         "references/suite-guide.md:92-93"
