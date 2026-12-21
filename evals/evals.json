@@ -181,7 +181,7 @@
       ],
       "expectation_sources": [
         "references/connector.md:20; references/hub/connector.md:3,5",
-        "references/tasks.md:94,104",
+        "references/tasks.md:109,123",
         "references/hub/connector.md:7"
       ]
     },
@@ -389,7 +389,7 @@
         "Says that on a miss the 400 VALIDATION_ERROR body has details.validOptions, and the agent retries once with a verbatim valid option and then stops"
       ],
       "expectation_sources": [
-        "references/tasks.md:94-97",
+        "references/tasks.md:109-116",
         "references/suite-guide.md:90",
         "references/suite-guide.md:90",
         "references/errors.md:19-31,53-58"
@@ -514,9 +514,9 @@
         "Says creating tasks this way does not change existing tasks without a status (it applies to new tasks only), and that setting the list's default status (defaultStatusIdentifier) is what fills those old tasks"
       ],
       "expectation_sources": [
-        "references/tasks.md:65",
-        "references/tasks.md:65",
-        "references/tasks.md:65"
+        "references/tasks.md:69",
+        "references/tasks.md:69",
+        "references/tasks.md:69"
       ]
     },
     {
@@ -546,9 +546,9 @@
         "Says the default must be set via the rich PUT /v1/lists/{identifier} (defaultStatusIdentifier), because the lite list endpoint cannot set a default"
       ],
       "expectation_sources": [
-        "references/tasks.md:65",
-        "references/tasks.md:65",
-        "references/tasks.md:65"
+        "references/tasks.md:69",
+        "references/tasks.md:69",
+        "references/tasks.md:69"
       ]
     },
     {
