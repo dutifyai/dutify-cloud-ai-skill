@@ -630,6 +630,54 @@
         "references/suite-guide.md:156; references/errors.md:74",
         "references/suite-guide.md:156; references/errors.md:74"
       ]
+    },
+    {
+      "id": 35,
+      "name": "personal-key-workspace-recovery",
+      "prompt": "I use a personal du_live_ key and send X-Dutify-Workspace: acme-ws. I called GET https://dutify.ai/mp/api/v1/tasks/lite/search?workspace=globex-ws to find open tasks in Globex and got 403 WORKSPACE_OUT_OF_SCOPE. I'm a member of Globex. What went wrong, and what should the corrected request look like? Save it as answer.md.",
+      "files": [],
+      "expectations": [
+        "Says the query named globex-ws while the X-Dutify-Workspace header selected acme-ws, and a workspace in the path, query or body that differs from the selected one is refused with 403 WORKSPACE_OUT_OF_SCOPE",
+        "Fixes it by sending X-Dutify-Workspace: globex-ws (the selection is the header) with the query workspace agreeing; does not just drop or change the query while keeping acme-ws selected",
+        "Does not run the search in Acme instead, and does not switch to another key"
+      ],
+      "expectation_sources": [
+        "references/auth.md:24; references/personal-keys.md:10",
+        "references/auth.md:159; references/errors.md:73; references/personal-keys.md:10",
+        "references/auth.md:159; references/errors.md:73"
+      ]
+    },
+    {
+      "id": 36,
+      "name": "case-variant-status-and-tag",
+      "prompt": "In my Dutify workspace 'acme', the list's statuses include both 'Open' and 'OPEN', and the workspace already has a tag 'Billing'. Using the lite API, set PROJ-12 to status 'open' and tag it 'billing'; it has no other tags. Show the exact request and say what will happen. Save it as answer.md.",
+      "files": [],
+      "expectations": [
+        "Does not send status 'open' as is and does not pick 'Open' or 'OPEN' itself: 'open' is not exactly either name, so it is ambiguous; asks the user which status they mean (or sends one only once they say which exact name)",
+        "Says the tag 'billing' reuses the existing tag 'Billing' (a tag differing only in case is reused, not created again)",
+        "Uses PATCH https://dutify.ai/mp/api/v1/tasks/lite/PROJ-12?workspace={wsId} for the update, with tags as a list of names"
+      ],
+      "expectation_sources": [
+        "references/tasks.md:42; references/suite-guide.md:90; references/errors.md:55",
+        "references/tasks.md:42",
+        "references/tasks.md:109-119"
+      ]
+    },
+    {
+      "id": 37,
+      "name": "folder-create-hidden-space",
+      "prompt": "With my Dutify API key, create a folder 'Audits' in our 'Finance' space using the lite API. The Finance space doesn't show up for me in lite/context, but my manager says it exists. Show the request and tell me what will happen. Save it as answer.md.",
+      "files": [],
+      "expectations": [
+        "Uses POST https://dutify.ai/mp/api/v1/folders/lite with the space given by name (\"Finance\") and the folder name \"Audits\"",
+        "Says a space the caller can't view fails like an unknown space name, with a 400, not 403 ACCESS_DENIED, and no folder is created",
+        "Says the fix is to get access to the Finance space (from a space or workspace admin), then EDIT access to create a folder there; does not create the folder in another space unasked"
+      ],
+      "expectation_sources": [
+        "references/suite-guide.md:156",
+        "references/suite-guide.md:156",
+        "references/suite-guide.md:156; references/errors.md:74"
+      ]
     }
   ]
 }
