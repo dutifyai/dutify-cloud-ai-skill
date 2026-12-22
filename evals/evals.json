@@ -14,11 +14,11 @@
         "Error handling reads PM's nested envelope (errorCode, message, details.validOptions); a VALIDATION_ERROR with validOptions is corrected and retried at most once (transport retries such as 429 backoff are fine)"
       ],
       "expectation_sources": [
-        "references/suite-guide.md:208-217",
+        "references/suite-guide.md:211-220",
         "references/auth.md:31",
         "references/tasks.md:46-60",
         "references/auth.md:166",
-        "references/errors.md:19-31,53-58"
+        "references/errors.md:19-31,53-59"
       ]
     },
     {
@@ -73,7 +73,7 @@
       ],
       "expectation_sources": [
         "references/task-types.md:101-102",
-        "references/task-types.md:98-99; references/suite-guide.md:178",
+        "references/task-types.md:98-99; references/suite-guide.md:181",
         "references/task-types.md:76-87",
         "references/task-types.md:92-93",
         "references/task-types.md:90"
@@ -93,10 +93,10 @@
       ],
       "expectation_sources": [
         "references/tasks.md:31,38",
-        "references/suite-guide.md:178; references/tasks.md:40",
+        "references/suite-guide.md:181; references/tasks.md:40",
         "references/task-types.md:38",
         "references/task-types.md:30-38",
-        "references/suite-guide.md:91-92"
+        "references/suite-guide.md:92-93"
       ]
     },
     {
@@ -329,7 +329,7 @@
       ],
       "expectation_sources": [
         "references/task-types.md:50",
-        "references/suite-guide.md:101-103",
+        "references/suite-guide.md:102-104",
         "references/task-types.md:47-53",
         "references/task-types.md:56",
         "references/task-types.md:58"
@@ -384,15 +384,15 @@
       "files": [],
       "expectations": [
         "Uses PATCH https://dutify.ai/mp/api/v1/tasks/lite/PROJ-7?workspace={wsId}, including ?workspace= because the ref is a short key",
-        "Sends the body {\"status\": \"In Progress\"} with the exact-case name, not \"in progress\"",
-        "Says lite name matching is exact and case-sensitive, so \"in progress\" does not resolve",
-        "Says that on a miss the 400 VALIDATION_ERROR body has details.validOptions, and the agent retries once with a verbatim valid option and then stops"
+        "Sends the body {\"status\": \"In Progress\"}, the exact name from the list's statuses",
+        "Says status names match ignoring case when only one name matches that way, so \"in progress\" would also resolve here, and that an exact name is safest because names differing only in case are ambiguous",
+        "Says that if the status is refused with a 400 VALIDATION_ERROR, the agent retries once with the exact name from lite/context (or the error's details) and then stops"
       ],
       "expectation_sources": [
         "references/tasks.md:109-116",
         "references/suite-guide.md:90",
-        "references/suite-guide.md:90",
-        "references/errors.md:19-31,53-58"
+        "references/tasks.md:42; references/suite-guide.md:90",
+        "references/tasks.md:42; references/errors.md:19-31,53-59"
       ]
     },
     {
@@ -580,7 +580,7 @@
       "expectation_sources": [
         "references/auth.md:22-24",
         "references/auth.md:26",
-        "references/auth.md:159; references/errors.md:72"
+        "references/auth.md:159; references/errors.md:73"
       ]
     }
   ]

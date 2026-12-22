@@ -175,5 +175,59 @@ class VersionMentionTests(unittest.TestCase):
         self.assertEqual(Skill(self, "bump the frontmatter `version` **and** the `VERSION` file").errors(), [])
 
 
+
+def cites(*sources):
+    return {"evals": [{"id": 0, "prompt": "p", "expectations": ["e"] * len(sources),
+                       "expectation_sources": list(sources)}]}
+
+
+class CitationTests(unittest.TestCase):
+    REFS = {"tasks.md": "# Tasks\n\nline three\nline four\n"}
+
+    def errors(self, *sources):
+        return Skill(self, evals=cites(*sources), refs=self.REFS).errors()
+
+    def test_lines_and_ranges_inside_the_file_pass(self):
+        self.assertEqual(self.errors("references/tasks.md:1,3-4; SKILL.md:1-2"), [])
+
+    def test_free_text_is_left_alone(self):
+        self.assertEqual(self.errors("eval prompt (instruction)"), [])
+
+    def test_a_missing_file_fails(self):
+        self.assertEqual(self.errors("references/gone.md:1"),
+                         ["evals/evals.json id 0: cites missing file references/gone.md"])
+
+    def test_a_line_past_the_end_fails(self):
+        self.assertEqual(self.errors("references/tasks.md:5"),
+                         ["evals/evals.json id 0: cites references/tasks.md:5, outside its 4 lines"])
+
+    def test_a_range_past_the_end_fails(self):
+        self.assertEqual(self.errors("references/tasks.md:3-9"),
+                         ["evals/evals.json id 0: cites references/tasks.md:3-9, outside its 4 lines"])
+
+    def test_a_reversed_range_or_line_zero_fails(self):
+        self.assertEqual(self.errors("references/tasks.md:4-3,0"), [
+            "evals/evals.json id 0: cites references/tasks.md:4-3, outside its 4 lines",
+            "evals/evals.json id 0: cites references/tasks.md:0, outside its 4 lines"])
+
+    def test_a_malformed_line_spec_fails_closed(self):
+        for spec in ["3\u20134", "4x", "L3", " 3", "abc", "3-", "-3", "3,,4", "", "3 4"]:
+            with self.subTest(spec=spec):
+                self.assertEqual(self.errors(f"references/tasks.md:{spec}"), [
+                    f"evals/evals.json id 0: cites references/tasks.md:{spec}, "
+                    "whose line spec is not N, N-M or a comma list of those"])
+
+    def test_spaces_after_commas_are_allowed(self):
+        self.assertEqual(self.errors("references/tasks.md:1, 3-4"), [])
+
+    def test_a_blank_single_line_fails(self):
+        self.assertEqual(self.errors("references/tasks.md:2"),
+                         ["evals/evals.json id 0: cites references/tasks.md:2, a blank line"])
+
+    def test_each_part_of_a_source_is_checked(self):
+        self.assertEqual(self.errors("references/tasks.md:3; references/tasks.md:99"),
+                         ["evals/evals.json id 0: cites references/tasks.md:99, outside its 4 lines"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -11,6 +11,13 @@
   is an object with a non-empty string prompt; expectations, when present, are
   a list of non-empty strings with an expectation_sources list of equal length.
   A malformed shape is reported as a failure, never a crash.
+- Each part of an expectation source (parts are separated by `;`) that starts
+  with a file name and a colon (`references/tasks.md:`) is a citation. Its line
+  spec must be `N`, `N-M` (ASCII hyphen, N <= M) or a comma list of those; any
+  other spec fails. The file must exist, every line or range must lie inside
+  it, and a single cited line must not be blank. Parts without a `file.ext:`
+  prefix are free text and left alone. This catches citations that drift when
+  a reference file changes.
 
 Standard library only; no network.
 """
@@ -27,6 +34,10 @@ INLINE_LINK = re.compile(r"\]\(\s*(?:<([^>\n]*)>|([^)\s]+))(?:\s+(?:\"[^\"\n]*\"
 REFERENCE_DEF = re.compile(r"^ {0,3}\[(?!\^)[^\]\n]+\]:[ \t]*(?:<([^>\n]*)>|(\S+))", re.M)
 # `Version `X``, `**Version:** `X``; the code span `version` is never a mention.
 VERSION_MENTION = re.compile(r"\b[Vv]ersion:?\**\s*`([^`\s]+)`")
+# A citation is any `file.ext:` prefix; its spec is then checked strictly:
+# `references/tasks.md:42`, `references/tasks.md:94,104`, `SKILL.md:8-12,53-58`
+CITATION = re.compile(r"^([\w][\w./-]*\.[A-Za-z]+):(.*)$", re.S)
+LINE_SPEC = re.compile(r"^(\d+)(?:-(\d+))?$")
 
 
 def strip_fences(text: str) -> str:
@@ -84,7 +95,38 @@ def check_evals(evals_file: Path) -> list[str]:
         sources = e.get("expectation_sources")
         if not isinstance(sources, list) or len(sources) != len(expectations):
             errors.append(f"{label}: expectation_sources must be a list matching expectations")
+            continue
+        for source in sources:
+            if isinstance(source, str):
+                errors += [f"{label}: {problem}" for problem in check_citations(evals_file.parents[1], source)]
     return errors
+
+
+def check_citations(root: Path, source: str) -> list[str]:
+    """Problems with the `path:lines` citations in one expectation source."""
+    problems = []
+    for part in source.split(";"):
+        match = CITATION.match(part.strip())
+        if not match:
+            continue
+        path, spec = match.groups()
+        tokens = [t.strip() for t in spec.split(",")]
+        if spec != spec.strip() or not all(LINE_SPEC.match(t) for t in tokens):
+            problems.append(f"cites {path}:{spec}, whose line spec is not N, N-M or a comma list of those")
+            continue
+        target = root / path
+        if not target.is_file():
+            problems.append(f"cites missing file {path}")
+            continue
+        lines = target.read_text().splitlines()
+        for token in tokens:
+            first, last = LINE_SPEC.match(token).groups()
+            start, end = int(first), int(last or first)
+            if not 1 <= start <= end <= len(lines):
+                problems.append(f"cites {path}:{token}, outside its {len(lines)} lines")
+            elif start == end and not lines[start - 1].strip():
+                problems.append(f"cites {path}:{token}, a blank line")
+    return problems
 
 
 def check(root: Path) -> list[str]:

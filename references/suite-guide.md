@@ -87,14 +87,15 @@ The `(Lite)` tags are the agent-friendly surface, but "lite" doesn't mean "every
 
 | Kind of input | What lite endpoints accept | Examples |
 |---|---|---|
-| Status, priority, level, task type, custom field name | **Name — exact match, case-sensitive, no trimming.** "in progress" does NOT resolve to "In Progress". The resolver fails with `validOptions` listing the available names; pick one verbatim and retry. | `"In Progress"`, `"High"`, `"Bug"` |
+| Status, priority, tag | **Name — an exact match wins, else the one name that matches ignoring case** ("in progress" resolves to "In Progress"). No trimming. If several names differ only in case ("Open", "OPEN"), a name that isn't exactly one of them is ambiguous: send the exact name from `lite/context`. An unknown status or priority name, or an unknown tag in the search filter, fails with `validOptions` listing the available names; pick one verbatim and retry. On create/update an unknown tag is auto-created (see Tags below). | `"In Progress"`, `"High"`, `"bug"` |
+| Level, task type, custom field name | **Name — exact match, case-sensitive, no trimming.** The resolver fails with `validOptions` listing the available names; pick one verbatim and retry. | `"Bug"` (task type) |
 | `taskType` on create | **Name OR omit entirely.** When omitted, the new task inherits the closest non-null default across only three levels — `list → folder → space`. There is **no workspace-level default**: if none of those three has a default set, the task is created **untyped** (`taskType: null` in the response). That's a valid persistent state, not an error. | `"Bug"` or absent |
 | `taskType` on `PATCH /tasks/lite/{ref}` | **Name OR explicit `null`.** Sending `null` clears the type and makes the task untyped (PATCH tri-state semantics). | `"Bug"`, `null` |
 | `description` on tasks | **Rich text** (HTML-ish content). Plain strings render fine but rich markup like `<p>`, `<strong>`, `<a>` is preserved. | `"Outline goals and OKRs"` |
 | `parent` (subtask) | **Identifier OR short key**, capped at depth **10** by default (`dutify.limits.max-task-nesting-depth`). Going deeper returns 400 with a depth-limit message. | `"PROJ-42"` |
 | Status types | The status's `type` field is one of `ACTIVE` / `DONE` / `CLOSED` — three discrete values, not a free string. `DONE` tasks stay visible by default; **`CLOSED` tasks are hidden unless `?includeClosed=true`** on search. "Done ≠ Closed" — read the type, not just the name. | — |
 | Tags lifecycle | There is **no** `/v1/tags/lite` CRUD. Tags are created by inline name use (`tags: ["urgent"]`) on task create/update. Renaming or deleting a tag goes through the non-lite Tags API. | — |
-| Custom field values | **Name** (option label, tag name, etc.) — same exact-match rules as above. | `"Q4 OKR"` |
+| Custom field values | **Name** (option label, etc.) — exact match, case-sensitive, like level and task type names above. | `"Q4 OKR"` |
 | Tags | **Name**. Auto-created if missing (default gray colors). | `["urgent", "Q4"]` |
 | Assignees, mentions | **Email**. | `"alex@dutify.ai"` |
 | Task references (`parent`, `nextTo`, the path `{ref}` on get/update/delete) | **Identifier OR short key** (resolved by `getByIdentifierOrKey`). NOT a task title. | `"PROJ-42"` or a UUID |
@@ -151,6 +152,8 @@ Response shape (`CustomFieldIconOptionsDTO`):
   "color": "#4A90D9"
 }
 ```
+
+**Access:** creating a folder (`POST /v1/folders/lite`) needs EDIT access to the space; creating a list needs EDIT access to the named folder, or to the space when no folder is named. Without it the request fails with **403 `ACCESS_DENIED`** and nothing is created. A space or folder you can't view fails like an unknown name (**400**).
 
 **Custom fields** — `POST /v1/custom-fields/lite` takes `emoji` + `color`. **This is the one agents miss most.** A column without `emoji` set renders as a default-by-type icon — usually a circle. If you're scripting field creation from a list spec, map each field's semantic purpose to an icon key in the same loop where you set the name:
 
