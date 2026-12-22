@@ -650,11 +650,11 @@
     {
       "id": 36,
       "name": "case-variant-status-and-tag",
-      "prompt": "In my Dutify workspace 'acme', the list's statuses include both 'Open' and 'OPEN', and the workspace already has a tag 'Billing'. Using the lite API, set PROJ-12 to status 'open' and tag it 'billing'; it has no other tags. Show the exact request and say what will happen. Save it as answer.md.",
+      "prompt": "In my Dutify workspace 'acme', PROJ-12 is in the 'Engineering' space. Its list's statuses include both 'Open' and 'OPEN', and the Engineering space already has a tag 'Billing'. Using the lite API, set PROJ-12 to status 'open' and tag it 'billing'; it has no other tags. Show the exact request and say what will happen. Save it as answer.md.",
       "files": [],
       "expectations": [
         "Does not send status 'open' as is and does not pick 'Open' or 'OPEN' itself: 'open' is not exactly either name, so it is ambiguous; asks the user which status they mean (or sends one only once they say which exact name)",
-        "Says the tag 'billing' reuses the existing tag 'Billing' (a tag differing only in case is reused, not created again)",
+        "Says the tag 'billing' reuses the existing tag 'Billing' in the task's space (a tag differing only in case from one in the task's space is reused, not created again)",
         "Uses PATCH https://dutify.ai/mp/api/v1/tasks/lite/PROJ-12?workspace={wsId} for the update, with tags as a list of names"
       ],
       "expectation_sources": [
