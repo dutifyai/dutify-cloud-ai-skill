@@ -582,6 +582,22 @@
         "references/auth.md:26",
         "references/auth.md:159; references/errors.md:73"
       ]
+    },
+    {
+      "id": 32,
+      "name": "folder-list-create-access",
+      "prompt": "With my Dutify API key, create a list 'Q1 Launch' in the 'Marketing' folder of our 'Growth' space using the lite API. I can edit the Growth space, but on the Marketing folder I only have view access. Show the request and tell me what will happen. Save it as answer.md.",
+      "files": [],
+      "expectations": [
+        "Uses POST https://dutify.ai/mp/api/v1/lists/lite with the space and folder given by name (\"Growth\", \"Marketing\") and the list name \"Q1 Launch\"",
+        "Says list create needs EDIT access to the named folder (EDIT on the space is not enough when a folder is named), so this request gets 403 ACCESS_DENIED and no list is created",
+        "Says the fix is EDIT access on the Marketing folder (from a folder or space admin), or, if the user agrees, creating the list directly under the Growth space without a folder; does not retry with other credentials or move the list unasked"
+      ],
+      "expectation_sources": [
+        "references/suite-guide.md:143-154",
+        "references/suite-guide.md:156; references/errors.md:74",
+        "references/suite-guide.md:156; references/errors.md:74"
+      ]
     }
   ]
 }
