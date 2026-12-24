@@ -1,6 +1,6 @@
 ---
 name: dutify-api
-version: 2026.12.26
+version: 2026.12.27
 description: Work with Dutify Hub recordings, calls and Lens, PM tasks and workspaces, Wiki pages, and Roadmarq feedback through the HTTP APIs. Discover the deployed catalog before constructing requests. Use for Dutify queries, changes, event subscriptions, and cross-product workflows; load only relevant product references.
 ---
 
@@ -31,7 +31,7 @@ Read [authentication and routing](references/routing.md) before the first reques
 
 Send `X-API-Key` from the configured secret source. Personal workspace data calls use `X-Dutify-Workspace`: the Suite identifier for Suite operations and canonical UUID for Hub. Discover candidates first, resolve names, and clarify ambiguous write destinations. Suite identifiers are opaque strings with no fixed prefix: pass them exactly as returned, never add one. Never switch credentials or workspaces as an automatic retry after denial.
 
-Calendar events are account-owned; processing assignment does not change ownership. Read Hub prompt guidance before changing that assignment. Cross-product writes are separately authorized operations: preserve successful results and report a later failure without repeating completed writes.
+Calendar events are account-owned; processing assignment does not change ownership. Cross-product writes are separately authorized operations: preserve successful results and report a later failure without repeating completed writes.
 
 ## Discover the deployed contract
 
@@ -65,12 +65,12 @@ For MCP setup, `hub_*` tool names and legacy endpoint compatibility, read [conne
 | Hub auth, workspace discovery and errors | [Hub auth](references/hub/auth.md), [workspaces](references/hub/workspace.md), [errors](references/hub/errors.md) |
 | Calls, transcripts and action-item exports | [Calls](references/hub/calls.md) |
 | Recordings, reprocessing and signed links | [Recordings](references/hub/recordings.md) |
-| Calendar events and prompts | [Prompts](references/hub/prompts.md), [Hub personal keys](references/hub/personal-keys.md) |
+| Calendar events; custom prompts for call summaries | [Hub personal keys](references/hub/personal-keys.md); [Prompts](references/hub/prompts.md) |
 | Lens conversations | [Lens](references/hub/lens-chat.md) |
 | Hub settings and integrations | [Settings](references/hub/settings.md), [integrations](references/hub/integrations.md); preserve interactive consent requirements |
 
 ## Version and distribution
 
-Canonical source: `https://github.com/dutifyai/dutify-cloud-ai-skill`. Version `2026.12.26` also appears in [VERSION](VERSION). For version-sensitive work compare the installed version, canonical release and deployed catalog. Installing instructions does not deploy a backend or connector.
+Canonical source: `https://github.com/dutifyai/dutify-cloud-ai-skill`. Version `2026.12.27` also appears in [VERSION](VERSION). For version-sensitive work compare the installed version, canonical release and deployed catalog. Installing instructions does not deploy a backend or connector.
 
 Maintainers update frontmatter and `VERSION` together; subsequent releases that day use a `.N` suffix. Hub reference copies are checked/exported with `scripts/sync_hub_references.py`. The existing `dutify-hub-api` distribution remains independently usable.

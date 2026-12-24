@@ -40,8 +40,8 @@ Scopes are set at creation and may be edited by an authorized owner. The filter 
 | `user-settings:write` | `PUT /user/settings/default-workspace` — **with the constraint that the workspaceId in the body MUST match the key's bound workspace** (or be null to clear). 403 `WORKSPACE_OUT_OF_SCOPE` otherwise |
 | `integrations:read` | `GET /v1/workspaces/{id}/integrations` (list connected toolkits) |
 | `recordings:read` | `GET /usercall/all`, `/usercall/search`, `/usercall/{id}`, `/usercall/all/count`, `/usercall/search/count`; all `GET /recording/{id}/...` |
-| `recordings:write` | `POST /recording/{id}/reprocess`, `POST /recording/{id}/regenerate-summary`, `DELETE /usercall/{id}`, `POST /usercall/selection/{jira|clickup|airtable}`, `POST /usercall/fill`; the custom-prompt writes — `PUT`/`DELETE` on `/v1/calendar/events/{eventId}/custom-prompt`, `/v1/calendar/series/{seriesMasterId}/custom-prompt` and `/usercall/{id}/custom-prompt` (see [prompts.md](prompts.md)) |
-| `calendar:read` | `GET /v1/calendar/events` (the actor's calendar events, with any prompts already set) |
+| `recordings:write` | `POST /recording/{id}/reprocess`, `POST /recording/{id}/regenerate-summary`, `DELETE /usercall/{id}`, `POST /usercall/selection/{jira|clickup|airtable}`, `POST /usercall/fill`; `PUT`/`DELETE /usercall/{id}/custom-prompt` (see [prompts.md](prompts.md)) |
+| `calendar:read` | `GET /v1/calendar/events` (the actor's calendar events; `startDate` and `endDate` are both required ISO-8601 timestamps) |
 | `lens:chat` | `POST /lens/chat` and `GET /v1/lens/credits/by-workspace/{workspaceId}` (the key's own workspace only). Every other Lens path is denied: `/lens/chat/stream`, `/v1/lens/chat/query`, and so on |
 
 ## What's NOT exposed to API keys
