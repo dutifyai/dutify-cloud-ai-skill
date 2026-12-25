@@ -4,7 +4,7 @@ A **Recording** is the underlying media + transcript for a UserCall (see [calls.
 
 Two scopes:
 - `recordings:read` — progress + signed URLs to download the media
-- `recordings:write` — reprocess + regenerate-summary
+- `recordings:write` — reprocess + regenerate-summary + uploads
 
 ## Read endpoints
 
@@ -133,6 +133,29 @@ if timed_out:
 else:
     r.raise_for_status()
 ```
+
+## Upload a recording
+
+Uploads an audio or video file as a new recording. It uses the workspace's transcription minutes, and only a key that acts for a person can do it.
+
+**Ask first.** Upload only a file the user named; never pick or search for one. Tell them the file name, size, workspace and that transcription uses the workspace's minutes (plus the length, or that it isn't known yet), and wait for an explicit yes. Ask again if any of these changes.
+
+1. `POST /api/videos/upload-session` with `{"fileName": "acme-call.mp4", "fileSize": 48211900}` (exact bytes) returns `blobName`, `uploadUrl` and `expiresAtEpochMs` (6 hours).
+2. `PUT` the raw bytes to `uploadUrl`, with no Dutify key or `Authorization` header. The link works like a password: don't show, log, store or pass it on.
+3. `POST /api/videos/complete` with `{"blobName": "..."}` returns the recording with `recordingId`; follow it with `/recording/{recordingId}/progress`. Optional: `recordedAt` (past date and time with a time zone, from 2020 on; Hub silently uses the current time for anything else), `userNotes`, `noteTemplate` (`general`, `one_on_one`, `interview`, `sales`, `standup`) and `recordingLanguages` (such as `["en"]`; `[]` = detect automatically).
+
+**File types:** m4a, mp3, wav, aac, flac, mp4, webm, ogg, opus, ogv, mov, qt, avi, flv, wmv, ts, 3gp, mkv. Check this yourself: Hub accepts other names in step 1 and treats them as video.
+
+**After a timeout or 503 in step 3**, repeat it with the same `blobName`: it returns the same recording and doesn't transcribe twice.
+
+| Status | Meaning |
+|---|---|
+| 400 | Step 1: bad name or size (at most 5,000 MiB). Step 3: the file hasn't arrived or is larger than declared |
+| 402 | More than 50 GiB of uploads kept; the user must delete old recordings |
+| 410 | The link expired; ask the user, then start again |
+| 429 | 10 uploads are already in progress |
+
+If the workspace is out of minutes, the recording is kept but not transcribed; tell the user.
 
 ## Gotchas
 

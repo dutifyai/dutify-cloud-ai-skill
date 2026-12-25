@@ -40,7 +40,7 @@ Scopes are set at creation and may be edited by an authorized owner. The filter 
 | `user-settings:write` | `PUT /user/settings/default-workspace` — **with the constraint that the workspaceId in the body MUST match the key's bound workspace** (or be null to clear). 403 `WORKSPACE_OUT_OF_SCOPE` otherwise |
 | `integrations:read` | `GET /v1/workspaces/{id}/integrations` (list connected toolkits) |
 | `recordings:read` | `GET /usercall/all`, `/usercall/search`, `/usercall/{id}`, `/usercall/all/count`, `/usercall/search/count`; all `GET /recording/{id}/...` |
-| `recordings:write` | `POST /recording/{id}/reprocess`, `POST /recording/{id}/regenerate-summary`, `DELETE /usercall/{id}`, `POST /usercall/selection/{jira|clickup|airtable}`, and `PUT`/`DELETE /usercall/{id}/custom-prompt` (see [prompts.md](prompts.md)) |
+| `recordings:write` | `POST /videos/upload-session` and `POST /videos/complete` (see [recordings.md](recordings.md)), `POST /recording/{id}/reprocess`, `POST /recording/{id}/regenerate-summary`, `DELETE /usercall/{id}`, `POST /usercall/selection/{jira|clickup|airtable}`, and `PUT`/`DELETE /usercall/{id}/custom-prompt` (see [prompts.md](prompts.md)) |
 | `calendar:read` | `GET /v1/calendar/events` (the actor's calendar events; `startDate` and `endDate` are both required ISO-8601 timestamps) |
 | `webhooks:read` | `GET /user/webhooks`, `/user/webhooks/{id}`, `/user/webhooks/{id}/deliveries` (the caller's own webhooks). Also needs `recordings:read`. `dw_live_` keys are refused |
 | `webhooks:write` | `POST /user/webhooks`, `PUT`/`DELETE /user/webhooks/{id}`, `POST /user/webhooks/{id}/test`. Also needs `recordings:read`. `dw_live_` keys are refused |

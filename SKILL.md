@@ -1,6 +1,6 @@
 ---
 name: dutify-api
-version: 2026.12.28
+version: 2026.12.29
 description: Work with Dutify Hub recordings, calls and Lens, PM tasks and workspaces, Wiki pages, and Roadmarq feedback through the HTTP APIs. Discover the deployed catalog before constructing requests. Use for Dutify queries, changes, event subscriptions, and cross-product workflows; load only relevant product references.
 ---
 
@@ -64,13 +64,13 @@ For MCP setup, `hub_*` tool names and legacy endpoint compatibility, read [conne
 | Webhooks and event streams | [Webhooks](references/webhooks.md); preserve JWT-only ticket requirements |
 | Hub auth, workspace discovery and errors | [Hub auth](references/hub/auth.md), [workspaces](references/hub/workspace.md), [errors](references/hub/errors.md) |
 | Calls, transcripts and action-item exports | [Calls](references/hub/calls.md) |
-| Recordings, reprocessing and signed links | [Recordings](references/hub/recordings.md) |
+| Recordings, uploads, reprocessing and signed links | [Recordings](references/hub/recordings.md) |
 | Calendar events; custom prompts for call summaries | [Hub personal keys](references/hub/personal-keys.md); [Prompts](references/hub/prompts.md) |
 | Lens conversations | [Lens](references/hub/lens-chat.md) |
 | Hub settings and integrations | [Settings](references/hub/settings.md), [integrations](references/hub/integrations.md); preserve interactive consent requirements |
 
 ## Version and distribution
 
-Canonical source: `https://github.com/dutifyai/dutify-cloud-ai-skill`. Version `2026.12.28` also appears in [VERSION](VERSION). For version-sensitive work compare the installed version, canonical release and deployed catalog. Installing instructions does not deploy a backend or connector.
+Canonical source: `https://github.com/dutifyai/dutify-cloud-ai-skill`. Version `2026.12.29` also appears in [VERSION](VERSION). For version-sensitive work compare the installed version, canonical release and deployed catalog. Installing instructions does not deploy a backend or connector.
 
 Maintainers update frontmatter and `VERSION` together; subsequent releases that day use a `.N` suffix. Hub reference copies are checked/exported with `scripts/sync_hub_references.py`. The existing `dutify-hub-api` distribution remains independently usable.
