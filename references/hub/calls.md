@@ -202,7 +202,7 @@ Content-Type: application/json
 POST /api/usercall/fill
 ```
 
-Internal-style endpoint used by Hub's meeting-processing pipeline to enrich metadata. Rarely needed by external callers; the catalog lists it but you generally won't use it. If you do, the request shape is `UserCallFillRequest` — fetch the catalog detail.
+Internal, for Hub's own services. The catalog lists it, but every API key gets 403 `SERVICE_CREDENTIAL_REQUIRED`, whatever its scopes. Don't call it.
 
 ## Common patterns
 

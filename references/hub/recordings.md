@@ -14,7 +14,7 @@ Two scopes:
 GET /api/recording/{recordingId}/progress
 ```
 
-Returns a bare integer 0-100. Useful to poll after `reprocess` or while waiting for a freshly-uploaded recording to be analysed. There's no terminal "done" sentinel; 100 means done.
+Returns a bare integer 0-100. Useful while waiting for a new recording to be analysed. It doesn't show a `reprocess` call (see below). There's no terminal "done" sentinel; 100 means done.
 
 ### Signed audio URL
 
@@ -61,28 +61,28 @@ Content-Type: application/json
 {"saveToDb": true}
 ```
 
-Re-runs summary generation against the **existing transcript** without re-transcribing. Cheaper + faster than full reprocess. Body `saveToDb` (default `true`) — when `false`, returns the new summary without persisting it (preview mode, useful for "show me what a fresh summary would look like" UX).
+Re-runs summary generation against the **existing transcript** without re-transcribing. Also rewrites the caller's key points, action items and enhanced notes. Body `saveToDb` (default `true`) — when `false`, returns the new summary without persisting it (preview mode, useful for "show me what a fresh summary would look like" UX).
 
 Returns the new summary text wrapped in a `ServiceResult` envelope. Read `data` (the summary) when `success: true`.
 
-### Full reprocess
+### Reprocess: extract the tasks again
 
 ```
 POST /api/recording/{recordingId}/reprocess
 Content-Type: application/json
 
-{"regenerate": true}
+{}
 ```
 
-Re-runs the **whole pipeline**: transcription → summary → key points → action items. Slow (minutes) and expensive. Use when:
+Extracts **the caller's tasks** (`changedTasks`) again from the **existing transcript** and replaces the caller's current ones. It does **not** transcribe again and does **not** change the summary or key points: use `regenerate-summary` for those. Nothing in this reference redoes an existing transcript, so if the transcript is wrong (language, speakers), tell the user that.
 
-- A different language was detected on first pass and the transcript is wrong
-- Speaker diarization needs re-running because two participants got merged
-- Workspace's custom prompt was updated and the user wants existing summaries to reflect it
+- **Check first:** with no preferred integration on the workspace (`GET /v1/workspaces/{id}/settings/preferred-integration`), the caller's current tasks are deleted and none are created. Tell the user before calling.
+- **It is slow and answers only when finished.** `/progress` doesn't show it: an already processed recording stays at 100.
+- **Never repeat it by yourself after a 504 or a client timeout.** The work may still be running, and a second call starts it again. Read the call again later: new `changedTasks` IDs mean it finished; unchanged IDs prove nothing, so ask the user before starting it again.
 
-Returns the updated `RecordingDTO` synchronously, but the actual processing is async — use `/progress` to track completion if you need to know when it's done.
+Returns the updated `RecordingDTO`. Errors: 409 or 402, see [errors.md](errors.md#error-code-vocabulary).
 
-`regenerate` (boolean) — when true, also regenerates downstream artifacts (key points, action items) after the new transcription. Backend default is `true`.
+Some imported recordings never get tasks; for them nothing changes.
 
 ## Patterns
 
@@ -111,37 +111,32 @@ with open("acme.mp3", "wb") as f:
     f.write(requests.get(audio_url).content)
 ```
 
-### Poll until reprocessing is done
+### Reprocess once, without repeating it
 
 ```python
-import time
+def task_ids(call, recording_id):
+    rec = next(r for r in call["call"]["recordings"] if r["id"] == recording_id)
+    return {t["id"] for t in rec.get("changedTasks") or []}
 
-requests.post(
-    f"https://dutify.ai/api/recording/{rid}/reprocess",
-    headers={"X-API-Key": key, "Content-Type": "application/json"},
-    json={"regenerate": True},
-)
+before = task_ids(requests.get(f"https://dutify.ai/api/usercall/{call_id}", headers={"X-API-Key": key}).json(), rid)
+try:
+    r = requests.post(f"https://dutify.ai/api/recording/{rid}/reprocess",
+                      headers={"X-API-Key": key}, json={}, timeout=300)
+    timed_out = r.status_code == 504
+except requests.Timeout:
+    timed_out = True
 
-while True:
-    progress = requests.get(
-        f"https://dutify.ai/api/recording/{rid}/progress",
-        headers={"X-API-Key": key},
-    ).json()
-    if progress >= 100:
-        break
-    time.sleep(15)
-
-# Re-fetch the call to see the updated summary
-updated = requests.get(
-    f"https://dutify.ai/api/usercall/{call_id}",
-    headers={"X-API-Key": key},
-).json()
-print(updated["summary"])
+if timed_out:
+    # Still running or finished: nothing reports which. Do NOT post again.
+    # Later, read the call once more: task IDs that differ from `before` mean it finished.
+    print("No answer yet. I'll check the tasks again later instead of starting it twice.")
+else:
+    r.raise_for_status()
 ```
 
 ## Gotchas
 
 - The `/audio-url` etc. responses are **JSON-encoded strings** (quoted), not raw URLs. `response.json()` gives you the URL; `response.text` gives you `"https://..."` with the surrounding quotes still in.
 - A recording ID for a call that's been deleted returns 404 — even if the underlying blob still exists momentarily.
-- Reprocess is workspace-billable; don't loop on it. If `/progress` doesn't reach 100 in 10 minutes, surface as "reprocessing taking longer than expected" and stop polling.
+- Don't loop on `reprocess`: every call runs the task extraction again, and nothing reports whether an earlier one is still running.
 - The signed URLs are tied to Azure Blob Storage. If they 403 on download, the SAS token already expired — request a fresh URL with a longer `expiryMinutes` (or refetch right before the download).

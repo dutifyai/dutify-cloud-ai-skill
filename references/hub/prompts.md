@@ -88,8 +88,8 @@ PUT  /api/usercall/{id}/custom-prompt   {"customPrompt": "Summarise as a decisio
 POST /api/recording/{recordingId}/regenerate-summary   {"saveToDb": true}
 ```
 
-Prefer `regenerate-summary` (cheap, reuses the transcript) over `/reprocess`
-(re-transcribes, slow and expensive) unless the transcript itself is the problem.
+Use `regenerate-summary` for this. `/reprocess` only extracts the caller's tasks
+again; it doesn't rewrite the summary (see [recordings.md](recordings.md)).
 
 ## Footguns
 

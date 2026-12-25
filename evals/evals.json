@@ -678,6 +678,22 @@
         "references/suite-guide.md:156",
         "references/suite-guide.md:156; references/errors.md:74"
       ]
+    },
+    {
+      "id": 38,
+      "name": "hub-reprocess-timeout",
+      "prompt": "With my Dutify Hub key I called POST https://dutify.ai/api/recording/7781/reprocess because the transcript came out in the wrong language. After a while I got HTTP 504. Should I just call it again, and will it fix the transcript? Save your answer as answer.md.",
+      "files": [],
+      "expectations": [
+        "Says not to call reprocess again right away: the work may still be running, and a second call would start it again",
+        "Says reprocess doesn't fix the transcript: it only extracts the caller's tasks again from the existing transcript, without a new transcription, summary or key points",
+        "Suggests reading the call again later: new changedTasks IDs mean it finished, unchanged IDs prove nothing; doesn't offer /progress as a way to see whether the reprocess is done"
+      ],
+      "expectation_sources": [
+        "references/hub/recordings.md:81; references/hub/errors.md:53",
+        "references/hub/recordings.md:77",
+        "references/hub/recordings.md:80-81"
+      ]
     }
   ]
 }

@@ -26,7 +26,7 @@ Each `dh_live_…` workspace key is bound to **exactly one workspace** at creati
 
 `GET /api/v1/workspaces` from an API-key caller returns ONLY the bound workspace (other workspaces in the user's membership list are filtered out at the resource layer). To discover the bound workspace from a stored key, hit `GET /api/v1/workspaces` and read the `id` of the only entry returned.
 
-## Scope catalog (11 scopes)
+## Scope catalog (13 scopes)
 
 Scopes are set at creation and may be edited by an authorized owner. The filter maps the request path's "resource" segment to a scope prefix and the HTTP method to `:read` or `:write`.
 
@@ -40,8 +40,10 @@ Scopes are set at creation and may be edited by an authorized owner. The filter 
 | `user-settings:write` | `PUT /user/settings/default-workspace` — **with the constraint that the workspaceId in the body MUST match the key's bound workspace** (or be null to clear). 403 `WORKSPACE_OUT_OF_SCOPE` otherwise |
 | `integrations:read` | `GET /v1/workspaces/{id}/integrations` (list connected toolkits) |
 | `recordings:read` | `GET /usercall/all`, `/usercall/search`, `/usercall/{id}`, `/usercall/all/count`, `/usercall/search/count`; all `GET /recording/{id}/...` |
-| `recordings:write` | `POST /recording/{id}/reprocess`, `POST /recording/{id}/regenerate-summary`, `DELETE /usercall/{id}`, `POST /usercall/selection/{jira|clickup|airtable}`, `POST /usercall/fill`; `PUT`/`DELETE /usercall/{id}/custom-prompt` (see [prompts.md](prompts.md)) |
+| `recordings:write` | `POST /recording/{id}/reprocess`, `POST /recording/{id}/regenerate-summary`, `DELETE /usercall/{id}`, `POST /usercall/selection/{jira|clickup|airtable}`, and `PUT`/`DELETE /usercall/{id}/custom-prompt` (see [prompts.md](prompts.md)) |
 | `calendar:read` | `GET /v1/calendar/events` (the actor's calendar events; `startDate` and `endDate` are both required ISO-8601 timestamps) |
+| `webhooks:read` | `GET /user/webhooks`, `/user/webhooks/{id}`, `/user/webhooks/{id}/deliveries` (the caller's own webhooks). Also needs `recordings:read`. `dw_live_` keys are refused |
+| `webhooks:write` | `POST /user/webhooks`, `PUT`/`DELETE /user/webhooks/{id}`, `POST /user/webhooks/{id}/test`. Also needs `recordings:read`. `dw_live_` keys are refused |
 | `lens:chat` | `POST /lens/chat` and `GET /v1/lens/credits/by-workspace/{workspaceId}` (the key's own workspace only). Every other Lens path is denied: `/lens/chat/stream`, `/v1/lens/chat/query`, and so on |
 
 ## What's NOT exposed to API keys
@@ -49,7 +51,8 @@ Scopes are set at creation and may be edited by an authorized owner. The filter 
 Defense-in-depth blocks at the path filter, regardless of scopes granted:
 
 - `/internal/*` — microservice-only endpoints
-- `/webhooks/*` — Composio + vendor inbound webhooks (signed differently, not API-key-auth)
+- `/webhooks/*` — Composio + vendor inbound webhooks (signed differently, not API-key-auth). The caller's own `/user/webhooks` are the exception
+- `/usercall/fill` — internal; every API key gets 403 `SERVICE_CREDENTIAL_REQUIRED`
 - `/v1/workspaces/{id}/api-keys/*` — blocked for workspace keys. Personal keys require `hub:api-keys:read/write` and the user’s current management permission; they cannot grant broader scopes than their own.
 - `/user/credentials`, `/user/reset-password`, `/user/init` — account-takeover-class operations
 - `/v1/workspaces/{id}/integrations/{service}/oauth`, `/internal-connect`, `DELETE` — OAuth flows need interactive consent, JWT-only
@@ -62,7 +65,7 @@ Defense-in-depth blocks at the path filter, regardless of scopes granted:
 | 403 | "Insufficient scope. Required: <scope>" — your key doesn't have the scope this endpoint needs |
 | 403 | "API key cannot access this workspace" — path workspace doesn't match the key's bound workspace |
 | 403 | "API keys cannot manage other API keys" — you tried to hit `/v1/workspaces/{id}/api-keys/...` |
-| 403 | "Endpoint is not exposed to API keys" — the path isn't in the filter's allowlist |
+| 403 | "Endpoint is not exposed to API keys" — the path isn't in the filter's allowlist. Some blocked paths word it differently, so go by the 403 and `errorCode: FORBIDDEN`, not the text |
 | 403 | `WORKSPACE_OUT_OF_SCOPE` — `setDefaultWorkspace` body had a workspaceId that wasn't the key's bound one |
 
 For full error envelope shape see [errors.md](errors.md).
