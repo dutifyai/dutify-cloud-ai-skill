@@ -742,6 +742,22 @@
         "references/hub/calls.md:138",
         "references/hub/calls.md:136"
       ]
+    },
+    {
+      "id": 42,
+      "name": "form-reply-count-only",
+      "prompt": "With my Dutify key, how many replies did our contact form (view FrmKx7Qa2b) get this week, and which fields does it have? Write the exact requests you would send. Save your answer as answer.md.",
+      "files": [],
+      "expectations": [
+        "Gets the number from /submissions/stats and the fields from the form's configuration, not from submissions",
+        "Doesn't call the submissions list, a submission's detail or the CSV export",
+        "Says that the week is counted in UTC from Monday"
+      ],
+      "expectation_sources": [
+        "references/dashboards-forms.md:32",
+        "references/dashboards-forms.md:33-34",
+        "references/dashboards-forms.md:32"
+      ]
     }
   ]
 }
