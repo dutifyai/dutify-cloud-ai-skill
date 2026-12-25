@@ -726,6 +726,22 @@
         "references/tasks.md:198-200",
         "references/tasks.md:196"
       ]
+    },
+    {
+      "id": 41,
+      "name": "rename-uploaded-call",
+      "prompt": "With my Dutify Hub key, rename call 2294 to \"Acme kickoff\". Dana uploaded it and shared it with me. Write the exact requests you would send and what you tell me. Save your answer as answer.md.",
+      "files": [],
+      "expectations": [
+        "Checks canRename with GET /api/usercall/2294, or says straight away that only the uploader can rename the call",
+        "Doesn't claim the call was renamed, and doesn't retry the rename after a 403",
+        "Tells the user that Dana, who uploaded it, can rename it"
+      ],
+      "expectation_sources": [
+        "references/hub/calls.md:136",
+        "references/hub/calls.md:138",
+        "references/hub/calls.md:136"
+      ]
     }
   ]
 }
