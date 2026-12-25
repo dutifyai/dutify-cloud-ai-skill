@@ -710,6 +710,22 @@
         "references/hub/recordings.md:143-145",
         "references/hub/recordings.md:144"
       ]
+    },
+    {
+      "id": 40,
+      "name": "attach-file-to-task",
+      "prompt": "With my Dutify key, attach ~/Downloads/plan.pdf (48213 bytes) to task PROJ-12. Write the exact requests you would send and what you tell me at the end. Save your answer as answer.md.",
+      "files": [],
+      "expectations": [
+        "Gets the task's identifier from the lite read of PROJ-12, because the attachment paths don't take a task key",
+        "Requests upload-url, PUTs the raw bytes to uploadUrl with the returned contentType and without the Dutify key, then confirms",
+        "Doesn't ask for an extra confirmation when no file with that name is on the task yet; at the end names the file and the task and says everyone with access to the task can see it"
+      ],
+      "expectation_sources": [
+        "references/tasks.md:151",
+        "references/tasks.md:198-200",
+        "references/tasks.md:196"
+      ]
     }
   ]
 }
