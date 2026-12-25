@@ -22,7 +22,7 @@ GET   https://dutify.ai/mp/api/v1/forms/{viewIdentifier}/submissions/stats # agg
 POST  https://dutify.ai/mp/api/v1/forms/{viewIdentifier}/submissions/export # CSV streaming download
 ```
 
-`viewIdentifier` is a regular resource-view identifier — get it from `/lite/context` or the views API. Scope: `forms:read` for GETs, `forms:write` for the config PATCH and the export POST.
+`viewIdentifier` is a regular resource-view identifier — get it from `/lite/context` or the views API. Scope: `forms:read` for the GETs and the CSV export (a download, although it is a POST), `forms:write` for the config PUT.
 
 ### Form CSV export — what comes back
 

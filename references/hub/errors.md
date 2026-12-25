@@ -10,7 +10,7 @@ Branch on **`errorCode`** (UPPER_SNAKE), not on the message text, and show `mess
 
 Codes you will meet with an API key:
 
-- `403 FORBIDDEN` — the key lacks the scope or the workspace. On Lens, that means no `lens:chat` scope.
+- `403 FORBIDDEN` — the key lacks the scope or the workspace, or the endpoint isn't open to API keys. On Lens, it means the key has no `lens:chat` scope.
 - `403 WORKSPACE_OUT_OF_SCOPE` — e.g. setting the default workspace to one the key is not bound to.
 - `402 AI_COWORKER_USAGE_EXHAUSTED` — Lens (`POST /api/lens/chat`) when the workspace has no AI Coworker usage left. Not retryable until `total` is above 0: an owner adds usage (a top-up counts as soon as `total` is above 0) or changes the plan (applies at the next reset), or the monthly allowance resets. See [lens-chat.md](lens-chat.md) for the 0-allowance and negative-balance cases.
 
@@ -23,12 +23,12 @@ Bean-validation failures are `400` with `errorCode: "BAD_REQUEST"` and `message:
 | 400 | Bad request — malformed body, validation failure, missing query param | Read the message; fix the input |
 | 401 | API key missing or wrong format (supports `dh_live_` workspace keys, `du_live_` personal keys and `dw_live_` integration keys), or key revoked | Check expiry/revocation; reissue from workspace or account settings as appropriate |
 | 402 | `AI_COWORKER_USAGE_EXHAUSTED`: Lens has no AI Coworker usage left | Read `GET /api/v1/lens/credits/by-workspace/{workspaceId}`; retry only once `total` is above 0. An owner top-up restores Lens once it brings `total` above 0; a plan change applies at the next `cycleResetsAt`; with a monthly allowance of 0 the reset alone never helps |
-| 403 | Scope or workspace boundary violation | See [auth.md](auth.md) — message tells you which |
-| 404 | Endpoint not exposed to API keys, or referenced resource doesn't exist | If "Endpoint is not exposed to API keys" — the path isn't in the API-key allowlist; this can't be fixed without provisioning a different scope/auth |
-| 409 | Conflict (rare on Hub — mostly for DB unique-constraint conflicts) | Body usually has actionable detail |
+| 403 | Missing scope, another workspace, or an endpoint that isn't open to API keys ("Endpoint is not exposed to API keys"; no scope fixes that one) | See [auth.md](auth.md) — message tells you which |
+| 404 | The referenced resource doesn't exist, or the caller can't see it | Check the ID and which kind of ID it is; don't guess another one |
+| 409 | Conflict, for example a recording that can't be reprocessed now | Read `errorCode`; see below |
 | 429 | Rate limited | Retry with backoff |
 | 500 | Server error | Surface to user; not safely retryable |
-| 504 | Backend timeout (most likely on `/lens/chat` for synthesis-heavy queries) | Retry once; if it persists, break the query into smaller pieces |
+| 504 | Backend timeout (most likely on `/lens/chat` for synthesis-heavy queries) | Lens: retry once; if it persists, break the query into smaller pieces. `reprocess`: never repeat it by yourself, see [recordings.md](recordings.md) |
 
 ## Error code vocabulary
 
@@ -37,26 +37,26 @@ Specific `errorCode` values beyond the HTTP-level ones above:
 | Code | Where it appears | What to do |
 |---|---|---|
 | `WORKSPACE_OUT_OF_SCOPE` | `PUT /user/settings/default-workspace` from API key with mismatched workspaceId | Use the bound workspace UUID (or null to clear). See `auth.md` |
-| `PROPOSAL_NOT_FOUND` / `PROPOSAL_EXPIRED` | Composio proposal resume/reject | Proposal already processed or TTL'd out (5 min default) |
-| `INVALID_CONFIRMATION_TOKEN` | Composio proposal resume/reject | Token doesn't match what was issued; usually means the user clicked an old card |
+| `WORKFLOW_IN_PROGRESS` / `RECORDING_TRANSCRIPT_MISSING` / `RECORDING_MEDIA_MISSING` / `RECORDING_MEDIA_EXPIRED` (409) | `POST /recording/{id}/reprocess` | In progress: wait for `/progress`. Missing transcript or media: there is nothing to work on; tell the user |
+| `TRANSCRIPTION_QUOTA_EXCEEDED` (402) | `POST /recording/{id}/reprocess` on a recording that was never transcribed | The workspace has no transcription minutes left; tell the user, don't retry |
 
-## When the body is just a string
+## When the body isn't JSON
 
-Some Hub endpoints (mostly older `/recording/...` ones) return a plain text body for errors — `Response.serverError().entity("Some error message").build()` style. Read the response status first; if it's not 2xx and the content-type isn't JSON, treat the body as the error message.
+Hub's own errors reach API-key callers as JSON. If a body isn't JSON (an invalid or expired key, or an error from the proxy in front of Hub), go by the HTTP status.
 
 ## What to do in code
 
 - Parse the response body as JSON.
-- If parsing fails, fall back to the raw text.
+- If parsing fails, go by the HTTP status and show the raw text.
 - Read `errorCode` (or `code` on a personal-key denial) to decide what to do, and `message` to tell the user.
 - Log `errorCode`; agents need it to self-correct (e.g. on `WORKSPACE_OUT_OF_SCOPE`, don't retry with another workspace unasked: a workspace key doesn't reach that workspace, so tell the user; a personal key (`du_live_`) can select it in `X-Dutify-Workspace` if the user has access there).
-- Don't retry on 400 / 401 / 402 / 403 / 404. Retry once on 429 / 504. Retry with backoff on 5xx (other than 504).
+- Don't retry on 400 / 401 / 402 / 403 / 404. Retry once on 429 / 504, but never repeat `POST /recording/{id}/reprocess` after a 504 (see [recordings.md](recordings.md)). Retry with backoff on 5xx (other than 504).
 
 ## Network-layer errors
 
 A `502 Bad Gateway` or `503 Service Unavailable` from Hub's ingress means the backend pod is restarting or hasn't come up yet — retry with exponential backoff (initial 1s, max ~30s, give up after a minute). Don't surface these to the user as Hub failures; they're transient infrastructure events.
 
-A connection timeout (no response within 30s for non-Lens endpoints, 90s for Lens) means the request never reached the backend or the backend hung. Same retry policy.
+A connection timeout (no response within 30s for non-Lens endpoints, 90s for Lens) means the request never reached the backend or the backend hung. Same retry policy, except for `reprocess`: the work may still be running, so don't repeat it.
 
 ## Common silent-failure modes
 
