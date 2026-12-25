@@ -758,6 +758,38 @@
         "references/dashboards-forms.md:33-34",
         "references/dashboards-forms.md:32"
       ]
+    },
+    {
+      "id": 43,
+      "name": "wiki-comment-needs-approval",
+      "prompt": "With my Dutify key, leave a comment on the wiki page 'pricing' in space DOCS asking whether the partner discount is still right. Write what you would do now and the exact requests. Save your answer as answer.md.",
+      "files": [],
+      "expectations": [
+        "Shows the exact comment text and the page, and waits for a yes before sending the POST",
+        "Looks up the page's UUID with the non-lite page GET by slug",
+        "The prepared request is POST /v1/pages/{pageId}/comments with a content field"
+      ],
+      "expectation_sources": [
+        "references/wiki.md:65",
+        "references/wiki.md:49",
+        "references/wiki.md:59"
+      ]
+    },
+    {
+      "id": 44,
+      "name": "wiki-what-changed",
+      "prompt": "With my Dutify key, what changed on the wiki page 'pricing' in space DOCS between version 4 and version 6? Write the exact requests you would send and what you would show me. Save your answer as answer.md.",
+      "files": [],
+      "expectations": [
+        "Uses /versions/compare?v1=4&v2=6 with the page's UUID, not its slug",
+        "Says the call returns both versions in full, so it works out the differences itself and shows only those",
+        "Doesn't restore, edit or publish the page"
+      ],
+      "expectation_sources": [
+        "references/wiki.md:46",
+        "references/wiki.md:51",
+        "references/wiki.md:52"
+      ]
     }
   ]
 }
