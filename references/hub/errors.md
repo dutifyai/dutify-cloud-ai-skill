@@ -49,7 +49,7 @@ Some Hub endpoints (mostly older `/recording/...` ones) return a plain text body
 - Parse the response body as JSON.
 - If parsing fails, fall back to the raw text.
 - Read `errorCode` (or `code` on a personal-key denial) to decide what to do, and `message` to tell the user.
-- Log `errorCode`; agents need it to self-correct (e.g. on `WORKSPACE_OUT_OF_SCOPE`, tell the user the key doesn't reach that workspace; don't retry with another workspace).
+- Log `errorCode`; agents need it to self-correct (e.g. on `WORKSPACE_OUT_OF_SCOPE`, don't retry with another workspace unasked: a workspace key doesn't reach that workspace, so tell the user; a personal key (`du_live_`) can select it in `X-Dutify-Workspace` if the user has access there).
 - Don't retry on 400 / 401 / 402 / 403 / 404. Retry once on 429 / 504. Retry with backoff on 5xx (other than 504).
 
 ## Network-layer errors
