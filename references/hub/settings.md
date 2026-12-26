@@ -115,7 +115,7 @@ Content-Type: application/json
 
 Body is the **bare JSON-quoted string `"PM"`**, NOT `{preferredIntegration: "PM"}`.
 
-Any other value, such as `"JIRA"`, is a 400 with `code: "UNSUPPORTED_TASK_SYSTEM"`. If the user wants a call's tasks in Jira, ClickUp or Airtable, send them from the call instead (see [calls.md](calls.md)).
+Any other value, such as `"JIRA"`, is a 400 with `code: "UNSUPPORTED_TASK_SYSTEM"`. Hub doesn't create tasks in Jira, ClickUp or Airtable; if the user wants that, say so (see [calls.md](calls.md#jira-clickup-and-airtable-hub-creates-no-tasks-there)).
 
 ## User setting: default workspace (for events)
 

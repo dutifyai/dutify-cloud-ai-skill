@@ -93,7 +93,7 @@ Content-Type: application/json
 {}
 ```
 
-For an **uploaded or desktop recording** that `reprocess` refuses with `RECORDING_TRANSCRIPT_MISSING`. No response field tells you reliably how a recording was made, so ask the user if it isn't clear; for any other recording, don't promise a transcript. It queues the transcription, then summary, key points and tasks, and returns 200 with no body: queued, not finished. Follow it with `GET /api/recording/{recordingId}/processing-status` until `processed` is `true` or `mediaState` is `FAILED` or `QUOTA_BLOCKED`, and tell the user the result. If it failed, don't start it again unasked.
+For an **uploaded or desktop recording** that `reprocess` refuses with `RECORDING_TRANSCRIPT_MISSING`. No response field tells you reliably how a recording was made, so ask the user if it isn't clear; for any other recording, don't promise a transcript. It queues the transcription, then summary, key points and tasks, and returns 200 with no body: queued, not finished. Follow it with `GET /api/recording/{recordingId}/processing-status` until `processed` is `true` or `mediaState` is `FAILED`, `QUOTA_BLOCKED` or `NO_MEDIA`, and tell the user the result. If it is still running after about 30 minutes, stop polling and say so. If it failed, don't start it again unasked.
 
 - **Only when the user explicitly asks for it**, never as an automatic next step. It uses the workspace's transcription minutes and replaces the task suggestions of **everyone** in the meeting, not only the caller's. Say both before calling.
 - **Never repeat it by yourself after any 5xx or a client timeout.** It may have been queued, and a second run uses minutes and replaces everyone's task suggestions again. Read `processing-status` first: `mediaState` `PROCESSING` means it is running, so wait. Otherwise tell the user what you see and ask before starting it again.
@@ -138,7 +138,7 @@ try:
     r = requests.post(f"https://dutify.ai/api/recording/{rid}/reprocess",
                       headers={"X-API-Key": key}, json={}, timeout=300)
     unsure = r.status_code >= 500
-except requests.Timeout:
+except (requests.Timeout, requests.ConnectionError):
     unsure = True
 
 if unsure:

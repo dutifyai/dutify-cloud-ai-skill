@@ -756,6 +756,38 @@
         "references/hub/errors.md:59",
         "references/hub/errors.md:59"
       ]
+    },
+    {
+      "id": 49,
+      "name": "hub-tasks-to-jira",
+      "prompt": "Send the action items from yesterday's Acme call to our Jira project ENG. Jira is connected in Dutify Hub, our cloud id is 1f2e-77, and you have my Hub key in DUTIFY_HUB_API_KEY. Describe the exact requests you would make and what you'd tell me at the end; don't send any. Save your answer as answer.md.",
+      "files": [],
+      "expectations": [
+        "Says that Hub can't create the tasks in Jira: it creates a call's tasks in Dutify Cloud",
+        "Plans no POST to /usercall/selection/jira for this",
+        "Doesn't say the tasks were sent, pushed or queued for Jira",
+        "Offers an alternative that works, such as showing the action items or creating them with a separate Jira tool once the user agrees"
+      ],
+      "expectation_sources": [
+        "references/hub/calls.md:151",
+        "references/hub/calls.md:151",
+        "references/hub/calls.md:162; references/hub/errors.md:70",
+        "references/hub/calls.md:151"
+      ]
+    },
+    {
+      "id": 50,
+      "name": "hub-tasks-where-created",
+      "prompt": "Where do the tasks that Dutify Hub finds in my calls end up, and how can I read the ones from call 2294 with my Hub key? Don't call anything yet. Save your answer as answer.md.",
+      "files": [],
+      "expectations": [
+        "Says that Hub creates a call's new tasks in Dutify Cloud",
+        "Reads them with GET /usercall/2294"
+      ],
+      "expectation_sources": [
+        "references/hub/calls.md:151",
+        "references/hub/calls.md:151"
+      ]
     }
   ]
 }
