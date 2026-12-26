@@ -4,7 +4,7 @@ Two distinct setting layers, two distinct scopes, two distinct path prefixes:
 
 | Layer | Scope | Path | What it controls |
 |---|---|---|---|
-| Workspace | `workspace-settings:read/write` | `/v1/workspaces/{id}/settings/...` | Custom AI prompt for recordings, preferred integration target |
+| Workspace | `workspace-settings:read/write` | `/v1/workspaces/{id}/settings/...` | Custom AI prompt for recordings, task system (always `PM`) |
 | User (the api key's actor user) | `user-settings:read/write` | `/user/settings/default-workspace` | Where new calendar events route by default |
 
 Workspace settings affect every user of the workspace. User settings affect only the api-key creator.
@@ -94,7 +94,7 @@ Takes effect on the **next recording processed**. Existing recordings are not re
 
 ## Workspace setting: preferred integration
 
-Which task system new actions route to by default — Jira / ClickUp / Airtable / PM. Used by the call-action-item flows when the user doesn't pick a target explicitly.
+Which task system Hub creates new action items in. It is **always `PM`** (Dutify Cloud), for every workspace, so there is nothing to choose or check here.
 
 ### Read
 
@@ -102,7 +102,7 @@ Which task system new actions route to by default — Jira / ClickUp / Airtable 
 GET /api/v1/workspaces/{workspaceId}/settings/preferred-integration
 ```
 
-Returns the IntegrationSystem enum value as a JSON-quoted string: `"JIRA"`, `"CLICKUP"`, `"AIRTABLE"`, `"PM"`, etc. Get the full list of valid values from `GET /v1/workspaces/{id}/integrations` (see [integrations.md](integrations.md)).
+Returns the JSON-quoted string `"PM"`.
 
 ### Write
 
@@ -110,12 +110,12 @@ Returns the IntegrationSystem enum value as a JSON-quoted string: `"JIRA"`, `"CL
 PUT /api/v1/workspaces/{workspaceId}/settings/preferred-integration
 Content-Type: application/json
 
-"JIRA"
+"PM"
 ```
 
-Body is the **bare enum value as a JSON-quoted string**. NOT `{preferredIntegration: "JIRA"}`. Hub deserializes the JSON string directly into the `IntegrationSystem` enum.
+Body is the **bare JSON-quoted string `"PM"`**, NOT `{preferredIntegration: "PM"}`.
 
-If the value isn't a known enum, you get a 400 — Quarkus's enum deserializer doesn't fall back. Pull the valid values from the catalog or from `/integrations`.
+Any other value, such as `"JIRA"`, is a 400 with `code: "UNSUPPORTED_TASK_SYSTEM"`. If the user wants a call's tasks in Jira, ClickUp or Airtable, send them from the call instead (see [calls.md](calls.md)).
 
 ## User setting: default workspace (for events)
 
