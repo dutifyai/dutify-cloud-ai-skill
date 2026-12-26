@@ -93,7 +93,7 @@ Content-Type: application/json
 {}
 ```
 
-For a recording that `reprocess` refuses with `RECORDING_TRANSCRIPT_MISSING`. It queues the transcription, then summary, key points and tasks, and returns 200 with no body; follow it with `/progress`.
+For an **uploaded or desktop recording** that `reprocess` refuses with `RECORDING_TRANSCRIPT_MISSING`. No response field tells you reliably how a recording was made, so ask the user if it isn't clear; for any other recording, don't promise a transcript. It queues the transcription, then summary, key points and tasks, and returns 200 with no body; follow it with `/progress`.
 
 - **Only when the user explicitly asks for it**, never as an automatic next step. It uses the workspace's transcription minutes and replaces the task suggestions of **everyone** in the meeting, not only the caller's. Say both before calling.
 - It doesn't redo an existing transcript, so it's no fix for a wrong language or wrong speakers.
