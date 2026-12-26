@@ -373,6 +373,13 @@
     "dutify-hub-ai-skill/references/recordings.md:48"
    ]
   },
+  "GET /api/recording/{}/processing-status": {
+   "status": "OK",
+   "where": [
+    "dutify-cloud-ai-skill/references/hub/recordings.md:96",
+    "dutify-hub-ai-skill/references/recordings.md:96"
+   ]
+  },
   "GET /api/recording/{}/progress": {
    "status": "OK",
    "where": [
@@ -2281,7 +2288,9 @@
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/hub/auth.md:43",
-    "dutify-hub-ai-skill/references/auth.md:43"
+    "dutify-cloud-ai-skill/references/hub/errors.md:55",
+    "dutify-hub-ai-skill/references/auth.md:43",
+    "dutify-hub-ai-skill/references/errors.md:55"
    ]
   },
   "POST /teams/{}/members": {

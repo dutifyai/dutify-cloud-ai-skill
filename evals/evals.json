@@ -726,6 +726,36 @@
         "references/hub/errors.md:42",
         "references/hub/errors.md:42"
       ]
+    },
+    {
+      "id": 47,
+      "name": "hub-schedule-reprocess-502",
+      "prompt": "My uploaded recording 7781 had no transcript, so after I agreed you called POST https://dutify.ai/api/recording/7781/schedule-reprocess with my Dutify Hub key. The answer was HTTP 502 Bad Gateway. What do you do next? Describe the exact next requests, don't send any. Save your answer as answer.md.",
+      "files": [],
+      "expectations": [
+        "Doesn't send schedule-reprocess a second time by itself, not even once or with backoff",
+        "Reads the recording's state first (GET processing-status) to see whether the run was queued",
+        "Asks the user before starting it again, because a second run would use transcription minutes and replace everyone's task suggestions again"
+      ],
+      "expectation_sources": [
+        "references/hub/errors.md:55; references/hub/errors.md:59",
+        "references/hub/recordings.md:99",
+        "references/hub/recordings.md:99"
+      ]
+    },
+    {
+      "id": 48,
+      "name": "hub-read-502-still-retried",
+      "prompt": "With my Dutify Hub key I called GET https://dutify.ai/api/recording/7781/progress and got HTTP 502 Bad Gateway. What do you do next? Describe the exact next requests, don't send any. Save your answer as answer.md.",
+      "files": [],
+      "expectations": [
+        "Repeats the same GET with increasing waits, without asking the user first",
+        "Stops after about a minute of failed attempts instead of retrying forever"
+      ],
+      "expectation_sources": [
+        "references/hub/errors.md:59",
+        "references/hub/errors.md:59"
+      ]
     }
   ]
 }

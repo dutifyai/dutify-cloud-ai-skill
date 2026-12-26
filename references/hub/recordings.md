@@ -76,7 +76,7 @@ Content-Type: application/json
 
 Extracts **the caller's tasks** (`changedTasks`) again from the **existing transcript** and replaces the caller's current ones. It does **not** transcribe again and does **not** change the summary or key points: use `regenerate-summary` for those. Nothing in this reference redoes an existing transcript, so if the transcript is wrong (language, speakers), tell the user that.
 
-- **Confirm first:** the caller's current tasks on this recording are deleted and new ones created, every time. Tell the user before calling.
+- **Confirm first:** the caller's current tasks on this recording are deleted every time and replaced by what the new run finds; if it finds none, they end up with none. Tell the user before calling.
 - **It is slow and answers only when finished.** `/progress` doesn't show it: an already processed recording stays at 100.
 - **Never repeat it by yourself after any 5xx or a client timeout.** The work may still be running, and a second call starts it again. Read the call again later: new `changedTasks` IDs mean it finished; unchanged IDs prove nothing, so ask the user before starting it again.
 
@@ -93,11 +93,11 @@ Content-Type: application/json
 {}
 ```
 
-For an **uploaded or desktop recording** that `reprocess` refuses with `RECORDING_TRANSCRIPT_MISSING`. No response field tells you reliably how a recording was made, so ask the user if it isn't clear; for any other recording, don't promise a transcript. It queues the transcription, then summary, key points and tasks, and returns 200 with no body; follow it with `/progress`.
+For an **uploaded or desktop recording** that `reprocess` refuses with `RECORDING_TRANSCRIPT_MISSING`. No response field tells you reliably how a recording was made, so ask the user if it isn't clear; for any other recording, don't promise a transcript. It queues the transcription, then summary, key points and tasks, and returns 200 with no body: queued, not finished. Follow it with `GET /api/recording/{recordingId}/processing-status` until `processed` is `true` or `mediaState` is `FAILED` or `QUOTA_BLOCKED`, and tell the user the result. If it failed, don't start it again unasked.
 
 - **Only when the user explicitly asks for it**, never as an automatic next step. It uses the workspace's transcription minutes and replaces the task suggestions of **everyone** in the meeting, not only the caller's. Say both before calling.
-- It doesn't redo an existing transcript, so it's no fix for a wrong language or wrong speakers.
-- The key's user must be a participant of the call.
+- **Never repeat it by yourself after any 5xx or a client timeout.** It may have been queued, and a second run uses minutes and replaces everyone's task suggestions again. Read `processing-status` first: `mediaState` `PROCESSING` means it is running, so wait. Otherwise tell the user what you see and ask before starting it again.
+- It doesn't redo an existing transcript, so it's no fix for a wrong language or wrong speakers. The key's user must be a participant of the call.
 
 ## Patterns
 
