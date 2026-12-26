@@ -38,7 +38,7 @@ Specific `errorCode` values beyond the HTTP-level ones above:
 |---|---|---|
 | `WORKSPACE_OUT_OF_SCOPE` | `PUT /user/settings/default-workspace` from API key with mismatched workspaceId | Use the bound workspace UUID (or null to clear). See `auth.md` |
 | `WORKFLOW_IN_PROGRESS` (409) | `POST /recording/{id}/reprocess` | The recording is still being processed; wait for `/progress` |
-| `RECORDING_TRANSCRIPT_MISSING` (409) | `POST /recording/{id}/reprocess` | The recording's file is there and **can still be transcribed**; `reprocess` just doesn't do that. Tell the user so, and see [recordings.md](recordings.md#transcribe-a-recording-that-has-no-transcript) before starting it |
+| `RECORDING_TRANSCRIPT_MISSING` (409) | `POST /recording/{id}/reprocess` | There is no transcript, and `reprocess` doesn't make one. **An uploaded or desktop recording can still be transcribed**; for any other recording, don't promise it. Tell the user so, and see [recordings.md](recordings.md#transcribe-a-recording-that-has-no-transcript) before starting it |
 | `RECORDING_MEDIA_MISSING` / `RECORDING_MEDIA_EXPIRED` (409) | `POST /recording/{id}/reprocess` | There is neither a transcript nor a file, so it **cannot** be transcribed. Tell the user; if they still have the file, they can upload it as a new recording |
 | `TRANSCRIPTION_QUOTA_EXCEEDED` (402) | `POST /recording/{id}/reprocess` on a recording that was never transcribed | The workspace has no transcription minutes left; tell the user, don't retry |
 
