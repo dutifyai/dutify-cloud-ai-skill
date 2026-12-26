@@ -38,7 +38,7 @@ This is the app's Publish: it writes a version-history entry and fires `wiki.pag
 
 ### Page history
 
-Dutify saves a version each time a page is published, so edits that were never published are not in the history.
+Dutify saves a version each time a page is published. The history can also hold kept drafts, for example unsaved work from before a restore. They have `unpublished: true`, were never published, and only people who can edit the page get them. Other unpublished edits are not in the history.
 
 ```http
 GET https://dutify.ai/api/wiki/v1/pages/{pageId}/versions                    # newest first, without page text
@@ -48,6 +48,7 @@ GET https://dutify.ai/api/wiki/v1/pages/{pageId}/versions/compare?v1=4&v2=6  # b
 
 `{pageId}` is the page's UUID: `id` in `GET …/wiki/spaces/{spaceKey}/pages/{slug}` (non-lite). `content` is TipTap JSON. `charsAdded` and `charsDeleted` count text only. Needs view access to the page and `wiki:pages:read`. In the MCP these are `wiki_list_page_versions`, `wiki_get_page_version` and `wiki_compare_page_versions`; the last one returns only the changed lines.
 
+- What readers see now is the newest entry without `unpublished`, even if a kept draft has a higher number. Never call a kept draft published, and say so when you quote one. Its `editedBy` can be `null`: nobody knows who typed it.
 - To say what changed, compare the text of the two versions and show only the differences.
 - Restoring a whole version replaces the live page at once. Leave that to the user, in the app.
 - Old versions can hold things that were removed on purpose. Show only what the user asked for, and don't write version text to logs.
