@@ -156,9 +156,9 @@ It shapes only the caller's own version of the summary, key points, action items
 and enhanced notes; other participants are unaffected. How it combines with the
 workspace prompt is in [prompts.md](prompts.md).
 
-### Jira, ClickUp and Airtable: Hub creates no tasks there
+### Jira, ClickUp and Airtable: only a stored destination
 
-Hub creates a call's new tasks in **Dutify Cloud** only. If the user asks to send them to Jira, ClickUp or Airtable, **say that Hub can't do that, and don't call the endpoints below for it**. Offer what works: read the call's tasks (`GET /usercall/{id}`) and, if you have a separate tool for that product, create them there once the user agrees.
+Hub creates new tasks from calls in **Dutify Cloud**. If the user asks to send them to Jira, ClickUp or Airtable, say: **"From here, I can't send a call's tasks to Jira, ClickUp or Airtable. Hub creates new tasks from calls in Dutify Cloud."** Don't call the endpoints below for it. Offer what works: read the call's tasks (`GET /usercall/{id}`) and, if you have a separate tool for that product, create them there once the user agrees.
 
 These endpoints only **store a destination** on the caller's own participation in the call. No task is created by them:
 

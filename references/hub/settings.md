@@ -115,7 +115,7 @@ Content-Type: application/json
 
 Body is the **bare JSON-quoted string `"PM"`**, NOT `{preferredIntegration: "PM"}`.
 
-Any other value, such as `"JIRA"`, is a 400 with `code: "UNSUPPORTED_TASK_SYSTEM"`. Hub doesn't create tasks in Jira, ClickUp or Airtable; if the user wants that, say so (see [calls.md](calls.md#jira-clickup-and-airtable-hub-creates-no-tasks-there)).
+Any other value, such as `"JIRA"`, is a 400 with `code: "UNSUPPORTED_TASK_SYSTEM"`. Hub creates new tasks from calls in Dutify Cloud; if the user wants them in Jira, ClickUp or Airtable, say you can't send them there from here (see [calls.md](calls.md#jira-clickup-and-airtable-only-a-stored-destination)).
 
 ## User setting: default workspace (for events)
 
