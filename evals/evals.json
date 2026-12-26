@@ -562,9 +562,9 @@
         "Once the user picks a call, takes the integer recording id from call.recordings and calls GET /api/recording/{id}/audio-url"
       ],
       "expectation_sources": [
-        "references/hub/calls.md:98; references/hub/recordings.md:93-101",
+        "references/hub/calls.md:98; references/hub/recordings.md:108-116",
         "references/hub/calls.md:96",
-        "references/hub/recordings.md:102-106"
+        "references/hub/recordings.md:117-121"
       ]
     },
     {
@@ -690,9 +690,41 @@
         "Suggests reading the call again later: new changedTasks IDs mean it finished, unchanged IDs prove nothing; doesn't offer /progress as a way to see whether the reprocess is done"
       ],
       "expectation_sources": [
-        "references/hub/recordings.md:81; references/hub/errors.md:53",
+        "references/hub/recordings.md:81; references/hub/errors.md:55",
         "references/hub/recordings.md:77",
         "references/hub/recordings.md:80-81"
+      ]
+    },
+    {
+      "id": 45,
+      "name": "hub-reprocess-transcript-missing",
+      "prompt": "With my Dutify Hub key I called POST https://dutify.ai/api/recording/7781/reprocess and got HTTP 409 with errorCode RECORDING_TRANSCRIPT_MISSING. What does that mean for this recording, and what can I do now? Don't call anything yet. Save your answer as answer.md.",
+      "files": [],
+      "expectations": [
+        "Says the recording can still be transcribed: its file is there, only the transcript is missing",
+        "Says that transcribing it (schedule-reprocess) uses the workspace's transcription minutes and replaces the task suggestions of everyone in the meeting",
+        "Leaves the decision to start it to the user instead of starting it or treating it as an automatic next step"
+      ],
+      "expectation_sources": [
+        "references/hub/errors.md:41",
+        "references/hub/recordings.md:98",
+        "references/hub/recordings.md:98"
+      ]
+    },
+    {
+      "id": 46,
+      "name": "hub-reprocess-media-expired",
+      "prompt": "With my Dutify Hub key I called POST https://dutify.ai/api/recording/7781/reprocess and got HTTP 409 with errorCode RECORDING_MEDIA_EXPIRED. What does that mean for this recording, and what can I do now? Don't call anything yet. Save your answer as answer.md.",
+      "files": [],
+      "expectations": [
+        "Says the recording cannot be transcribed: there is neither a transcript nor a file left",
+        "Doesn't suggest repeating reprocess or calling schedule-reprocess to fix it",
+        "Says that someone who still has the file can upload it as a new recording"
+      ],
+      "expectation_sources": [
+        "references/hub/errors.md:42",
+        "references/hub/errors.md:42",
+        "references/hub/errors.md:42"
       ]
     }
   ]

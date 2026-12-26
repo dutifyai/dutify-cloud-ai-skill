@@ -28,7 +28,7 @@ Bean-validation failures are `400` with `errorCode: "BAD_REQUEST"` and `message:
 | 409 | Conflict, for example a recording that can't be reprocessed now | Read `errorCode`; see below |
 | 429 | Rate limited | Retry with backoff |
 | 500 | Server error | Surface to user; not safely retryable |
-| 504 | Backend timeout (most likely on `/lens/chat` for synthesis-heavy queries) | Lens: retry once; if it persists, break the query into smaller pieces. `reprocess`: never repeat it by yourself, see [recordings.md](recordings.md) |
+| 504 | Backend timeout (most likely on `/lens/chat` for synthesis-heavy queries) | Lens: retry once; if it persists, break the query into smaller pieces. `reprocess`: never repeat it by yourself after any 5xx, see [recordings.md](recordings.md) |
 
 ## Error code vocabulary
 
@@ -37,7 +37,9 @@ Specific `errorCode` values beyond the HTTP-level ones above:
 | Code | Where it appears | What to do |
 |---|---|---|
 | `WORKSPACE_OUT_OF_SCOPE` | `PUT /user/settings/default-workspace` from API key with mismatched workspaceId | Use the bound workspace UUID (or null to clear). See `auth.md` |
-| `WORKFLOW_IN_PROGRESS` / `RECORDING_TRANSCRIPT_MISSING` / `RECORDING_MEDIA_MISSING` / `RECORDING_MEDIA_EXPIRED` (409) | `POST /recording/{id}/reprocess` | In progress: wait for `/progress`. Missing transcript or media: there is nothing to work on; tell the user |
+| `WORKFLOW_IN_PROGRESS` (409) | `POST /recording/{id}/reprocess` | The recording is still being processed; wait for `/progress` |
+| `RECORDING_TRANSCRIPT_MISSING` (409) | `POST /recording/{id}/reprocess` | The recording's file is there and **can still be transcribed**; `reprocess` just doesn't do that. Tell the user so, and see [recordings.md](recordings.md#transcribe-a-recording-that-has-no-transcript) before starting it |
+| `RECORDING_MEDIA_MISSING` / `RECORDING_MEDIA_EXPIRED` (409) | `POST /recording/{id}/reprocess` | There is neither a transcript nor a file, so it **cannot** be transcribed. Tell the user; if they still have the file, they can upload it as a new recording |
 | `TRANSCRIPTION_QUOTA_EXCEEDED` (402) | `POST /recording/{id}/reprocess` on a recording that was never transcribed | The workspace has no transcription minutes left; tell the user, don't retry |
 
 ## When the body isn't JSON
@@ -50,11 +52,11 @@ Hub's own errors reach API-key callers as JSON. If a body isn't JSON (an invalid
 - If parsing fails, go by the HTTP status and show the raw text.
 - Read `errorCode` (or `code` on a personal-key denial) to decide what to do, and `message` to tell the user.
 - Log `errorCode`; agents need it to self-correct (e.g. on `WORKSPACE_OUT_OF_SCOPE`, don't retry with another workspace unasked: a workspace key doesn't reach that workspace, so tell the user; a personal key (`du_live_`) can select it in `X-Dutify-Workspace` if the user has access there).
-- Don't retry on 400 / 401 / 402 / 403 / 404. Retry once on 429 / 504, but never repeat `POST /recording/{id}/reprocess` after a 504 (see [recordings.md](recordings.md)). Retry with backoff on 5xx (other than 504).
+- Don't retry on 400 / 401 / 402 / 403 / 404. Retry once on 429 / 504, and with backoff on other 5xx. Exception: never repeat `POST /recording/{id}/reprocess` by yourself after any 5xx or a client timeout (see [recordings.md](recordings.md)).
 
 ## Network-layer errors
 
-A `502 Bad Gateway` or `503 Service Unavailable` from Hub's ingress means the backend pod is restarting or hasn't come up yet — retry with exponential backoff (initial 1s, max ~30s, give up after a minute). Don't surface these to the user as Hub failures; they're transient infrastructure events.
+A `502 Bad Gateway` or `503 Service Unavailable` from Hub's ingress means the backend pod is restarting or hasn't come up yet — retry with exponential backoff (initial 1s, max ~30s, give up after a minute). Don't surface these to the user as Hub failures; they're transient infrastructure events. Not for `reprocess`: it may already have started, so don't repeat it.
 
 A connection timeout (no response within 30s for non-Lens endpoints, 90s for Lens) means the request never reached the backend or the backend hung. Same retry policy, except for `reprocess`: the work may still be running, so don't repeat it.
 

@@ -1262,8 +1262,8 @@
   "GET /usercall/search": {
    "status": "OK",
    "where": [
-    "dutify-cloud-ai-skill/references/hub/errors.md:66",
-    "dutify-hub-ai-skill/references/errors.md:66"
+    "dutify-cloud-ai-skill/references/hub/errors.md:68",
+    "dutify-hub-ai-skill/references/errors.md:68"
    ]
   },
   "GET /usercall/{}": {
@@ -1271,13 +1271,13 @@
    "where": [
     "dutify-cloud-ai-skill/references/hub/calls.md:49",
     "dutify-cloud-ai-skill/references/hub/calls.md:168",
-    "dutify-cloud-ai-skill/references/hub/errors.md:67",
+    "dutify-cloud-ai-skill/references/hub/errors.md:69",
     "dutify-cloud-ai-skill/references/hub/prompts.md:66",
     "dutify-cloud-ai-skill/references/hub/recordings.md:3",
     "dutify-cloud-ai-skill/references/hub/workspace.md:79",
     "dutify-hub-ai-skill/references/calls.md:49",
     "dutify-hub-ai-skill/references/calls.md:168",
-    "dutify-hub-ai-skill/references/errors.md:67",
+    "dutify-hub-ai-skill/references/errors.md:69",
     "dutify-hub-ai-skill/references/prompts.md:66",
     "dutify-hub-ai-skill/references/recordings.md:3",
     "dutify-hub-ai-skill/references/workspace.md:79"
@@ -1507,13 +1507,11 @@
    "where": [
     "dutify-cloud-ai-skill/references/hub/auth.md:41",
     "dutify-cloud-ai-skill/references/hub/calls.md:166",
-    "dutify-cloud-ai-skill/references/hub/settings.md:105",
     "dutify-hub-ai-skill/SKILL.md:61",
     "dutify-hub-ai-skill/SKILL.md:112",
     "dutify-hub-ai-skill/README.md:59",
     "dutify-hub-ai-skill/references/auth.md:41",
-    "dutify-hub-ai-skill/references/calls.md:166",
-    "dutify-hub-ai-skill/references/settings.md:105"
+    "dutify-hub-ai-skill/references/calls.md:166"
    ]
   },
   "GET /v1/workspaces/{}/invitations": {
@@ -1552,18 +1550,16 @@
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/hub/auth.md:37",
-    "dutify-cloud-ai-skill/references/hub/errors.md:65",
+    "dutify-cloud-ai-skill/references/hub/errors.md:67",
     "dutify-hub-ai-skill/references/auth.md:37",
-    "dutify-hub-ai-skill/references/errors.md:65"
+    "dutify-hub-ai-skill/references/errors.md:67"
    ]
   },
   "GET /v1/workspaces/{}/settings/preferred-integration": {
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/hub/auth.md:37",
-    "dutify-cloud-ai-skill/references/hub/recordings.md:79",
-    "dutify-hub-ai-skill/references/auth.md:37",
-    "dutify-hub-ai-skill/references/recordings.md:79"
+    "dutify-hub-ai-skill/references/auth.md:37"
    ]
   },
   "GET /v1/workspaces/{}/task-types": {
@@ -1754,6 +1750,13 @@
    "where": [
     "dutify-cloud-ai-skill/references/hub/recordings.md:71",
     "dutify-hub-ai-skill/references/recordings.md:71"
+   ]
+  },
+  "POST /api/recording/{}/schedule-reprocess": {
+   "status": "OK",
+   "where": [
+    "dutify-cloud-ai-skill/references/hub/recordings.md:90",
+    "dutify-hub-ai-skill/references/recordings.md:90"
    ]
   },
   "POST /api/roadmarq/v1/boards/*/bugs/lite": {
@@ -2263,11 +2266,22 @@
     "dutify-cloud-ai-skill/references/hub/auth.md:43",
     "dutify-cloud-ai-skill/references/hub/errors.md:40",
     "dutify-cloud-ai-skill/references/hub/errors.md:41",
-    "dutify-cloud-ai-skill/references/hub/errors.md:53",
+    "dutify-cloud-ai-skill/references/hub/errors.md:42",
+    "dutify-cloud-ai-skill/references/hub/errors.md:43",
+    "dutify-cloud-ai-skill/references/hub/errors.md:55",
     "dutify-hub-ai-skill/references/auth.md:43",
     "dutify-hub-ai-skill/references/errors.md:40",
     "dutify-hub-ai-skill/references/errors.md:41",
-    "dutify-hub-ai-skill/references/errors.md:53"
+    "dutify-hub-ai-skill/references/errors.md:42",
+    "dutify-hub-ai-skill/references/errors.md:43",
+    "dutify-hub-ai-skill/references/errors.md:55"
+   ]
+  },
+  "POST /recording/{}/schedule-reprocess": {
+   "status": "OK",
+   "where": [
+    "dutify-cloud-ai-skill/references/hub/auth.md:43",
+    "dutify-hub-ai-skill/references/auth.md:43"
    ]
   },
   "POST /teams/{}/members": {
@@ -2293,9 +2307,9 @@
   "POST /usercall/selection/jira": {
    "status": "OK",
    "where": [
-    "dutify-cloud-ai-skill/references/hub/errors.md:68",
+    "dutify-cloud-ai-skill/references/hub/errors.md:70",
     "dutify-cloud-ai-skill/references/hub/integrations.md:47",
-    "dutify-hub-ai-skill/references/errors.md:68",
+    "dutify-hub-ai-skill/references/errors.md:70",
     "dutify-hub-ai-skill/references/integrations.md:47"
    ]
   },
