@@ -26,46 +26,32 @@ Field-level rules:
 - **`integrationSystem`** — IntegrationSystem enum value. Common: `JIRA`, `CLICKUP`, `AIRTABLE`, `SLACK`, `NOTION`, `GMAIL`, `GCAL`, `GITHUB`, `LINEAR`, `CONFLUENCE`, `ATLASSIAN`, `PM`. Pull the authoritative full list from the catalog (`Workspace Settings` tag → `IntegrationSystem` schema).
 - **`status`** — usually `CONNECTED`. Other values (`REVOKED`, `INITIATED`, `ERROR`) appear when the connection is in a bad state.
 
-That's it. **Vendor-specific identifiers (`cloudId`, `selectedListId`, `baseId`, etc.) are NOT exposed via this endpoint** — Hub deliberately doesn't reveal them to API-key callers. To use a `send_to_jira/clickup/airtable` action you need those identifiers from the user (or from the vendor's own UI). The `list_integrations` endpoint only tells you which integrations exist + whether they're healthy; pushing actions requires the user to supply the cloudId / list-id / base-id explicitly.
+That's it. **Vendor-specific identifiers (`cloudId`, `selectedListId`, `baseId`, etc.) are NOT exposed via this endpoint** — Hub deliberately doesn't reveal them to API-key callers. The endpoint only tells you which integrations exist and whether they're healthy. A connected Jira, ClickUp or Airtable doesn't mean Hub creates tasks there: it doesn't, see [calls.md](calls.md#jira-clickup-and-airtable-hub-creates-no-tasks-there).
 
 ## What this is for
 
-Two main use cases:
-
-### 1. Pre-flight check before attempting a "send to" call
+Answering which tools are connected and whether a connection is healthy:
 
 ```python
 integrations = requests.get(
     f"https://dutify.ai/api/v1/workspaces/{ws}/integrations",
     headers={"X-API-Key": key},
 ).json()
-
-if not any(i["integrationSystem"] == "JIRA" and i["status"] == "CONNECTED" for i in integrations):
-    raise RuntimeError("No Jira integration on this workspace — connect one in Hub UI.")
-
-# Then ask the USER for the cloudId + projectIds and call:
-# POST /usercall/selection/jira  with  {callUUID, cloudId, projectIds}
+print([(i["integrationSystem"], i["status"]) for i in integrations])
 ```
 
-### 2. Knowing what's available before suggesting a target
-
-If the user says "send the action items somewhere", list integrations first and offer them the choice:
-
-```python
-options = [i["integrationSystem"] for i in integrations if i["status"] == "CONNECTED"]
-print(f"Connected: {', '.join(options)}. Which do you want?")
-```
+If the user says "send the action items somewhere", don't offer Jira, ClickUp or Airtable as targets because they are connected: Hub creates a call's tasks in Dutify Cloud only.
 
 ## What you can't do via API key
 
 - **Connect a new integration** — needs OAuth consent. Direct the user to Hub UI → Integrations.
 - **Disconnect an integration** — `DELETE /v1/workspaces/{id}/integrations/{system}` is JWT-only (`integrations:write` is intentionally not in the API-key scope catalog). User must do it from the UI.
 - **Refresh tokens** — handled automatically by Hub's scheduled refresher; nothing to do from your side.
-- **Read tokens** — Hub never exposes vendor access tokens via the API. Use the integration through Hub's wrapping endpoints (e.g. `/usercall/selection/jira` for pushing tasks).
+- **Read tokens** — Hub never exposes vendor access tokens via the API. There is no Hub endpoint that creates tasks in Jira, ClickUp or Airtable either.
 
 ## Common patterns
 
-### Check whether a specific integration is connected before attempting to use it
+### Check whether a specific integration is connected
 
 ```python
 def has_integration(system: str) -> bool:
@@ -76,8 +62,7 @@ def has_integration(system: str) -> bool:
     return any(i["integrationSystem"] == system and i["status"] == "CONNECTED" for i in integrations)
 
 if not has_integration("JIRA"):
-    print("Jira not connected — please connect via Hub UI then retry.")
-    sys.exit(1)
+    print("Jira is not connected to this workspace. You can connect it in the Hub UI.")
 ```
 
 ## Footgun: `integrationSystem` is case-sensitive
