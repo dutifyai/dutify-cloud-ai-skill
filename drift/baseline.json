@@ -276,8 +276,8 @@
   "DELETE /v1/workspaces/{}/integrations/{}": {
    "status": "OK",
    "where": [
-    "dutify-cloud-ai-skill/references/hub/integrations.md:62",
-    "dutify-hub-ai-skill/references/integrations.md:62"
+    "dutify-cloud-ai-skill/references/hub/integrations.md:48",
+    "dutify-hub-ai-skill/references/integrations.md:48"
    ]
   },
   "DELETE /v1/workspaces/{}/invitations/{}": {
@@ -472,7 +472,7 @@
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/hub/calls.md:91",
-    "dutify-hub-ai-skill/SKILL.md:160",
+    "dutify-hub-ai-skill/SKILL.md:159",
     "dutify-hub-ai-skill/references/calls.md:91",
     "(dutify-mcp 6455a16d)"
    ]
@@ -481,7 +481,7 @@
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/hub/calls.md:103",
-    "dutify-hub-ai-skill/SKILL.md:160",
+    "dutify-hub-ai-skill/SKILL.md:159",
     "dutify-hub-ai-skill/references/calls.md:103",
     "(dutify-mcp 6455a16d)"
    ]
@@ -492,7 +492,7 @@
     "dutify-cloud-ai-skill/references/hub/calls.md:111",
     "dutify-cloud-ai-skill/references/hub/lens-chat.md:55",
     "dutify-cloud-ai-skill/evals/evals.json:eval 5 expectation 2",
-    "dutify-hub-ai-skill/SKILL.md:161",
+    "dutify-hub-ai-skill/SKILL.md:160",
     "dutify-hub-ai-skill/references/calls.md:111",
     "dutify-hub-ai-skill/references/lens-chat.md:55"
    ]
@@ -560,7 +560,6 @@
     "dutify-cloud-ai-skill/references/hub/auth.md:27",
     "dutify-cloud-ai-skill/references/hub/auth.md:27",
     "dutify-cloud-ai-skill/references/hub/workspace.md:6",
-    "dutify-hub-ai-skill/SKILL.md:159",
     "dutify-hub-ai-skill/references/auth.md:27",
     "dutify-hub-ai-skill/references/auth.md:27",
     "dutify-hub-ai-skill/references/workspace.md:6",
@@ -596,7 +595,6 @@
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/hub/integrations.md:4",
-    "dutify-hub-ai-skill/SKILL.md:162",
     "dutify-hub-ai-skill/references/integrations.md:4"
    ]
   },
@@ -1375,6 +1373,13 @@
     "dutify-hub-ai-skill/references/auth.md:45"
    ]
   },
+  "GET /usercall/2294": {
+   "status": "OK",
+   "where": [
+    "dutify-cloud-ai-skill/evals/evals.json:eval 50 expectation 2",
+    "dutify-hub-ai-skill/evals/evals.json:eval 24 expectation 2"
+   ]
+  },
   "GET /usercall/all": {
    "status": "OK",
    "where": [
@@ -1394,14 +1399,14 @@
    "where": [
     "dutify-cloud-ai-skill/references/hub/calls.md:49",
     "dutify-cloud-ai-skill/references/hub/calls.md:136",
-    "dutify-cloud-ai-skill/references/hub/calls.md:178",
+    "dutify-cloud-ai-skill/references/hub/calls.md:161",
     "dutify-cloud-ai-skill/references/hub/errors.md:69",
     "dutify-cloud-ai-skill/references/hub/prompts.md:66",
     "dutify-cloud-ai-skill/references/hub/recordings.md:3",
     "dutify-cloud-ai-skill/references/hub/workspace.md:79",
     "dutify-hub-ai-skill/references/calls.md:49",
     "dutify-hub-ai-skill/references/calls.md:136",
-    "dutify-hub-ai-skill/references/calls.md:178",
+    "dutify-hub-ai-skill/references/calls.md:161",
     "dutify-hub-ai-skill/references/errors.md:69",
     "dutify-hub-ai-skill/references/prompts.md:66",
     "dutify-hub-ai-skill/references/recordings.md:3",
@@ -1656,12 +1661,10 @@
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/hub/auth.md:41",
-    "dutify-cloud-ai-skill/references/hub/calls.md:176",
     "dutify-hub-ai-skill/SKILL.md:61",
     "dutify-hub-ai-skill/SKILL.md:112",
     "dutify-hub-ai-skill/README.md:59",
-    "dutify-hub-ai-skill/references/auth.md:41",
-    "dutify-hub-ai-skill/references/calls.md:176"
+    "dutify-hub-ai-skill/references/auth.md:41"
    ]
   },
   "GET /v1/workspaces/{}/invitations": {
@@ -1954,32 +1957,32 @@
   "POST /api/usercall/fill": {
    "status": "OK",
    "where": [
-    "dutify-cloud-ai-skill/references/hub/calls.md:212",
-    "dutify-hub-ai-skill/references/calls.md:212"
+    "dutify-cloud-ai-skill/references/hub/calls.md:178",
+    "dutify-hub-ai-skill/references/calls.md:178"
    ]
   },
   "POST /api/usercall/selection/airtable": {
    "status": "OK",
    "where": [
-    "dutify-cloud-ai-skill/references/hub/calls.md:197",
-    "dutify-hub-ai-skill/references/calls.md:197",
+    "dutify-cloud-ai-skill/references/hub/calls.md:169",
+    "dutify-hub-ai-skill/references/calls.md:169",
     "(dutify-mcp 6455a16d)"
    ]
   },
   "POST /api/usercall/selection/clickup": {
    "status": "OK",
    "where": [
-    "dutify-cloud-ai-skill/references/hub/calls.md:183",
-    "dutify-hub-ai-skill/references/calls.md:183",
+    "dutify-cloud-ai-skill/references/hub/calls.md:168",
+    "dutify-hub-ai-skill/references/calls.md:168",
     "(dutify-mcp 6455a16d)"
    ]
   },
   "POST /api/usercall/selection/jira": {
    "status": "OK",
    "where": [
-    "dutify-cloud-ai-skill/references/hub/calls.md:162",
+    "dutify-cloud-ai-skill/references/hub/calls.md:167",
     "dutify-hub-ai-skill/SKILL.md:163",
-    "dutify-hub-ai-skill/references/calls.md:162",
+    "dutify-hub-ai-skill/references/calls.md:167",
     "(dutify-mcp 6455a16d)"
    ]
   },
@@ -2516,15 +2519,6 @@
    "where": [
     "dutify-cloud-ai-skill/references/hub/auth.md:46",
     "dutify-hub-ai-skill/references/auth.md:46"
-   ]
-  },
-  "POST /usercall/selection/jira": {
-   "status": "OK",
-   "where": [
-    "dutify-cloud-ai-skill/references/hub/errors.md:70",
-    "dutify-cloud-ai-skill/references/hub/integrations.md:47",
-    "dutify-hub-ai-skill/references/errors.md:70",
-    "dutify-hub-ai-skill/references/integrations.md:47"
    ]
   },
   "POST /usercall/selection/{jira": {

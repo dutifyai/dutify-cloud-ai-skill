@@ -37,9 +37,9 @@ Specific `errorCode` values beyond the HTTP-level ones above:
 | Code | Where it appears | What to do |
 |---|---|---|
 | `WORKSPACE_OUT_OF_SCOPE` | `PUT /user/settings/default-workspace` from API key with mismatched workspaceId | Use the bound workspace UUID (or null to clear). See `auth.md` |
-| `WORKFLOW_IN_PROGRESS` (409) | `POST /recording/{id}/reprocess` or `/schedule-reprocess` | The recording is still being processed; wait for `/progress` |
+| `WORKFLOW_IN_PROGRESS` (409) | `POST /recording/{id}/reprocess` or `/schedule-reprocess` | The recording is still being processed. Follow it with `processing-status` and stop as described in [recordings.md](recordings.md#transcribe-a-recording-that-has-no-transcript); `/progress` never reaches 100 if the run fails |
 | `RECORDING_TRANSCRIPT_MISSING` (409) | `POST /recording/{id}/reprocess` | There is no transcript, and `reprocess` doesn't make one. **An uploaded or desktop recording can still be transcribed**; for any other recording, don't promise it. Tell the user so, and see [recordings.md](recordings.md#transcribe-a-recording-that-has-no-transcript) before starting it |
-| `RECORDING_MEDIA_MISSING` / `RECORDING_MEDIA_EXPIRED` (409); `UNSUPPORTED_CALL_TYPE` (409, `schedule-reprocess` only) | `POST /recording/{id}/reprocess` or `/schedule-reprocess` | There is neither a transcript nor a file (or, for `UNSUPPORTED_CALL_TYPE`, Hub can't process this kind of call), so it **cannot** be transcribed. Tell the user and don't retry; if they still have the file, they can upload it as a new recording |
+| `RECORDING_MEDIA_MISSING` / `RECORDING_MEDIA_EXPIRED` (409); `UNSUPPORTED_CALL_TYPE` (409, `schedule-reprocess` only) | `POST /recording/{id}/reprocess` or `/schedule-reprocess` | From `reprocess`: there is neither a transcript nor a file. From `schedule-reprocess`: the file is gone (a transcript may still exist), or, for `UNSUPPORTED_CALL_TYPE`, Hub can't process this kind of call. Either way it **cannot** be transcribed. Tell the user and don't retry; if they still have the file, they can upload it as a new recording |
 | `TRANSCRIPTION_QUOTA_EXCEEDED` (402) | `POST /recording/{id}/reprocess` or `/schedule-reprocess` on a recording that was never transcribed | The workspace has no transcription minutes left; tell the user, don't retry |
 
 ## When the body isn't JSON
@@ -67,7 +67,7 @@ These don't error — they return 2xx but with empty/null payloads:
 - `GET /v1/workspaces/{id}/settings/custom-prompt` never emits the token `null`. Never set is **204 No Content**; cleared is **200 with an empty body**; set is **200 with the prompt as plain text**. All three mean "nothing went wrong" — see [prompts.md](prompts.md).
 - `GET /usercall/search?query=` with no matching results returns `[]`, not 404.
 - `GET /usercall/{id}` for a deleted call returns 404, not 200 with `{deleted: true}` — check status, not body.
-- `POST /usercall/selection/jira` returns the boolean `true` on success, `false` on a soft failure (e.g. integration tokens were valid at scope-check time but expired by the time the actual Jira API was called). Surface false to the user as "couldn't push" — don't treat it as success.
+- The Jira, ClickUp and Airtable `selection` endpoints return `true` when the destination is **stored**. They create no task in that product, so never report it as sent or queued (see [calls.md](calls.md#jira-clickup-and-airtable-hub-creates-no-tasks-there)).
 
 ### Personal-key denials
 
