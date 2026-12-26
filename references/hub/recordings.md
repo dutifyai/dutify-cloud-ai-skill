@@ -76,13 +76,28 @@ Content-Type: application/json
 
 Extracts **the caller's tasks** (`changedTasks`) again from the **existing transcript** and replaces the caller's current ones. It does **not** transcribe again and does **not** change the summary or key points: use `regenerate-summary` for those. Nothing in this reference redoes an existing transcript, so if the transcript is wrong (language, speakers), tell the user that.
 
-- **Check first:** with no preferred integration on the workspace (`GET /v1/workspaces/{id}/settings/preferred-integration`), the caller's current tasks are deleted and none are created. Tell the user before calling.
+- **Confirm first:** the caller's current tasks on this recording are deleted and new ones created, every time. Tell the user before calling.
 - **It is slow and answers only when finished.** `/progress` doesn't show it: an already processed recording stays at 100.
-- **Never repeat it by yourself after a 504 or a client timeout.** The work may still be running, and a second call starts it again. Read the call again later: new `changedTasks` IDs mean it finished; unchanged IDs prove nothing, so ask the user before starting it again.
+- **Never repeat it by yourself after any 5xx or a client timeout.** The work may still be running, and a second call starts it again. Read the call again later: new `changedTasks` IDs mean it finished; unchanged IDs prove nothing, so ask the user before starting it again.
 
 Returns the updated `RecordingDTO`. Errors: 409 or 402, see [errors.md](errors.md#error-code-vocabulary).
 
 Some imported recordings never get tasks; for them nothing changes.
+
+### Transcribe a recording that has no transcript
+
+```
+POST /api/recording/{recordingId}/schedule-reprocess
+Content-Type: application/json
+
+{}
+```
+
+For a recording that `reprocess` refuses with `RECORDING_TRANSCRIPT_MISSING`. It queues the transcription, then summary, key points and tasks, and returns 200 with no body; follow it with `/progress`.
+
+- **Only when the user explicitly asks for it**, never as an automatic next step. It uses the workspace's transcription minutes and replaces the task suggestions of **everyone** in the meeting, not only the caller's. Say both before calling.
+- It doesn't redo an existing transcript, so it's no fix for a wrong language or wrong speakers.
+- The key's user must be a participant of the call.
 
 ## Patterns
 
@@ -122,11 +137,11 @@ before = task_ids(requests.get(f"https://dutify.ai/api/usercall/{call_id}", head
 try:
     r = requests.post(f"https://dutify.ai/api/recording/{rid}/reprocess",
                       headers={"X-API-Key": key}, json={}, timeout=300)
-    timed_out = r.status_code == 504
+    unsure = r.status_code >= 500
 except requests.Timeout:
-    timed_out = True
+    unsure = True
 
-if timed_out:
+if unsure:
     # Still running or finished: nothing reports which. Do NOT post again.
     # Later, read the call once more: task IDs that differ from `before` mean it finished.
     print("No answer yet. I'll check the tasks again later instead of starting it twice.")

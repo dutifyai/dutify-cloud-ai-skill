@@ -80,23 +80,6 @@ if not has_integration("JIRA"):
     sys.exit(1)
 ```
 
-### Cross-reference with workspace's preferred integration
-
-```python
-preferred = requests.get(
-    f"https://dutify.ai/api/v1/workspaces/{ws}/settings/preferred-integration",
-    headers={"X-API-Key": key},
-).json()   # "JIRA" or null
-
-integrations = requests.get(
-    f"https://dutify.ai/api/v1/workspaces/{ws}/integrations",
-    headers={"X-API-Key": key},
-).json()
-
-if preferred and not any(i["integrationSystem"] == preferred and i["status"] == "CONNECTED" for i in integrations):
-    print(f"Workspace prefers {preferred} but it's not connected. The workspace settings are stale.")
-```
-
 ## Footgun: `integrationSystem` is case-sensitive
 
 The IntegrationSystem enum values are uppercase (`JIRA`, not `jira` or `Jira`). String comparison against the response field is byte-for-byte. If you're matching against user input, normalize with `.upper()` first.
