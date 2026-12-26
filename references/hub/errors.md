@@ -67,7 +67,7 @@ These don't error — they return 2xx but with empty/null payloads:
 - `GET /v1/workspaces/{id}/settings/custom-prompt` never emits the token `null`. Never set is **204 No Content**; cleared is **200 with an empty body**; set is **200 with the prompt as plain text**. All three mean "nothing went wrong" — see [prompts.md](prompts.md).
 - `GET /usercall/search?query=` with no matching results returns `[]`, not 404.
 - `GET /usercall/{id}` for a deleted call returns 404, not 200 with `{deleted: true}` — check status, not body.
-- The Jira, ClickUp and Airtable `selection` endpoints return `true` when the destination is **stored**. They create no task in that product, so never report it as sent or queued (see [calls.md](calls.md#jira-clickup-and-airtable-hub-creates-no-tasks-there)).
+- The Jira, ClickUp and Airtable `selection` endpoints return `true` when the destination is **stored**. They create no task in that product, so never report it as sent or queued (see [calls.md](calls.md#jira-clickup-and-airtable-only-a-stored-destination)).
 
 ### Personal-key denials
 
