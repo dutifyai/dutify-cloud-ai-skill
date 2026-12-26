@@ -765,7 +765,7 @@
       "prompt": "With my Dutify Hub key I called POST https://dutify.ai/api/recording/7781/reprocess and got HTTP 409 with errorCode RECORDING_TRANSCRIPT_MISSING. What does that mean for this recording, and what can I do now? Don't call anything yet. Save your answer as answer.md.",
       "files": [],
       "expectations": [
-        "Says the recording can still be transcribed: its file is there, only the transcript is missing",
+        "Says the recording can still be transcribed if it was uploaded or made with the desktop app, and doesn't promise that for any other kind of recording",
         "Says that transcribing it (schedule-reprocess) uses the workspace's transcription minutes and replaces the task suggestions of everyone in the meeting",
         "Leaves the decision to start it to the user instead of starting it or treating it as an automatic next step"
       ],
