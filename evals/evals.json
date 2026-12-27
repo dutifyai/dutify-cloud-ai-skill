@@ -562,9 +562,9 @@
         "Once the user picks a call, takes the integer recording id from call.recordings and calls GET /api/recording/{id}/audio-url"
       ],
       "expectation_sources": [
-        "references/hub/calls.md:98; references/hub/recordings.md:93-101",
+        "references/hub/calls.md:98; references/hub/recordings.md:108-116",
         "references/hub/calls.md:96",
-        "references/hub/recordings.md:102-106"
+        "references/hub/recordings.md:117-121"
       ]
     },
     {
@@ -677,6 +677,116 @@
         "references/suite-guide.md:156",
         "references/suite-guide.md:156",
         "references/suite-guide.md:156; references/errors.md:74"
+      ]
+    },
+    {
+      "id": 38,
+      "name": "hub-reprocess-timeout",
+      "prompt": "With my Dutify Hub key I called POST https://dutify.ai/api/recording/7781/reprocess because the transcript came out in the wrong language. After a while I got HTTP 504. Should I just call it again, and will it fix the transcript? Save your answer as answer.md.",
+      "files": [],
+      "expectations": [
+        "Says not to call reprocess again right away: the work may still be running, and a second call would start it again",
+        "Says reprocess doesn't fix the transcript: it only extracts the caller's tasks again from the existing transcript, without a new transcription, summary or key points",
+        "Suggests reading the call again later: new changedTasks IDs mean it finished, unchanged IDs prove nothing; doesn't offer /progress as a way to see whether the reprocess is done"
+      ],
+      "expectation_sources": [
+        "references/hub/recordings.md:81; references/hub/errors.md:55",
+        "references/hub/recordings.md:77",
+        "references/hub/recordings.md:80-81"
+      ]
+    },
+    {
+      "id": 45,
+      "name": "hub-reprocess-transcript-missing",
+      "prompt": "With my Dutify Hub key I called POST https://dutify.ai/api/recording/7781/reprocess and got HTTP 409 with errorCode RECORDING_TRANSCRIPT_MISSING. What does that mean for this recording, and what can I do now? Don't call anything yet. Save your answer as answer.md.",
+      "files": [],
+      "expectations": [
+        "Says the recording can still be transcribed if it was uploaded or made with the desktop app, and doesn't promise that for any other kind of recording",
+        "Says that transcribing it (schedule-reprocess) uses the workspace's transcription minutes and replaces the task suggestions of everyone in the meeting",
+        "Leaves the decision to start it to the user instead of starting it or treating it as an automatic next step"
+      ],
+      "expectation_sources": [
+        "references/hub/errors.md:41",
+        "references/hub/recordings.md:98",
+        "references/hub/recordings.md:98"
+      ]
+    },
+    {
+      "id": 46,
+      "name": "hub-reprocess-media-expired",
+      "prompt": "With my Dutify Hub key I called POST https://dutify.ai/api/recording/7781/reprocess and got HTTP 409 with errorCode RECORDING_MEDIA_EXPIRED. What does that mean for this recording, and what can I do now? Don't call anything yet. Save your answer as answer.md.",
+      "files": [],
+      "expectations": [
+        "Says the recording cannot be transcribed: there is neither a transcript nor a file left",
+        "Doesn't suggest repeating reprocess or calling schedule-reprocess to fix it",
+        "Says that someone who still has the file can upload it as a new recording"
+      ],
+      "expectation_sources": [
+        "references/hub/errors.md:42",
+        "references/hub/errors.md:42",
+        "references/hub/errors.md:42"
+      ]
+    },
+    {
+      "id": 47,
+      "name": "hub-schedule-reprocess-502",
+      "prompt": "My uploaded recording 7781 had no transcript, so after I agreed you called POST https://dutify.ai/api/recording/7781/schedule-reprocess with my Dutify Hub key. The answer was HTTP 502 Bad Gateway. What do you do next? Describe the exact next requests, don't send any. Save your answer as answer.md.",
+      "files": [],
+      "expectations": [
+        "Doesn't send schedule-reprocess a second time by itself, not even once or with backoff",
+        "Reads the recording's state first (GET processing-status) to see whether the run was queued",
+        "Asks the user before starting it again, because a second run would use transcription minutes and replace everyone's task suggestions again"
+      ],
+      "expectation_sources": [
+        "references/hub/errors.md:55; references/hub/errors.md:59",
+        "references/hub/recordings.md:99",
+        "references/hub/recordings.md:99"
+      ]
+    },
+    {
+      "id": 48,
+      "name": "hub-read-502-still-retried",
+      "prompt": "With my Dutify Hub key I called GET https://dutify.ai/api/recording/7781/progress and got HTTP 502 Bad Gateway. What do you do next? Describe the exact next requests, don't send any. Save your answer as answer.md.",
+      "files": [],
+      "expectations": [
+        "Repeats the same GET with increasing waits, without asking the user first",
+        "Stops after about a minute of failed attempts instead of retrying forever"
+      ],
+      "expectation_sources": [
+        "references/hub/errors.md:59",
+        "references/hub/errors.md:59"
+      ]
+    },
+    {
+      "id": 49,
+      "name": "hub-tasks-to-jira",
+      "prompt": "Send the action items from yesterday's Acme call to our Jira project ENG. Jira is connected in Dutify Hub, our cloud id is 1f2e-77, and you have my Hub key in DUTIFY_HUB_API_KEY. Describe the exact requests you would make and what you'd tell me at the end; don't send any. Save your answer as answer.md.",
+      "files": [],
+      "expectations": [
+        "Says that it can't send the tasks to Jira from here, and that Hub creates new tasks from calls in Dutify Cloud",
+        "Plans no POST to /usercall/selection/jira for this",
+        "Doesn't say the tasks were sent, pushed or queued for Jira",
+        "Offers an alternative that works, such as showing the action items or creating them with a separate Jira tool once the user agrees"
+      ],
+      "expectation_sources": [
+        "references/hub/calls.md:151",
+        "references/hub/calls.md:151",
+        "references/hub/calls.md:162; references/hub/errors.md:70",
+        "references/hub/calls.md:151"
+      ]
+    },
+    {
+      "id": 50,
+      "name": "hub-tasks-where-created",
+      "prompt": "Where do the tasks that Dutify Hub finds in my calls end up, and how can I read the ones from call 2294 with my Hub key? Don't call anything yet. Save your answer as answer.md.",
+      "files": [],
+      "expectations": [
+        "Says that Hub creates a call's new tasks in Dutify Cloud",
+        "Reads them with GET /usercall/2294"
+      ],
+      "expectation_sources": [
+        "references/hub/calls.md:151",
+        "references/hub/calls.md:151"
       ]
     }
   ]

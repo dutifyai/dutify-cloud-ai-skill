@@ -6,7 +6,7 @@ A **UserCall** is the user-facing wrapper around a recording. Verified shape aga
 {
   "id": 2294,                              // outer integer ID — use this in /usercall/{id} paths
   "workspaceId": "f9873261-…",
-  "clickupList": null,                     // populated when this call has been pushed to ClickUp
+  "clickupList": null,                     // only a stored ClickUp destination, no proof of a task there
   "jiraProjectId": null,                   // ditto for Jira
   "jiraCloudId": null,
   "airtableBaseId": null,
@@ -50,7 +50,7 @@ The DTO has **two integer ids and one UUID**, easy to confuse:
 | `call.id` (inner) | nested | Internal Zoom/Meet/Teams call ID. **NOT** valid in `/usercall/{id}` paths — passing it 404s. |
 | `call.callUuid` (string) | nested | The `callUUID` body field for `POST /usercall/selection/{jira,clickup,airtable}`. |
 
-When iterating search results: `outer.id` for the path, `outer.call.callUuid` for the action pushes. Recording IDs come from `outer.call.recordings[i].id`.
+When iterating search results: `outer.id` for the path, `outer.call.callUuid` where an endpoint asks for `callUUID`. Recording IDs come from `outer.call.recordings[i].id`.
 
 ### Text fields are markdown strings, not structured objects
 
@@ -146,55 +146,21 @@ It shapes only the caller's own version of the summary, key points, action items
 and enhanced notes; other participants are unaffected. How it combines with the
 workspace prompt is in [prompts.md](prompts.md).
 
-### Send action items to Jira
+### Jira, ClickUp and Airtable: only a stored destination
 
-```
-POST /api/usercall/selection/jira
-Content-Type: application/json
+Hub creates new tasks from calls in **Dutify Cloud**. If the user asks to send them to Jira, ClickUp or Airtable, say: **"From here, I can't send a call's tasks to Jira, ClickUp or Airtable. Hub creates new tasks from calls in Dutify Cloud."** Don't call the endpoints below for it. Offer what works: read the call's tasks (`GET /usercall/{id}`) and, if you have a separate tool for that product, create them there once the user agrees.
 
-{
-  "callUUID": "<uuid from get_call.call.callUuid>",
-  "cloudId": "<from list_integrations Jira entry>",
-  "projectIds": ["ENG", "OPS"]
-}
-```
+These endpoints only **store a destination** on the caller's own participation in the call. No task is created by them:
 
-Hub maps each action item to a Jira issue under the listed projects. `projectIds` is a `Set<String>` — pass an array even when there's only one project. Body field is `projectIds` (plural), NOT `projectId`.
+| Endpoint | Body |
+|---|---|
+| `POST /api/usercall/selection/jira` | `{"callUUID": "<call.callUuid>", "cloudId": "<Jira cloud id>", "projectIds": ["<project id>"]}` |
+| `POST /api/usercall/selection/clickup` | `{"callUUID": "<call.callUuid>", "selectedListId": "<ClickUp list id>"}` |
+| `POST /api/usercall/selection/airtable` | `{"callUUID": "<call.callUuid>", "baseId": "<Airtable base id>", "tableIds": ["<table id>"]}` |
 
-Requires:
-- `recordings:write` scope
-- A Jira integration on the workspace (`GET /v1/workspaces/{id}/integrations` shows it)
-
-**Important**: returns boolean — `true` means **the request was accepted**, NOT that it actually landed in Jira. Hub records the selection and a downstream worker performs the push asynchronously (and silently fails on bad cloudId / project / vendor token expiry). Verified during smoke: posting a deliberately invalid `selectedListId` to the ClickUp variant still returned `true` HTTP 200. **Don't tell the user "pushed to Jira" based on this boolean alone** — surface as "queued for push" or follow up by checking the call's `clickupList`/`jiraProjectId`/`airtableBaseId` field on a fresh `GET /usercall/{id}` to confirm.
-
-### Send action items to ClickUp
-
-```
-POST /api/usercall/selection/clickup
-Content-Type: application/json
-
-{
-  "callUUID": "<uuid from get_call.call.callUuid>",
-  "selectedListId": "<ClickUp list id>"
-}
-```
-
-Single list per call. Same auth + return semantics as Jira (boolean response = "request accepted", not "actually pushed").
-
-### Send action items to Airtable
-
-```
-POST /api/usercall/selection/airtable
-Content-Type: application/json
-
-{
-  "callUUID": "<uuid from get_call.call.callUuid>",
-  "baseId": "<Airtable base id>",
-  "tableIds": ["tbl_xxx", "tbl_yyy"]
-}
-```
-
-`tableIds` is a `Set<String>` — Hub fans the action items out across the listed tables in the same base. Same auth + return semantics (boolean response = "request accepted", not "actually pushed").
+- Call one only if the user explicitly wants a destination stored. Scope: `recordings:write`.
+- `true` means **stored**, nothing more. The same goes for `jiraProjectId`, `clickupList` and `airtableBaseId` on the call. Never report either as "sent" or "queued".
+- Refusals store nothing: 400 `INVALID_SELECTION` (incomplete body), 404 `CALL_NOT_FOUND`, 409 `INTEGRATION_NOT_CONNECTED`.
 
 ### Backfill metadata
 
@@ -202,11 +168,11 @@ Content-Type: application/json
 POST /api/usercall/fill
 ```
 
-Internal-style endpoint used by Hub's meeting-processing pipeline to enrich metadata. Rarely needed by external callers; the catalog lists it but you generally won't use it. If you do, the request shape is `UserCallFillRequest` — fetch the catalog detail.
+Internal, for Hub's own services. The catalog lists it, but every API key gets a 403, whatever its scopes. Don't call it.
 
 ## Common patterns
 
-### Find a call by description and push its actions to Jira
+### Find a call by description and read its action items
 
 ```python
 import requests, os
@@ -216,12 +182,7 @@ from zoneinfo import ZoneInfo
 KEY = os.environ["DUTIFY_HUB_API_KEY"]
 H   = {"X-API-Key": KEY}
 
-# 1. Discover the bound workspace UUID (one HTTP call — Hub filters /v1/workspaces
-#    to the bound workspace for API-key callers).
-ws_list = requests.get("https://dutify.ai/api/v1/workspaces", headers=H).json()
-WS = ws_list["workspaces"][0]["id"]
-
-# 2. Find the call. With a query the order is unspecified and pages can repeat or
+# 1. Find the call. With a query the order is unspecified and pages can repeat or
 #    skip rows, so read every page and de-duplicate. If that still finds fewer calls
 #    than /search/count, the set is incomplete: never act on it automatically.
 def search_all(query, size=50):
@@ -248,32 +209,10 @@ if not complete or len(calls) != 1:
                       [(c["id"], c["call"]["name"], c["call"]["startTime"]) for c in calls]))
 call = calls[0]
 
-# 3. Resolve cloudId — this DTO doesn't expose vendor-specific fields anymore,
-#    so the user has to provide it or you have to look it up out of band.
-#    Just confirm Jira is connected:
-integrations = requests.get(
-    f"https://dutify.ai/api/v1/workspaces/{WS}/integrations",
-    headers=H,
-).json()
-if not any(i["integrationSystem"] == "JIRA" and i["status"] == "CONNECTED" for i in integrations):
-    raise RuntimeError("Jira not connected on this workspace.")
-
-cloud_id = os.environ["JIRA_CLOUD_ID"]   # supplied by user / external config
-
-# 4. Push action items
-resp = requests.post(
-    "https://dutify.ai/api/usercall/selection/jira",
-    headers={**H, "Content-Type": "application/json"},
-    json={
-        "callUUID":  call["call"]["callUuid"],   # NESTED — call.callUuid, not top-level
-        "cloudId":   cloud_id,
-        "projectIds": ["ENG"],                   # array, even for one project
-    },
-)
-# resp.json() is `true` if Hub accepted the request — NOT a guarantee it landed in Jira.
-# To confirm landing, fetch the call again and check its top-level jiraProjectId field
-# is populated.
-print(resp.json())
+# 2. Read its action items (markdown text, one per recording).
+detail = requests.get(f"https://dutify.ai/api/usercall/{call['id']}", headers=H).json()
+for rec in detail["call"]["recordings"]:
+    print(rec["actionItems"])
 ```
 
 ### Iterate every visible call
