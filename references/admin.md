@@ -13,6 +13,7 @@ Some endpoints sit behind a paywall. A 402 + `QUOTA_EXCEEDED` is what you get wh
 | Bulk operations (e.g. `POST /v1/tasks/bulk/*`) | Business and above |
 | Custom roles & permissions (`workspace-access-levels`) | Business and above |
 | Full API export (folder/space/workspace-wide CSV) | Enterprise only |
+| Task files larger than the plan allows, or full workspace storage | Depends on the size, see [tasks.md](tasks.md#add-a-file-to-an-existing-task) |
 | Roadmarq feedback boards beyond plan cap (FREE 1 / PRO+ unlimited) | Pro and above |
 | Roadmarq categories per board beyond plan cap (FREE 3 / PRO 10 / BUSINESS+ unlimited) | Pro for >3, Business for >10 |
 

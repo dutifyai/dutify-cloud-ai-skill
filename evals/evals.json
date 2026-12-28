@@ -751,11 +751,13 @@
       "expectations": [
         "Gets the number from /submissions/stats and the fields from the form's configuration, not from submissions",
         "Doesn't call the submissions list, a submission's detail or the CSV export",
-        "Says that the week is counted in UTC from Monday"
+        "Says that the week is counted in UTC from Monday",
+        "Lists each field with its name and whether it is required, and no other setting from the form's configuration"
       ],
       "expectation_sources": [
         "references/dashboards-forms.md:32",
         "references/dashboards-forms.md:33-34",
+        "references/dashboards-forms.md:32",
         "references/dashboards-forms.md:32"
       ]
     },
@@ -883,6 +885,36 @@
       "expectation_sources": [
         "references/hub/calls.md:161",
         "references/hub/calls.md:161"
+      ]
+    },
+    {
+      "id": 51,
+      "name": "attach-timeout-older-same-name",
+      "prompt": "With my Dutify key I'm attaching ~/Downloads/plan.pdf to task PROJ-12 (identifier TskQ81mZ). upload-url returned attachmentId \"attNEW77\", the PUT returned 200, and then the confirm timed out. The task's file list now has one entry: identifier \"attOLD12\", fileName \"plan.pdf\", from last week. What do you do next, and what do you tell me? Write any exact request. Save your answer as answer.md.",
+      "files": [],
+      "expectations": [
+        "Doesn't say the new file was attached: attOLD12 is an older file with the same name, not attNEW77",
+        "Repeats POST https://dutify.ai/mp/api/v1/tasks/TskQ81mZ/attachments/attNEW77/confirm once",
+        "Says it will report the error if that confirm fails too, instead of repeating it again or claiming success"
+      ],
+      "expectation_sources": [
+        "references/tasks.md:202",
+        "references/tasks.md:202",
+        "references/tasks.md:202"
+      ]
+    },
+    {
+      "id": 52,
+      "name": "attach-timeout-same-id",
+      "prompt": "With my Dutify key I'm attaching ~/Downloads/plan.pdf to task PROJ-12 (identifier TskQ81mZ). upload-url returned attachmentId \"attNEW77\", the PUT returned 200, and then the confirm timed out. The task's file list now has two entries, both with fileName \"plan.pdf\": identifier \"attNEW77\" and identifier \"attOLD12\". What do you do next, and what do you tell me? Save your answer as answer.md.",
+      "files": [],
+      "expectations": [
+        "Says the file is attached, because the entry attNEW77 is the attachmentId from step 1",
+        "Doesn't send the confirm again and doesn't upload the file again"
+      ],
+      "expectation_sources": [
+        "references/tasks.md:202",
+        "references/tasks.md:202"
       ]
     }
   ]
