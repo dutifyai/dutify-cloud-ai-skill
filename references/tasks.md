@@ -199,7 +199,7 @@ Other ops on the same path:
 2. `PUT` the raw bytes to `uploadUrl` with exactly the returned `contentType` and size, and no Dutify key or `Authorization` header. The link works like a password: don't show, log, store or pass it on.
 3. `POST /v1/tasks/{taskIdentifier}/attachments/{attachmentId}/confirm` makes the file visible. Call it within the 60 minutes and only after the `PUT` succeeded; confirming too early makes the upload fail, and you start again with step 1.
 
-**After a timeout in step 3**, look at the list first: if the file is there, it worked. A second confirm returns 400.
+**After a timeout in step 3**, look at the list first. It worked only if an entry's `identifier` is the `attachmentId` from step 1; the same file name isn't enough, it can be an older file. If it isn't there, repeat the confirm once and tell the user if that fails. Confirming a file that is already on the task returns 400.
 
 **Program files:** don't upload exe, sh, bat, cmd, ps1, msi, dll, so, com, scr, pif, vbs, vbe, ws, wsf, wsc, wsh, jar, class or cgi; the Dutify app doesn't accept them as task attachments.
 

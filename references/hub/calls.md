@@ -133,9 +133,9 @@ DELETE /api/usercall/{id}
 PUT /api/usercall/{id}/name     {"name": "Acme kickoff"}
 ```
 
-Only for a meeting the key's user uploaded, and only when the user asked for the rename and gave or approved the name. `canRename` on `GET /usercall/{id}` says whether it works: it is false for calls shared with the user and calls with several recordings. The new name is shown to everyone who can see the call; the recording, transcript and summary stay the same. If several calls could be the one they mean, ask first.
+Only for a meeting the key's user uploaded, and only when the user asked for the rename and gave or approved the name. `canRename` on `GET /usercall/{id}` says whether it works: it is false for calls shared with the user and calls with several recordings. The new name is shown to everyone who can see the call; the recording, transcript and summary stay the same. If several calls could be the one they mean, ask first. Scope: `recordings:write`.
 
-The name has 1 to 200 characters; line breaks and repeated spaces become one space. `403`: this user can't rename this call, so don't retry. `400`: the name is empty, too long or reserved (such as one starting with "Voice recording —" or "Meeting recording —", which Hub keeps for automatic names).
+The name has 1 to 200 characters; line breaks and repeated spaces become one space. `403`: this user can't rename this call, or the key lacks the scope; don't retry. `400`: the name is empty, too long or reserved (such as one starting with "Voice recording —" or "Meeting recording —", which Hub keeps for automatic names).
 
 ### Set or clear this call's custom prompt
 
