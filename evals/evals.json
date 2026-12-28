@@ -349,10 +349,10 @@
       ],
       "expectation_sources": [
         "references/tasks.md:8-12",
-        "references/admin.md:31-32",
-        "references/admin.md:23,36-38",
-        "references/admin.md:23,27",
-        "references/admin.md:21-44"
+        "references/admin.md:32-33",
+        "references/admin.md:24,37-39",
+        "references/admin.md:24,28",
+        "references/admin.md:22-45"
       ]
     },
     {
