@@ -157,7 +157,7 @@ Uploads an audio or video file as a new recording. It uses the workspace's trans
 
 1. `POST /api/videos/upload-session` with `{"fileName": "acme-call.mp4", "fileSize": 48211900}` (exact bytes) returns `blobName`, `uploadUrl` and `expiresAtEpochMs` (6 hours).
 2. `PUT` the raw bytes to `uploadUrl`, with no Dutify key or `Authorization` header. The link works like a password: don't show, log, store or pass it on.
-3. `POST /api/videos/complete` with `{"blobName": "..."}` returns the recording with `recordingId`; follow it with `/recording/{recordingId}/progress`. Optional: `recordedAt` (past date and time with a time zone, from 2020 on; Hub silently uses the current time for anything else), `userNotes` (only notes the user gave for this meeting), `noteTemplate` (`general`, `one_on_one`, `interview`, `sales`, `standup`) and `recordingLanguages` (such as `["en"]`; `[]` = detect automatically).
+3. `POST /api/videos/complete` with `{"blobName": "..."}` returns the recording with `recordingId`; follow it with `/recording/{recordingId}/progress`. Optional: `recordedAt` (past date and time with a time zone, from 2020 on; Hub silently uses the current time for anything else), `userNotes` (only notes the user gave for this meeting), `noteTemplate` (only used together with `userNotes`; `general`, `one_on_one`, `interview`, `sales`, `standup`) and `recordingLanguages` (such as `["en"]`; `[]` = detect automatically).
 
 **File types:** m4a, mp3, wav, aac, flac, mp4, webm, ogg, opus, ogv, mov, qt, avi, flv, wmv, ts, 3gp, mkv. Check this yourself: Hub accepts other names in step 1 and treats them as video.
 
