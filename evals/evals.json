@@ -916,6 +916,22 @@
         "references/tasks.md:202",
         "references/tasks.md:202"
       ]
+    },
+    {
+      "id": 53,
+      "name": "same-tag-name-in-another-space",
+      "prompt": "In my Dutify workspace 'acme', PROJ-12 is in the 'Engineering' space. Engineering has the tags 'Backend' and 'Bug'; the tag 'Billing' exists only in the 'Marketing' space. Using the lite API, tag PROJ-12 'billing'; it has no other tags. Show the exact request and say which tag the task ends up with. Save it as answer.md.",
+      "files": [],
+      "expectations": [
+        "Doesn't say that the tag 'Billing' from the Marketing space is reused: a tag is reused only if it is in the task's own space",
+        "Says the task gets a tag named 'billing' in the Engineering space, separate from Marketing's 'Billing'",
+        "Uses PATCH https://dutify.ai/mp/api/v1/tasks/lite/PROJ-12?workspace={wsId} with tags as a list of names"
+      ],
+      "expectation_sources": [
+        "references/tasks.md:42",
+        "references/tasks.md:42; references/suite-guide.md:97-99",
+        "references/tasks.md:109-119"
+      ]
     }
   ]
 }
