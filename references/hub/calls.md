@@ -11,7 +11,7 @@ A **UserCall** is the user-facing wrapper around a recording. Verified shape aga
   "jiraCloudId": null,
   "airtableBaseId": null,
   "airtableTableId": null,
-  "summaryApplied": false,                 // booleans — has the summary been pushed somewhere?
+  "summaryApplied": false,                 // old fields; Hub no longer sets them, so ignore both
   "actionItemsApplied": false,
   "callSpecificCustomPrompt": null,
   "tags": [],
@@ -113,7 +113,7 @@ GET /api/usercall/{id}      # use the OUTER id from list/search responses, not c
 
 Returns full `UserCallDTO` (shape documented at the top of this file).
 
-This is the primary "what did this call cover?" call. Read `call.recordings[0].summary` for an executive overview, `call.recordings[0].actionItems` for what to push to a task system, and `call.recordings[i].id` for the integer recording ID needed by `/recording/{id}/audio-url` etc.
+This is the primary "what did this call cover?" call. Read `call.recordings[0].summary` for an executive overview, `call.recordings[0].actionItems` for the action items, and `call.recordings[i].id` for the integer recording ID needed by `/recording/{id}/audio-url` etc.
 
 ## Mutating (write)
 

@@ -67,6 +67,18 @@ def link_targets(text: str) -> list[str]:
     return [a or b for pattern in (INLINE_LINK, REFERENCE_DEF) for a, b in pattern.findall(text)]
 
 
+def anchors(text: str) -> set[str]:
+    """GitHub's heading anchors: lower case, punctuation dropped, spaces to hyphens, repeats numbered."""
+    found, seen = set(), {}
+    for heading in re.findall(r"^ {0,3}#{1,6}[ \t]+(.+?)[ \t]*#*[ \t]*$", strip_fences(text), re.M):
+        heading = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", heading)
+        slug = re.sub(r"[^\w\- ]", "", heading.lower()).replace(" ", "-")
+        count = seen.get(slug, 0)
+        seen[slug] = count + 1
+        found.add(f"{slug}-{count}" if count else slug)
+    return found
+
+
 def check_evals(evals_file: Path) -> list[str]:
     try:
         data = json.loads(evals_file.read_text())
@@ -152,11 +164,14 @@ def check(root: Path) -> list[str]:
         if not doc.exists():
             continue
         for target in link_targets(doc.read_text()):
-            if re.match(r"^[a-z][a-z0-9+.-]*:", target) or target.startswith("#"):
+            if re.match(r"^[a-z][a-z0-9+.-]*:", target):
                 continue
-            path = urllib.parse.unquote(target.split("#", 1)[0])
-            if path and not (doc.parent / path).exists():
+            path, _, anchor = urllib.parse.unquote(target).partition("#")
+            linked = doc.parent / path if path else doc
+            if not linked.exists():
                 errors.append(f"{doc.relative_to(root)}: broken link {target}")
+            elif anchor and linked.suffix == ".md" and anchor not in anchors(linked.read_text()):
+                errors.append(f"{doc.relative_to(root)}: link to a missing heading {target}")
 
     evals_file = root / "evals" / "evals.json"
     if evals_file.exists():

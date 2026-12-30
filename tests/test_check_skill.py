@@ -41,6 +41,21 @@ class BaselineTests(unittest.TestCase):
         self.assertEqual(Skill(self, "See [g](references/guide.md).").errors(), [])
 
 
+class HeadingLinkTests(unittest.TestCase):
+    GUIDE = "# Guide\n## A `b/c`, d: e\n## Twice\n## Twice\n```\n## Not a heading\n```\n"
+
+    def errors(self, body):
+        return Skill(self, body, refs={"guide.md": self.GUIDE}).errors()
+
+    def test_existing_headings_pass(self):
+        self.assertEqual(self.errors("# Top\n[a](references/guide.md#a-bc-d-e) [t](references/guide.md#twice-1) [s](#top)"), [])
+
+    def test_missing_headings_fail(self):
+        for target in ("references/guide.md#gone", "references/guide.md#twice-2", "references/guide.md#not-a-heading", "#gone"):
+            with self.subTest(target):
+                self.assertEqual(self.errors(f"[x]({target})"), [f"SKILL.md: link to a missing heading {target}"])
+
+
 class EvalShapeTests(unittest.TestCase):
     def assertFails(self, evals, fragment):
         errors = Skill(self, evals=evals).errors()  # must not raise

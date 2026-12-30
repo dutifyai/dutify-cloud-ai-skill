@@ -27,7 +27,7 @@ Bean-validation failures are `400` with `errorCode: "BAD_REQUEST"` and `message:
 | 404 | The referenced resource doesn't exist, or the caller can't see it | Check the ID and which kind of ID it is; don't guess another one |
 | 409 | Conflict, for example a recording that can't be reprocessed now | Read `errorCode`; see below |
 | 429 | Rate limited | Retry with backoff |
-| 500 | Server error | Surface to user; not safely retryable |
+| 500 | Server error | Repeat a read (`GET`) as described below; don't repeat a write by yourself, tell the user |
 | 504 | Backend timeout (most likely on `/lens/chat` for synthesis-heavy queries) | Lens: retry once; if it persists, break the query into smaller pieces. `reprocess` and `schedule-reprocess`: never repeat them by yourself after any 5xx, see [recordings.md](recordings.md) |
 
 ## Error code vocabulary
@@ -39,7 +39,7 @@ Specific `errorCode` values beyond the HTTP-level ones above:
 | `WORKSPACE_OUT_OF_SCOPE` | `PUT /user/settings/default-workspace` from API key with mismatched workspaceId | Use the bound workspace UUID (or null to clear). See `auth.md` |
 | `WORKFLOW_IN_PROGRESS` (409) | `POST /recording/{id}/reprocess` or `/schedule-reprocess` | The recording is still being processed. Follow it with `processing-status` and stop as described in [recordings.md](recordings.md#transcribe-a-recording-that-has-no-transcript); `/progress` never reaches 100 if the run fails |
 | `RECORDING_TRANSCRIPT_MISSING` (409) | `POST /recording/{id}/reprocess` | There is no transcript, and `reprocess` doesn't make one. **An uploaded or desktop recording can still be transcribed**; for any other recording, don't promise it. Tell the user so, and see [recordings.md](recordings.md#transcribe-a-recording-that-has-no-transcript) before starting it |
-| `RECORDING_MEDIA_MISSING` / `RECORDING_MEDIA_EXPIRED` (409); `UNSUPPORTED_CALL_TYPE` (409, `schedule-reprocess` only) | `POST /recording/{id}/reprocess` or `/schedule-reprocess` | From `reprocess`: there is neither a transcript nor a file. From `schedule-reprocess`: the file is gone (a transcript may still exist), or, for `UNSUPPORTED_CALL_TYPE`, Hub can't process this kind of call. Either way it **cannot** be transcribed. Tell the user and don't retry; if they still have the file, they can upload it as a new recording |
+| `RECORDING_MEDIA_MISSING` / `RECORDING_MEDIA_EXPIRED` (409); `UNSUPPORTED_CALL_TYPE` (409, `schedule-reprocess` and `regenerate-summary` only) | `POST /recording/{id}/reprocess`, `/schedule-reprocess` or `/regenerate-summary` | From `reprocess`: there is neither a transcript nor a file. From `schedule-reprocess`: the file is gone (a transcript may still exist), or, for `UNSUPPORTED_CALL_TYPE`, there is no uploaded file and Hub can't process this type of call (its summary can't be regenerated either). Either way it **cannot** be transcribed from here. Tell the user and don't retry; if they still have the file, they can upload it as a new recording |
 | `TRANSCRIPTION_QUOTA_EXCEEDED` (402) | `POST /recording/{id}/reprocess` or `/schedule-reprocess` on a recording that was never transcribed | The workspace has no transcription minutes left; tell the user, don't retry |
 
 ## When the body isn't JSON
@@ -51,12 +51,12 @@ Hub's own errors reach API-key callers as JSON. If a body isn't JSON (an invalid
 - Parse the response body as JSON.
 - If parsing fails, go by the HTTP status and show the raw text.
 - Read `errorCode` (or `code` on a personal-key denial) to decide what to do, and `message` to tell the user.
-- Log `errorCode`; agents need it to self-correct (e.g. on `WORKSPACE_OUT_OF_SCOPE`, don't retry with another workspace unasked: a workspace key doesn't reach that workspace, so tell the user; a personal key (`du_live_`) can select it in `X-Dutify-Workspace` if the user has access there).
-- Don't retry on 400 / 401 / 402 / 403 / 404. Retry once on 429 / 504, and with backoff on other 5xx. Exception: never repeat `POST /recording/{id}/reprocess` or `POST /recording/{id}/schedule-reprocess` by yourself after any 5xx or a client timeout (see [recordings.md](recordings.md)).
+- Log `errorCode`; agents need it to self-correct (e.g. on `WORKSPACE_OUT_OF_SCOPE`, don't retry with another workspace unasked: a workspace key doesn't reach that workspace, so tell the user; with a personal key (`du_live_`), ask the user first, then select it in `X-Dutify-Workspace` if they have access there).
+- Don't retry on 400 / 401 / 402 / 403 / 404. Repeat a read (`GET`) once on 429 / 504, and with backoff on other 5xx. Don't repeat a write by yourself after a 5xx or a client timeout, unless its section says it is safe (`POST /videos/complete`, and `POST /lens/chat` once on 504). That includes `POST /recording/{id}/reprocess`, `/schedule-reprocess` and `/regenerate-summary`: they may have run, so read the call or its `processing-status` first (see [recordings.md](recordings.md)).
 
 ## Network-layer errors
 
-A `502 Bad Gateway` or `503 Service Unavailable` from Hub's ingress means the backend pod is restarting or hasn't come up yet — retry with exponential backoff (initial 1s, max ~30s, give up after a minute). Don't surface these to the user as Hub failures; they're transient infrastructure events. Not for `reprocess` or `schedule-reprocess`: the work may already have started, so don't repeat them.
+A `502 Bad Gateway` or `503 Service Unavailable` from Hub's ingress means the backend pod is restarting or hasn't come up yet — retry reads with exponential backoff (initial 1s, max ~30s, give up after a minute). Don't surface these to the user as Hub failures; they're transient infrastructure events. Not for `reprocess`, `schedule-reprocess` or `regenerate-summary`: the work may already have started, so don't repeat them.
 
 A connection timeout (no response within 30s for non-Lens endpoints, 90s for Lens) means the request never reached the backend or the backend hung. Same retry policy, except for `reprocess` and `schedule-reprocess`: the work may still be running, so don't repeat them.
 
