@@ -145,8 +145,8 @@ if unsure:
     # Still running or finished: nothing reports which. Do NOT post again.
     # Later, read the call once more: task IDs that differ from `before` mean it finished.
     print("No answer yet. I'll check the tasks again later instead of starting it twice.")
-else:
-    r.raise_for_status()
+elif not r.ok:
+    raise SystemExit(f"{r.status_code}: {r.text}")   # keeps errorCode and message; see errors.md
 ```
 
 ## Upload a recording
@@ -165,10 +165,10 @@ Uploads an audio or video file as a new recording. It uses the workspace's trans
 
 | Status | Meaning |
 |---|---|
-| 400 | Step 1: bad name or size (at most 5,000 MiB). Step 3: the file hasn't arrived or is larger than declared |
+| 400 | Step 1: bad name or size (at most 5,000 MiB). Step 3: the file hasn't arrived or is larger than declared, or `recordingLanguages` holds a code Hub doesn't support |
 | 402 | This person's kept uploads would go over 50 GiB; tell the user and don't delete anything to make room |
 | 410 | The link expired; ask the user, then start again |
-| 429 | This person already has 10 uploads in progress; wait until one is finished |
+| 429 | This person already has 10 uploads in progress; wait until one is finished. An abandoned upload counts until its link expires (6 hours) |
 
 If the workspace is out of minutes, the recording is kept but not transcribed; tell the user.
 

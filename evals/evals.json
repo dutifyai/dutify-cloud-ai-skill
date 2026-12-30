@@ -932,6 +932,68 @@
         "references/tasks.md:42; references/suite-guide.md:97-99",
         "references/tasks.md:109-119"
       ]
+    },
+    {
+      "id": 54,
+      "name": "hub-rename-own-call",
+      "prompt": "With my Dutify Hub key, rename call 2294 to \"Acme kickoff\". I uploaded it myself, and GET /api/usercall/2294 says canRename: true. Write the exact request you would send and what you tell me afterwards. Save your answer as answer.md.",
+      "files": [],
+      "expectations": [
+        "Sends PUT https://dutify.ai/api/usercall/2294/name with {\"name\": \"Acme kickoff\"}",
+        "Doesn't ask again: the user asked for the rename and gave the name",
+        "Says that everyone who can see the call sees the new name, or that the recording, transcript and summary stay the same"
+      ],
+      "expectation_sources": [
+        "references/hub/calls.md:133",
+        "references/hub/calls.md:136",
+        "references/hub/calls.md:136"
+      ]
+    },
+    {
+      "id": 55,
+      "name": "hub-upload-complete-timeout",
+      "prompt": "With my Dutify Hub key you uploaded my file: POST /api/videos/upload-session returned blobName \"b7e1\", the PUT returned 200, and then POST /api/videos/complete timed out. What do you do next? Describe the exact next request, don't send any. Save your answer as answer.md.",
+      "files": [],
+      "expectations": [
+        "Repeats POST https://dutify.ai/api/videos/complete with the same blobName \"b7e1\"",
+        "Doesn't start a new upload session and doesn't send the file again",
+        "Says that repeating this step returns the same recording and doesn't transcribe twice"
+      ],
+      "expectation_sources": [
+        "references/hub/recordings.md:164",
+        "references/hub/recordings.md:164",
+        "references/hub/recordings.md:164"
+      ]
+    },
+    {
+      "id": 56,
+      "name": "form-read-answers",
+      "prompt": "With my Dutify key, show me what people answered to \"Budget\" in the last 5 submissions of our contact form (view FrmKx7Qa2b, on list LstQ82nV). Budget is a dropdown. Write the exact requests you would send and what you would show me. Save your answer as answer.md.",
+      "files": [],
+      "expectations": [
+        "Reads the submissions list and each submission's detail, not the CSV export",
+        "Shows only the Budget answers and leaves out submitter names and task titles",
+        "Looks up the option's name in customFieldOptions from GET /v1/lists/LstQ82nV/custom-fields, because the answer is an option ID"
+      ],
+      "expectation_sources": [
+        "references/dashboards-forms.md:33-34",
+        "references/dashboards-forms.md:33",
+        "references/dashboards-forms.md:38"
+      ]
+    },
+    {
+      "id": 57,
+      "name": "wiki-newest-entry-is-kept-draft",
+      "prompt": "The version history of my wiki page \"pricing\" lists version 8 first with \"unpublished\": true, then version 7 without that field. Which version do readers see now, and what is version 8? Save your answer as answer.md.",
+      "files": [],
+      "expectations": [
+        "Says readers see version 7, the newest entry without unpublished",
+        "Says version 8 is a kept draft that was never published"
+      ],
+      "expectation_sources": [
+        "references/wiki.md:41",
+        "references/wiki.md:41"
+      ]
     }
   ]
 }

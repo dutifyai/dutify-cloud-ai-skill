@@ -60,7 +60,7 @@ POST https://dutify.ai/api/wiki/v1/pages/{pageId}/comments                      
 POST https://dutify.ai/api/wiki/v1/pages/{pageId}/comments/{commentId}/resolve     # or /unresolve
 ```
 
-Reading needs view access and `wiki:comments:read`; adding and resolving need edit access and `wiki:comments:write`. A comment is plain text, 1 to 10,000 characters. A comment with an `anchor` belongs to a passage of the text. A key limited to certain spaces or pages gets a 403 on `/resolve` and `/unresolve`. In the MCP these are `wiki_list_page_comments`, `wiki_add_page_comment` and `wiki_resolve_page_comment`.
+Reading needs view access and `wiki:comments:read`; finding the page's ID also needs `wiki:pages:read`; adding and resolving need edit access and `wiki:comments:write`. A comment is plain text, 1 to 10,000 characters. A comment with an `anchor` belongs to a passage of the text. A key limited to certain spaces or pages gets a 403 on `/resolve` and `/unresolve`. In the MCP these are `wiki_list_page_comments`, `wiki_add_page_comment` and `wiki_resolve_page_comment`.
 
 - **Before adding a comment, show the user the exact text and the page, and wait for a yes to that text.** Everyone who can open the page sees the comment at once, and it triggers the `wiki.comment.added` webhook.
 - Resolve or reopen a thread only when the user asked for it. Take the `commentId` from the comment list of the page they named.
