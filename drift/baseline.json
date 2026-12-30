@@ -49,7 +49,7 @@
   "DELETE /api/wiki/v1/pages/{}/attachments/{}": {
    "status": "OK",
    "where": [
-    "dutify-cloud-ai-skill/references/wiki.md:75"
+    "dutify-cloud-ai-skill/references/wiki.md:105"
    ]
   },
   "DELETE /api/wiki/v1/workspaces/*/wiki/spaces/*": {
@@ -73,7 +73,7 @@
   "DELETE /api/wiki/v1/workspaces/{}/wiki/spaces/{}/pages/{}/share": {
    "status": "OK",
    "where": [
-    "dutify-cloud-ai-skill/references/wiki.md:123"
+    "dutify-cloud-ai-skill/references/wiki.md:153"
    ]
   },
   "DELETE /mp/api/teams/*": {
@@ -634,6 +634,54 @@
     "(dutify-mcp dd94f629)"
    ]
   },
+  "GET /api/wiki/v1/pages/*/comments": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp 04af2342)"
+   ]
+  },
+  "GET /api/wiki/v1/pages/*/versions": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp 04af2342)"
+   ]
+  },
+  "GET /api/wiki/v1/pages/*/versions/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp 04af2342)"
+   ]
+  },
+  "GET /api/wiki/v1/pages/*/versions/compare": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp 04af2342)"
+   ]
+  },
+  "GET /api/wiki/v1/pages/{}/comments": {
+   "status": "OK",
+   "where": [
+    "dutify-cloud-ai-skill/references/wiki.md:58"
+   ]
+  },
+  "GET /api/wiki/v1/pages/{}/versions": {
+   "status": "OK",
+   "where": [
+    "dutify-cloud-ai-skill/references/wiki.md:44"
+   ]
+  },
+  "GET /api/wiki/v1/pages/{}/versions/compare": {
+   "status": "OK",
+   "where": [
+    "dutify-cloud-ai-skill/references/wiki.md:46"
+   ]
+  },
+  "GET /api/wiki/v1/pages/{}/versions/{}": {
+   "status": "OK",
+   "where": [
+    "dutify-cloud-ai-skill/references/wiki.md:45"
+   ]
+  },
   "GET /api/wiki/v1/workspaces/*/wiki/search/lite": {
    "status": "OK",
    "where": [
@@ -656,6 +704,12 @@
    "status": "OK",
    "where": [
     "(dutify-mcp 08b899df)"
+   ]
+  },
+  "GET /api/wiki/v1/workspaces/*/wiki/spaces/*/pages/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp 04af2342)"
    ]
   },
   "GET /api/wiki/v1/workspaces/*/wiki/spaces/*/pages/*/share": {
@@ -697,7 +751,7 @@
   "GET /api/wiki/v1/workspaces/{}/wiki/search/lite": {
    "status": "OK",
    "where": [
-    "dutify-cloud-ai-skill/references/wiki.md:134"
+    "dutify-cloud-ai-skill/references/wiki.md:164"
    ]
   },
   "GET /api/wiki/v1/workspaces/{}/wiki/spaces/lite": {
@@ -723,25 +777,25 @@
   "GET /api/wiki/v1/workspaces/{}/wiki/spaces/{}/pages/share/check-token": {
    "status": "OK",
    "where": [
-    "dutify-cloud-ai-skill/references/wiki.md:124"
+    "dutify-cloud-ai-skill/references/wiki.md:154"
    ]
   },
   "GET /api/wiki/v1/workspaces/{}/wiki/spaces/{}/pages/{}/share": {
    "status": "OK",
    "where": [
-    "dutify-cloud-ai-skill/references/wiki.md:120"
+    "dutify-cloud-ai-skill/references/wiki.md:150"
    ]
   },
   "GET /api/wiki/v1/workspaces/{}/wiki/spaces/{}/public-settings": {
    "status": "OK",
    "where": [
-    "dutify-cloud-ai-skill/references/wiki.md:95"
+    "dutify-cloud-ai-skill/references/wiki.md:125"
    ]
   },
   "GET /api/wiki/v1/workspaces/{}/wiki/spaces/{}/public-settings/check-slug": {
    "status": "OK",
    "where": [
-    "dutify-cloud-ai-skill/references/wiki.md:97"
+    "dutify-cloud-ai-skill/references/wiki.md:127"
    ]
   },
   "GET /invitations": {
@@ -867,7 +921,7 @@
    "where": [
     "dutify-cloud-ai-skill/references/custom-fields.md:41",
     "dutify-cloud-ai-skill/references/suite-guide.md:121",
-    "dutify-cloud-ai-skill/references/wiki.md:53",
+    "dutify-cloud-ai-skill/references/wiki.md:83",
     "(dutify-mcp 0741833e)"
    ]
   },
@@ -1971,16 +2025,46 @@
     "(dutify-mcp dd94f629)"
    ]
   },
+  "POST /api/wiki/v1/pages/*/comments": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp 04af2342)"
+   ]
+  },
+  "POST /api/wiki/v1/pages/*/comments/*/resolve": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp 04af2342)"
+   ]
+  },
+  "POST /api/wiki/v1/pages/*/comments/*/unresolve": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp 04af2342)"
+   ]
+  },
   "POST /api/wiki/v1/pages/{}/attachments/upload-url": {
    "status": "OK",
    "where": [
-    "dutify-cloud-ai-skill/references/wiki.md:64"
+    "dutify-cloud-ai-skill/references/wiki.md:94"
    ]
   },
   "POST /api/wiki/v1/pages/{}/attachments/{}/confirm": {
    "status": "OK",
    "where": [
-    "dutify-cloud-ai-skill/references/wiki.md:71"
+    "dutify-cloud-ai-skill/references/wiki.md:101"
+   ]
+  },
+  "POST /api/wiki/v1/pages/{}/comments": {
+   "status": "OK",
+   "where": [
+    "dutify-cloud-ai-skill/references/wiki.md:59"
+   ]
+  },
+  "POST /api/wiki/v1/pages/{}/comments/{}/resolve": {
+   "status": "OK",
+   "where": [
+    "dutify-cloud-ai-skill/references/wiki.md:60"
    ]
   },
   "POST /api/wiki/v1/workspaces/*/wiki/search/retrieve/lite": {
@@ -2022,13 +2106,13 @@
   "POST /api/wiki/v1/workspaces/{}/wiki/search/reindex": {
    "status": "OK",
    "where": [
-    "dutify-cloud-ai-skill/references/wiki.md:165"
+    "dutify-cloud-ai-skill/references/wiki.md:195"
    ]
   },
   "POST /api/wiki/v1/workspaces/{}/wiki/search/retrieve/lite": {
    "status": "OK",
    "where": [
-    "dutify-cloud-ai-skill/references/wiki.md:151"
+    "dutify-cloud-ai-skill/references/wiki.md:181"
    ]
   },
   "POST /api/wiki/v1/workspaces/{}/wiki/spaces/{}/pages/lite": {
@@ -2052,7 +2136,7 @@
   "POST /api/wiki/v1/workspaces/{}/wiki/spaces/{}/pages/{}/share": {
    "status": "OK",
    "where": [
-    "dutify-cloud-ai-skill/references/wiki.md:121"
+    "dutify-cloud-ai-skill/references/wiki.md:151"
    ]
   },
   "POST /invitations/{}/accept": {
@@ -2485,6 +2569,12 @@
     "dutify-cloud-ai-skill/evals/evals.json:eval 18 expectation 3"
    ]
   },
+  "POST /v1/pages/{}/comments": {
+   "status": "OK",
+   "where": [
+    "dutify-cloud-ai-skill/evals/evals.json:eval 43 expectation 3"
+   ]
+  },
   "POST /v1/spaces/lite": {
    "status": "OK",
    "where": [
@@ -2801,13 +2891,13 @@
   "PUT /api/wiki/v1/workspaces/{}/wiki/spaces/{}/pages/{}/share": {
    "status": "OK",
    "where": [
-    "dutify-cloud-ai-skill/references/wiki.md:122"
+    "dutify-cloud-ai-skill/references/wiki.md:152"
    ]
   },
   "PUT /api/wiki/v1/workspaces/{}/wiki/spaces/{}/public-settings": {
    "status": "OK",
    "where": [
-    "dutify-cloud-ai-skill/references/wiki.md:96"
+    "dutify-cloud-ai-skill/references/wiki.md:126"
    ]
   },
   "PUT /mp/api/teams/*": {
@@ -7511,6 +7601,70 @@
     "GET /api/wiki/v1/pages/{pageId}/attachments/{attachmentId}/download-url",
     "POST /api/wiki/v1/pages/{pageId}/attachments/upload-url",
     "POST /api/wiki/v1/pages/{pageId}/attachments/{attachmentId}/confirm"
+   ]
+  },
+  "Wiki Comments": {
+   "fields": [
+    "PaginatedResult.hasNext",
+    "PaginatedResult.hasPrevious",
+    "PaginatedResult.items",
+    "PaginatedResult.page",
+    "PaginatedResult.pageSize",
+    "PaginatedResult.total",
+    "PaginatedResult.totalPages",
+    "WikiCommentCreateRequest.anchor",
+    "WikiCommentCreateRequest.content",
+    "WikiCommentCreateRequest.parentId",
+    "WikiCommentDTO.anchor",
+    "WikiCommentDTO.content",
+    "WikiCommentDTO.createdAt",
+    "WikiCommentDTO.createdBy",
+    "WikiCommentDTO.id",
+    "WikiCommentDTO.pageId",
+    "WikiCommentDTO.parentId",
+    "WikiCommentDTO.reactions",
+    "WikiCommentDTO.replies",
+    "WikiCommentDTO.resolved",
+    "WikiCommentDTO.updatedAt",
+    "WikiCommentReactionDTO.commentId",
+    "WikiCommentReactionDTO.createdAt",
+    "WikiCommentReactionDTO.id",
+    "WikiCommentReactionDTO.reactionType",
+    "WikiCommentReactionDTO.userId",
+    "WikiCommentReactionRequest.reactionType",
+    "WikiCommentUpdateRequest.content"
+   ],
+   "operations": [
+    "DELETE /api/wiki/v1/pages/{pageId}/comments/{commentId}",
+    "DELETE /api/wiki/v1/pages/{pageId}/comments/{commentId}/reactions/{reactionId}",
+    "GET /api/wiki/v1/pages/{pageId}/comments",
+    "GET /api/wiki/v1/pages/{pageId}/comments/paginated",
+    "GET /api/wiki/v1/pages/{pageId}/comments/{commentId}/reactions",
+    "POST /api/wiki/v1/pages/{pageId}/comments",
+    "POST /api/wiki/v1/pages/{pageId}/comments/{commentId}/reactions",
+    "POST /api/wiki/v1/pages/{pageId}/comments/{commentId}/resolve",
+    "POST /api/wiki/v1/pages/{pageId}/comments/{commentId}/unresolve",
+    "PUT /api/wiki/v1/pages/{pageId}/comments/{commentId}"
+   ]
+  },
+  "Wiki Page Versions": {
+   "fields": [
+    "WikiPageVersionDTO.changeSummary",
+    "WikiPageVersionDTO.charsAdded",
+    "WikiPageVersionDTO.charsDeleted",
+    "WikiPageVersionDTO.content",
+    "WikiPageVersionDTO.editedAt",
+    "WikiPageVersionDTO.editedBy",
+    "WikiPageVersionDTO.id",
+    "WikiPageVersionDTO.pageId",
+    "WikiPageVersionDTO.title",
+    "WikiPageVersionDTO.versionNumber"
+   ],
+   "operations": [
+    "GET /api/wiki/v1/pages/{pageId}/versions",
+    "GET /api/wiki/v1/pages/{pageId}/versions/compare",
+    "GET /api/wiki/v1/pages/{pageId}/versions/{versionNumber}",
+    "POST /api/wiki/v1/pages/{pageId}/versions/{versionNumber}/restore"
    ]
   },
   "Wiki Pages": {
