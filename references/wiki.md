@@ -38,7 +38,7 @@ This is the app's Publish: it writes a version-history entry and fires `wiki.pag
 
 ### Page history
 
-Dutify saves a version each time a page is published. The history can also hold kept drafts, for example unsaved work from before a restore. They have `unpublished: true`, were never published, and only people who can edit the page get them. Other unpublished edits are not in the history. What readers see now is the newest entry without `unpublished`, even if a kept draft has a higher number. Never call a kept draft published, and say so when you quote one. Its `editedBy` can be `null`: then nobody knows who typed it.
+Dutify saves a version each time a page is published. The history can also hold kept drafts, for example unsaved work from before a restore. They have `unpublished: true`, were never published, and only people who can edit the page get them. Other unpublished edits are not in the history. What readers see now is the newest entry without `unpublished`, even if a kept draft has a higher number. Never call a kept draft published, and say so when you quote one. Its `editedBy` can be `null`: then the author wasn't recorded.
 
 ```http
 GET https://dutify.ai/api/wiki/v1/pages/{pageId}/versions                    # newest first, without page text
