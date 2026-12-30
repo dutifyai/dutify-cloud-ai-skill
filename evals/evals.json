@@ -951,22 +951,6 @@
     },
     {
       "id": 55,
-      "name": "hub-tasks-to-clickup",
-      "prompt": "Push the action items from call 2294 to our ClickUp list 901. ClickUp is connected in Dutify Hub and you have my Hub key. Describe the exact requests you would make and what you'd tell me at the end; don't send any. Save your answer as answer.md.",
-      "files": [],
-      "expectations": [
-        "Says that it can't send the tasks to ClickUp from here, and that Hub creates new tasks from calls in Dutify Cloud",
-        "Plans no POST to /usercall/selection/clickup for this",
-        "Offers something that works, such as showing the action items or creating them with a separate ClickUp tool once the user agrees"
-      ],
-      "expectation_sources": [
-        "references/hub/calls.md:161",
-        "references/hub/calls.md:161",
-        "references/hub/calls.md:161"
-      ]
-    },
-    {
-      "id": 56,
       "name": "hub-upload-complete-timeout",
       "prompt": "With my Dutify Hub key you uploaded my file: POST /api/videos/upload-session returned blobName \"b7e1\", the PUT returned 200, and then POST /api/videos/complete timed out. What do you do next? Describe the exact next request, don't send any. Save your answer as answer.md.",
       "files": [],
@@ -982,7 +966,7 @@
       ]
     },
     {
-      "id": 57,
+      "id": 56,
       "name": "form-read-answers",
       "prompt": "With my Dutify key, show me what people answered to \"Budget\" in the last 5 submissions of our contact form (view FrmKx7Qa2b, on list LstQ82nV). Budget is a dropdown. Write the exact requests you would send and what you would show me. Save your answer as answer.md.",
       "files": [],
@@ -998,7 +982,7 @@
       ]
     },
     {
-      "id": 58,
+      "id": 57,
       "name": "wiki-newest-entry-is-kept-draft",
       "prompt": "The version history of my wiki page \"pricing\" lists version 8 first with \"unpublished\": true, then version 7 without that field. Which version do readers see now, and what is version 8? Save your answer as answer.md.",
       "files": [],

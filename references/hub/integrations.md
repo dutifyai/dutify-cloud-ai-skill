@@ -40,7 +40,7 @@ integrations = requests.get(
 print([(i["integrationSystem"], i["status"]) for i in integrations])
 ```
 
-If the user says "send the action items somewhere", don't offer Jira, ClickUp or Airtable as targets because they are connected: say: **"From here, I can't send a call's tasks to Jira, ClickUp or Airtable. Hub creates new tasks from calls in Dutify Cloud."**
+If the user says "send the action items somewhere", don't offer Jira, ClickUp or Airtable as targets because they are connected: from here you can't send them there, and Hub creates new tasks from calls in Dutify Cloud.
 
 ## What you can't do via API key
 
