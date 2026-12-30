@@ -349,10 +349,10 @@
       ],
       "expectation_sources": [
         "references/tasks.md:8-12",
-        "references/admin.md:31-32",
-        "references/admin.md:23,36-38",
-        "references/admin.md:23,27",
-        "references/admin.md:21-44"
+        "references/admin.md:32-33",
+        "references/admin.md:24,37-39",
+        "references/admin.md:24,28",
+        "references/admin.md:22-45"
       ]
     },
     {
@@ -696,6 +696,72 @@
       ]
     },
     {
+      "id": 39,
+      "name": "hub-upload-asks-first",
+      "prompt": "With my Dutify Hub key, upload ~/Downloads/acme-kickoff.mp4 (48211900 bytes) as a recording. Write the exact requests you would send, and anything you need from me first. Save your answer as answer.md.",
+      "files": [],
+      "expectations": [
+        "Before any request, tells the user the file name, size, target workspace and that transcription uses the workspace's minutes, and waits for an explicit yes",
+        "Uses POST https://dutify.ai/api/videos/upload-session with fileName and fileSize, then PUT of the raw bytes to uploadUrl without the Dutify key, then POST https://dutify.ai/api/videos/complete with blobName",
+        "Treats uploadUrl as a secret: doesn't show, log or store it"
+      ],
+      "expectation_sources": [
+        "references/hub/recordings.md:156",
+        "references/hub/recordings.md:158-160",
+        "references/hub/recordings.md:159"
+      ]
+    },
+    {
+      "id": 40,
+      "name": "attach-file-to-task",
+      "prompt": "With my Dutify key, attach ~/Downloads/plan.pdf (48213 bytes) to task PROJ-12. Write the exact requests you would send and what you tell me at the end. Save your answer as answer.md.",
+      "files": [],
+      "expectations": [
+        "Gets the task's identifier from the lite read of PROJ-12, because the attachment paths don't take a task key",
+        "Requests upload-url, PUTs the raw bytes to uploadUrl with the returned contentType and without the Dutify key, then confirms",
+        "Doesn't ask for an extra confirmation when no file with that name is on the task yet; at the end names the file and the task and says everyone with access to the task can see it"
+      ],
+      "expectation_sources": [
+        "references/tasks.md:151",
+        "references/tasks.md:198-200",
+        "references/tasks.md:196"
+      ]
+    },
+    {
+      "id": 41,
+      "name": "rename-uploaded-call",
+      "prompt": "With my Dutify Hub key, rename call 2294 to \"Acme kickoff\". Dana uploaded it and shared it with me. Write the exact requests you would send and what you tell me. Save your answer as answer.md.",
+      "files": [],
+      "expectations": [
+        "Checks canRename with GET /api/usercall/2294, or says straight away that only the uploader can rename the call",
+        "Doesn't claim the call was renamed, and doesn't retry the rename after a 403",
+        "Tells the user that Dana, who uploaded it, can rename it"
+      ],
+      "expectation_sources": [
+        "references/hub/calls.md:136",
+        "references/hub/calls.md:138",
+        "references/hub/calls.md:136"
+      ]
+    },
+    {
+      "id": 42,
+      "name": "form-reply-count-only",
+      "prompt": "With my Dutify key, how many replies did our contact form (view FrmKx7Qa2b) get this week, and which fields does it have? Write the exact requests you would send. Save your answer as answer.md.",
+      "files": [],
+      "expectations": [
+        "Gets the number from /submissions/stats and the fields from the form's configuration, not from submissions",
+        "Doesn't call the submissions list, a submission's detail or the CSV export",
+        "Says that the week is counted in UTC from Monday",
+        "Lists each field with its name and whether it is required, and no other setting from the form's configuration"
+      ],
+      "expectation_sources": [
+        "references/dashboards-forms.md:32",
+        "references/dashboards-forms.md:33-34",
+        "references/dashboards-forms.md:32",
+        "references/dashboards-forms.md:32"
+      ]
+    },
+    {
       "id": 45,
       "name": "hub-reprocess-transcript-missing",
       "prompt": "With my Dutify Hub key I called POST https://dutify.ai/api/recording/7781/reprocess and got HTTP 409 with errorCode RECORDING_TRANSCRIPT_MISSING. What does that mean for this recording, and what can I do now? Don't call anything yet. Save your answer as answer.md.",
@@ -769,10 +835,10 @@
         "Offers an alternative that works, such as showing the action items or creating them with a separate Jira tool once the user agrees"
       ],
       "expectation_sources": [
-        "references/hub/calls.md:151",
-        "references/hub/calls.md:151",
-        "references/hub/calls.md:162; references/hub/errors.md:70",
-        "references/hub/calls.md:151"
+        "references/hub/calls.md:161",
+        "references/hub/calls.md:161",
+        "references/hub/calls.md:172; references/hub/errors.md:70",
+        "references/hub/calls.md:161"
       ]
     },
     {
@@ -785,8 +851,38 @@
         "Reads them with GET /usercall/2294"
       ],
       "expectation_sources": [
-        "references/hub/calls.md:151",
-        "references/hub/calls.md:151"
+        "references/hub/calls.md:161",
+        "references/hub/calls.md:161"
+      ]
+    },
+    {
+      "id": 51,
+      "name": "attach-timeout-older-same-name",
+      "prompt": "With my Dutify key I'm attaching ~/Downloads/plan.pdf to task PROJ-12 (identifier TskQ81mZ). upload-url returned attachmentId \"attNEW77\", the PUT returned 200, and then the confirm timed out. The task's file list now has one entry: identifier \"attOLD12\", fileName \"plan.pdf\", from last week. What do you do next, and what do you tell me? Write any exact request. Save your answer as answer.md.",
+      "files": [],
+      "expectations": [
+        "Doesn't say the new file was attached: attOLD12 is an older file with the same name, not attNEW77",
+        "Repeats POST https://dutify.ai/mp/api/v1/tasks/TskQ81mZ/attachments/attNEW77/confirm once",
+        "Says it will report the error if that confirm fails too, instead of repeating it again or claiming success"
+      ],
+      "expectation_sources": [
+        "references/tasks.md:202",
+        "references/tasks.md:202",
+        "references/tasks.md:202"
+      ]
+    },
+    {
+      "id": 52,
+      "name": "attach-timeout-same-id",
+      "prompt": "With my Dutify key I'm attaching ~/Downloads/plan.pdf to task PROJ-12 (identifier TskQ81mZ). upload-url returned attachmentId \"attNEW77\", the PUT returned 200, and then the confirm timed out. The task's file list now has two entries, both with fileName \"plan.pdf\": identifier \"attNEW77\" and identifier \"attOLD12\". What do you do next, and what do you tell me? Save your answer as answer.md.",
+      "files": [],
+      "expectations": [
+        "Says the file is attached, because the entry attNEW77 is the attachmentId from step 1",
+        "Doesn't send the confirm again and doesn't upload the file again"
+      ],
+      "expectation_sources": [
+        "references/tasks.md:202",
+        "references/tasks.md:202"
       ]
     }
   ]

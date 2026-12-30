@@ -34,9 +34,9 @@
   "DELETE /api/usercall/{}/custom-prompt": {
    "status": "OK",
    "where": [
-    "dutify-cloud-ai-skill/references/hub/calls.md:134",
+    "dutify-cloud-ai-skill/references/hub/calls.md:144",
     "dutify-cloud-ai-skill/references/hub/prompts.md:19",
-    "dutify-hub-ai-skill/references/calls.md:134",
+    "dutify-hub-ai-skill/references/calls.md:144",
     "dutify-hub-ai-skill/references/prompts.md:19"
    ]
   },
@@ -443,6 +443,12 @@
     "(dutify-mcp 6455a16d)"
    ]
   },
+  "GET /api/usercall/2294": {
+   "status": "OK",
+   "where": [
+    "dutify-cloud-ai-skill/evals/evals.json:eval 41 expectation 1"
+   ]
+  },
   "GET /api/usercall/all": {
    "status": "OK",
    "where": [
@@ -519,6 +525,12 @@
    "status": "OK",
    "where": [
     "(dutify-mcp 63db6685)"
+   ]
+  },
+  "GET /api/v1/lens/credits/by-workspace/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp d36ba118)"
    ]
   },
   "GET /api/v1/lens/credits/by-workspace/{}": {
@@ -872,6 +884,24 @@
     "(dutify-mcp a028a9c5)"
    ]
   },
+  "GET /mp/api/v1/forms/*/submissions": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp ae336a06)"
+   ]
+  },
+  "GET /mp/api/v1/forms/*/submissions/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp ae336a06)"
+   ]
+  },
+  "GET /mp/api/v1/forms/*/submissions/stats": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp ae336a06)"
+   ]
+  },
   "GET /mp/api/v1/forms/{}/submissions": {
    "status": "OK",
    "where": [
@@ -882,6 +912,12 @@
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/dashboards-forms.md:21"
+   ]
+  },
+  "GET /mp/api/v1/forms/{}/submissions/{}": {
+   "status": "OK",
+   "where": [
+    "dutify-cloud-ai-skill/references/dashboards-forms.md:22"
    ]
   },
   "GET /mp/api/v1/integration-catalog": {
@@ -902,6 +938,12 @@
    "status": "OK",
    "where": [
     "(dutify-mcp c7915bc9)"
+   ]
+  },
+  "GET /mp/api/v1/lists/*/custom-fields": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp ae336a06)"
    ]
   },
   "GET /mp/api/v1/lists/*/filters": {
@@ -955,13 +997,19 @@
   "GET /mp/api/v1/public/forms/{}": {
    "status": "OK",
    "where": [
-    "dutify-cloud-ai-skill/references/dashboards-forms.md:41"
+    "dutify-cloud-ai-skill/references/dashboards-forms.md:54"
    ]
   },
   "GET /mp/api/v1/resource-view-types": {
    "status": "OK",
    "where": [
     "(dutify-mcp 0741833e)"
+   ]
+  },
+  "GET /mp/api/v1/resource-views/lists/*": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp ae336a06)"
    ]
   },
   "GET /mp/api/v1/spaces/*/sprint-groups": {
@@ -1006,6 +1054,18 @@
     "(dutify-mcp bcfbfa79)"
    ]
   },
+  "GET /mp/api/v1/tasks/*/attachments": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp 447b0241)"
+   ]
+  },
+  "GET /mp/api/v1/tasks/*/attachments/*/access-url": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp 447b0241)"
+   ]
+  },
   "GET /mp/api/v1/tasks/*/comments/*/reactions": {
    "status": "OK",
    "where": [
@@ -1027,6 +1087,7 @@
   "GET /mp/api/v1/tasks/lite/*": {
    "status": "OK",
    "where": [
+    "(dutify-mcp 447b0241)",
     "(dutify-mcp 42cc349c)"
    ]
   },
@@ -1093,6 +1154,7 @@
   "GET /mp/api/v1/views/lite/*": {
    "status": "OK",
    "where": [
+    "(dutify-mcp ae336a06)",
     "(dutify-mcp e852fa0f)"
    ]
   },
@@ -1282,13 +1344,15 @@
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/hub/calls.md:49",
-    "dutify-cloud-ai-skill/references/hub/calls.md:151",
+    "dutify-cloud-ai-skill/references/hub/calls.md:136",
+    "dutify-cloud-ai-skill/references/hub/calls.md:161",
     "dutify-cloud-ai-skill/references/hub/errors.md:69",
     "dutify-cloud-ai-skill/references/hub/prompts.md:66",
     "dutify-cloud-ai-skill/references/hub/recordings.md:3",
     "dutify-cloud-ai-skill/references/hub/workspace.md:79",
     "dutify-hub-ai-skill/references/calls.md:49",
-    "dutify-hub-ai-skill/references/calls.md:151",
+    "dutify-hub-ai-skill/references/calls.md:136",
+    "dutify-hub-ai-skill/references/calls.md:161",
     "dutify-hub-ai-skill/references/errors.md:69",
     "dutify-hub-ai-skill/references/prompts.md:66",
     "dutify-hub-ai-skill/references/recordings.md:3",
@@ -1407,6 +1471,12 @@
     "dutify-hub-ai-skill/references/auth.md:47"
    ]
   },
+  "GET /v1/lists/{}/custom-fields": {
+   "status": "OK",
+   "where": [
+    "dutify-cloud-ai-skill/references/dashboards-forms.md:38"
+   ]
+  },
   "GET /v1/lists/{}/filters": {
    "status": "OK",
    "where": [
@@ -1422,6 +1492,7 @@
   "GET /v1/resource-views/lists/{}": {
    "status": "OK",
    "where": [
+    "dutify-cloud-ai-skill/references/dashboards-forms.md:32",
     "dutify-cloud-ai-skill/references/views.md:114"
    ]
   },
@@ -1476,10 +1547,28 @@
     "dutify-cloud-ai-skill/references/tasks.md:31"
    ]
   },
+  "GET /v1/tasks/{}/attachments": {
+   "status": "OK",
+   "where": [
+    "dutify-cloud-ai-skill/references/tasks.md:210"
+   ]
+  },
+  "GET /v1/tasks/{}/attachments/{}/access-url": {
+   "status": "OK",
+   "where": [
+    "dutify-cloud-ai-skill/references/tasks.md:211"
+   ]
+  },
   "GET /v1/users/settings/notifications/all": {
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/auth.md:138"
+   ]
+  },
+  "GET /v1/views/lite": {
+   "status": "OK",
+   "where": [
+    "dutify-cloud-ai-skill/references/dashboards-forms.md:26"
    ]
   },
   "GET /v1/views/{}/whiteboard-comments": {
@@ -1814,32 +1903,32 @@
   "POST /api/usercall/fill": {
    "status": "OK",
    "where": [
-    "dutify-cloud-ai-skill/references/hub/calls.md:168",
-    "dutify-hub-ai-skill/references/calls.md:168"
+    "dutify-cloud-ai-skill/references/hub/calls.md:178",
+    "dutify-hub-ai-skill/references/calls.md:178"
    ]
   },
   "POST /api/usercall/selection/airtable": {
    "status": "OK",
    "where": [
-    "dutify-cloud-ai-skill/references/hub/calls.md:159",
-    "dutify-hub-ai-skill/references/calls.md:159",
+    "dutify-cloud-ai-skill/references/hub/calls.md:169",
+    "dutify-hub-ai-skill/references/calls.md:169",
     "(dutify-mcp 6455a16d)"
    ]
   },
   "POST /api/usercall/selection/clickup": {
    "status": "OK",
    "where": [
-    "dutify-cloud-ai-skill/references/hub/calls.md:158",
-    "dutify-hub-ai-skill/references/calls.md:158",
+    "dutify-cloud-ai-skill/references/hub/calls.md:168",
+    "dutify-hub-ai-skill/references/calls.md:168",
     "(dutify-mcp 6455a16d)"
    ]
   },
   "POST /api/usercall/selection/jira": {
    "status": "OK",
    "where": [
-    "dutify-cloud-ai-skill/references/hub/calls.md:157",
+    "dutify-cloud-ai-skill/references/hub/calls.md:167",
     "dutify-hub-ai-skill/SKILL.md:163",
-    "dutify-hub-ai-skill/references/calls.md:157",
+    "dutify-hub-ai-skill/references/calls.md:167",
     "(dutify-mcp 6455a16d)"
    ]
   },
@@ -1848,6 +1937,26 @@
    "where": [
     "dutify-cloud-ai-skill/references/hub/workspace.md:44",
     "dutify-hub-ai-skill/references/workspace.md:44"
+   ]
+  },
+  "POST /api/videos/complete": {
+   "status": "OK",
+   "where": [
+    "dutify-cloud-ai-skill/references/hub/recordings.md:160",
+    "dutify-cloud-ai-skill/evals/evals.json:eval 39 expectation 2",
+    "dutify-hub-ai-skill/references/recordings.md:160",
+    "dutify-hub-ai-skill/evals/evals.json:eval 18 expectation 2",
+    "(dutify-mcp cab3687b)"
+   ]
+  },
+  "POST /api/videos/upload-session": {
+   "status": "OK",
+   "where": [
+    "dutify-cloud-ai-skill/references/hub/recordings.md:158",
+    "dutify-cloud-ai-skill/evals/evals.json:eval 39 expectation 2",
+    "dutify-hub-ai-skill/references/recordings.md:158",
+    "dutify-hub-ai-skill/evals/evals.json:eval 18 expectation 2",
+    "(dutify-mcp cab3687b)"
    ]
   },
   "POST /api/wiki/v1/pages/*/attachments/*/confirm": {
@@ -2003,8 +2112,8 @@
   "POST /mp/api/v1/forms/{}/submissions/export": {
    "status": "OK",
    "where": [
-    "dutify-cloud-ai-skill/references/dashboards-forms.md:22",
-    "dutify-cloud-ai-skill/references/dashboards-forms.md:30"
+    "dutify-cloud-ai-skill/references/dashboards-forms.md:23",
+    "dutify-cloud-ai-skill/references/dashboards-forms.md:43"
    ]
   },
   "POST /mp/api/v1/lists/*/filters": {
@@ -2031,7 +2140,7 @@
   "POST /mp/api/v1/public/forms/{}/submit": {
    "status": "OK",
    "where": [
-    "dutify-cloud-ai-skill/references/dashboards-forms.md:42"
+    "dutify-cloud-ai-skill/references/dashboards-forms.md:55"
    ]
   },
   "POST /mp/api/v1/spaces/*/sprint-groups": {
@@ -2086,6 +2195,18 @@
    "status": "OK",
    "where": [
     "(dutify-mcp bcfbfa79)"
+   ]
+  },
+  "POST /mp/api/v1/tasks/*/attachments/*/confirm": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp 447b0241)"
+   ]
+  },
+  "POST /mp/api/v1/tasks/*/attachments/upload-url": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp 447b0241)"
    ]
   },
   "POST /mp/api/v1/tasks/*/comments/*/reactions": {
@@ -2263,10 +2384,10 @@
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/hub/auth.md:43",
-    "dutify-cloud-ai-skill/references/hub/calls.md:143",
+    "dutify-cloud-ai-skill/references/hub/calls.md:153",
     "dutify-cloud-ai-skill/references/hub/prompts.md:68",
     "dutify-hub-ai-skill/references/auth.md:43",
-    "dutify-hub-ai-skill/references/calls.md:143",
+    "dutify-hub-ai-skill/references/calls.md:153",
     "dutify-hub-ai-skill/references/prompts.md:68"
    ]
   },
@@ -2423,7 +2544,7 @@
   "POST /v1/tasks/bulk/move": {
    "status": "OK",
    "where": [
-    "dutify-cloud-ai-skill/references/tasks.md:223"
+    "dutify-cloud-ai-skill/references/tasks.md:244"
    ]
   },
   "POST /v1/tasks/lite": {
@@ -2441,6 +2562,18 @@
    "status": "OK",
    "where": [
     "dutify-cloud-ai-skill/references/custom-fields.md:182"
+   ]
+  },
+  "POST /v1/tasks/{}/attachments/upload-url": {
+   "status": "OK",
+   "where": [
+    "dutify-cloud-ai-skill/references/tasks.md:198"
+   ]
+  },
+  "POST /v1/tasks/{}/attachments/{}/confirm": {
+   "status": "OK",
+   "where": [
+    "dutify-cloud-ai-skill/references/tasks.md:200"
    ]
   },
   "POST /v1/tasks/{}/custom-field-value/{}/files": {
@@ -2550,6 +2683,20 @@
     "dutify-cloud-ai-skill/references/admin.md:38"
    ]
   },
+  "POST /videos/complete": {
+   "status": "OK",
+   "where": [
+    "dutify-cloud-ai-skill/references/hub/auth.md:43",
+    "dutify-hub-ai-skill/references/auth.md:43"
+   ]
+  },
+  "POST /videos/upload-session": {
+   "status": "OK",
+   "where": [
+    "dutify-cloud-ai-skill/references/hub/auth.md:43",
+    "dutify-hub-ai-skill/references/auth.md:43"
+   ]
+  },
   "POST /{}/rotate": {
    "status": "MISSING",
    "where": [
@@ -2573,15 +2720,28 @@
     "(dutify-mcp 63db6685)"
    ]
   },
+  "PUT /api/usercall/*/name": {
+   "status": "OK",
+   "where": [
+    "(dutify-mcp 6455a16d)"
+   ]
+  },
   "PUT /api/usercall/{}/custom-prompt": {
    "status": "OK",
    "where": [
-    "dutify-cloud-ai-skill/references/hub/calls.md:133",
+    "dutify-cloud-ai-skill/references/hub/calls.md:143",
     "dutify-cloud-ai-skill/references/hub/prompts.md:19",
     "dutify-cloud-ai-skill/references/hub/prompts.md:87",
-    "dutify-hub-ai-skill/references/calls.md:133",
+    "dutify-hub-ai-skill/references/calls.md:143",
     "dutify-hub-ai-skill/references/prompts.md:19",
     "dutify-hub-ai-skill/references/prompts.md:87"
+   ]
+  },
+  "PUT /api/usercall/{}/name": {
+   "status": "OK",
+   "where": [
+    "dutify-cloud-ai-skill/references/hub/calls.md:133",
+    "dutify-hub-ai-skill/references/calls.md:133"
    ]
   },
   "PUT /api/v1/workspaces/*/settings/custom-prompt": {
@@ -2863,7 +3023,7 @@
   "PUT /v1/tasks/{}/move": {
    "status": "OK",
    "where": [
-    "dutify-cloud-ai-skill/references/tasks.md:223"
+    "dutify-cloud-ai-skill/references/tasks.md:244"
    ]
   },
   "PUT /v1/users/settings/notifications/{}/{}": {
@@ -5161,6 +5321,43 @@
     "GET /api/wiki/v1/workspaces/{workspaceIdentifier}/wiki/spaces/{spaceKey}/public-settings",
     "GET /api/wiki/v1/workspaces/{workspaceIdentifier}/wiki/spaces/{spaceKey}/public-settings/check-slug",
     "PUT /api/wiki/v1/workspaces/{workspaceIdentifier}/wiki/spaces/{spaceKey}/public-settings"
+   ]
+  },
+  "Recording Upload": {
+   "fields": [
+    "CompleteUploadRequest.blobName",
+    "CompleteUploadRequest.botCovered",
+    "CompleteUploadRequest.calendarEventId",
+    "CompleteUploadRequest.liveSegments",
+    "CompleteUploadRequest.liveTranscript",
+    "CompleteUploadRequest.noteTemplate",
+    "CompleteUploadRequest.recordedAt",
+    "CompleteUploadRequest.recordingLanguages",
+    "CompleteUploadRequest.source",
+    "CompleteUploadRequest.speakerEvidence",
+    "CompleteUploadRequest.userNotes",
+    "CreateUploadSessionRequest.clientUploadId",
+    "CreateUploadSessionRequest.fileName",
+    "CreateUploadSessionRequest.fileSize",
+    "CreateUploadSessionRequest.resumable",
+    "Interval.name",
+    "Interval.self",
+    "Interval.source",
+    "Interval.t0",
+    "Interval.t1",
+    "LiveSegment.speaker",
+    "LiveSegment.speakerId",
+    "LiveSegment.speakerName",
+    "LiveSegment.t0",
+    "LiveSegment.t1",
+    "LiveSegment.text"
+   ],
+   "operations": [
+    "DELETE /api/videos/upload-session/{blobName}",
+    "GET /api/videos/upload-session/{blobName}/parts",
+    "POST /api/videos/complete",
+    "POST /api/videos/upload-session",
+    "POST /api/videos/upload-session/{blobName}/parts/{partNumber}"
    ]
   },
   "Recordings": {
